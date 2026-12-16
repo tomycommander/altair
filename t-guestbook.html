@@ -5704,18 +5704,18 @@ localStorage.setItem(LOGK, JSON.stringify(a));
 }
 try {
 if (/[?&]rqnoshell/.test(location.search)) localStorage.setItem('rq-noshell', '1');
-if (/[?&]rqshell/.test(location.search)) { localStorage.removeItem('rq-noshell'); sessionStorage.removeItem('rq-noshell'); }
+if (/[?&]rqshell/.test(location.search)) { localStorage.removeItem('rq-noshell'); sessionStorage.removeItem('rq-noshell2'); }
 if (/[?&]rqdiag/.test(location.search)) {
 document.addEventListener('DOMContentLoaded', function () {
 var d = document.createElement('div'); d.id = 'rqDiag';
 var a = []; try { a = JSON.parse(localStorage.getItem(LOGK) || '[]'); } catch (e) {}
-var st = ''; try { st = 'noshell(영구)=' + (localStorage.getItem('rq-noshell') || '0') + ' noshell(이번 탭)=' + (sessionStorage.getItem('rq-noshell') || '0'); } catch (e) {}
+var st = ''; try { st = 'noshell(영구)=' + (localStorage.getItem('rq-noshell') || '0') + ' noshell(이번 탭)=' + (sessionStorage.getItem('rq-noshell2') || '0'); } catch (e) {}
 d.textContent = '[기록 · 스킨 v75] ' + st + '\n' + navigator.userAgent + '\n\n' + (a.length ? a.join('\n') : '(기록 없음)') + '\n\n(이 화면을 캡처해서 보내 주세요 · 누르면 닫혀요)';
 d.onclick = function () { d.remove(); };
 document.body.appendChild(d);
 /* 버전 75: 화면 상태를 바로, 그리고 1초마다 8초 동안 다시 적어요 */
 var base = d.textContent, sec = 0;
-function st(doc, w, tag) {
+function stDoc(doc, w, tag) {
 var o = [tag + ' ' + w.location.pathname + ' html=' + doc.documentElement.className + ' body=' + (doc.body && doc.body.id) + ' win=' + w.innerWidth + 'x' + w.innerHeight + ' scrollH=' + doc.documentElement.scrollHeight + ' y=' + Math.round(w.scrollY)];
 ['.container', '.content', '.search-list', '.list-container', '.list-item', '.tt_category', '.ros-head', '.ros', '.ros-wrap', '.ros-bead', '#blogLock', 'iframe.rq-stage'].forEach(function (q) {
 var e = doc.querySelector(q), n = doc.querySelectorAll(q).length;
@@ -5726,8 +5726,8 @@ o.push(q + ' ×' + n + ' ' + c.display + '/' + c.visibility + '/op' + c.opacity 
 return o.join('\n');
 }
 function upd() {
-var t = '\n\n[화면 상태 · ' + sec + '초]\n' + st(document, window, '바깥');
-try { var f = document.getElementById('rqShell'); if (f) t += '\n\n' + st(f.contentDocument, f.contentWindow, '안쪽'); } catch (e) { t += '\n안쪽 읽기 실패 ' + e.message; }
+var t = '\n\n[화면 상태 · ' + sec + '초]\n' + stDoc(document, window, '바깥');
+try { var f = document.getElementById('rqShell'); if (f) t += '\n\n' + stDoc(f.contentDocument, f.contentWindow, '안쪽'); } catch (e) { t += '\n안쪽 읽기 실패 ' + e.message; }
 d.textContent = base + t;
 }
 upd();
@@ -5741,7 +5741,7 @@ function audio() { return window.RQ_MP_AUDIO || null; }
 function playing() { var a = audio(); return !!(a && !a.paused && !a.ended && (a.currentSrc || a.src)); }
 /* 버전 74: 폰에서는 노래 안 끊기기를 쓰지 않아요 (화면 이동은 원래 방식) — 컴퓨터·패드는 그대로 */
 function phone() { return /iPhone|iPod|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600; }
-function off() { if (phone() && !window.RQ_HOME) return true; try { return localStorage.getItem('rq-noshell') === '1' || sessionStorage.getItem('rq-noshell') === '1'; } catch (e) { return false; } }
+function off() { if (phone() && !window.RQ_HOME) return true; try { return localStorage.getItem('rq-noshell') === '1' || sessionStorage.getItem('rq-noshell2') === '1'; } catch (e) { return false; } }
 function can(u) { return !frame && !off() && playing() && same(u) && okPath(u) && !!document.body && !document.getElementById('blogLock'); }
 
 function sync(w) {
@@ -5779,7 +5779,7 @@ pendT = setTimeout(function () { if (frame && pendU === u) { log('stall', u); ba
 };
 
 function bail(u, why) {
-try { sessionStorage.setItem('rq-noshell', '1'); } catch (e) {}
+try { sessionStorage.setItem('rq-noshell2', '1'); } catch (e) {}
 log('fallback', why + ' → ' + u);
 exit(true);
 location.href = u;
@@ -5795,7 +5795,7 @@ f.addEventListener('load', function () {
 if (frame !== f) return;
 var cross = false; try { void f.contentWindow.document.body; } catch (e) { cross = true; }
 if (cross) { log('cross', 'load not readable'); }
-setTimeout(function () { if (frame === f && !pinged) { log('noping', u); bail(u, 'noping'); } }, 600);
+setTimeout(function () { if (frame === f && !pinged) { log('noping', u); bail(u, 'noping'); } }, window.RQ_HOME ? 9000 : 600);   /* 개인홈: 글을 Supabase에서 받아 오는 동안 기다려요 (폰 데이터가 느려도 안 끊기게) */
 });
 f.src = u;
 if (push) history.pushState({ rqShell: 1 }, '', u);
@@ -5804,7 +5804,7 @@ try { if (window.__rqStageClose) window.__rqStageClose(); } catch (e) {}
 root.classList.add('rq-hosting');
 document.body.appendChild(f);
 clearTimeout(timer);
-timer = setTimeout(function () { if (frame === f && !pinged) { log('timeout', u); bail(u, 'timeout'); } }, 5000);
+timer = setTimeout(function () { if (frame === f && !pinged) { log('timeout', u); bail(u, 'timeout'); } }, window.RQ_HOME ? 12000 : 5000);
 log('enter', u);
 return true;
 } catch (e) {
