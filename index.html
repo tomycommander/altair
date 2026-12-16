@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Que le sang du Christ lave vos péchés!</title>
+<meta name="robots" content="noindex, nofollow">
+<style>html,body{margin:0;background:#0b0908}</style>
+<script>
+/* ✠ RELIQUARY 개인홈 — 주소를 보고 알맞은 화면을 골라 Supabase 글로 채워요 (티스토리가 하던 일) */
+(function () {
+var SB = 'https://mqjkgnstfjcbtcjhuthh.supabase.co', KEY = 'sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2', BLOG = 'reliquary';
+var TITLE = 'Que le sang du Christ lave vos p&eacute;ch&eacute;s!';
+/* 카테고리 차례 (새 카테고리를 만들면 여기에 더해요) */
+var CATS = [{ n: 'Les Confessions' }, { n: 'Notes en marge' }, { n: 'Le Reliquaire', s: ['Vitraux', 'Ex-voto'] }];
+
+function rpc(fn, body) {
+  return fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function enc(s) { return encodeURIComponent(s).replace(/%2F/g, '/'); }
+function ymd(d) { var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d)); return p.replace(/-/g, '.'); }
+
+var path = location.pathname.replace(/\/+$/, '') || '/', dpath = path;
+try { dpath = decodeURIComponent(path).replace(/\+/g, ' '); } catch (e) {}
+var R = { type: 'home', path: dpath }, m;
+if (path === '/' || path === '/index.html') R.type = 'home';
+else if (/^\/(category|tag|search|archive)(\/|$)/.test(path)) R.type = 'list';
+else if ((m = path.match(/^\/(\d+)$/))) { R.type = 'post'; R.no = +m[1]; }
+else if ((m = path.match(/^\/notice\/(\d+)$/))) { R.type = 'post'; R.no = -m[1]; }
+else if (path === '/guestbook') R.type = 'guestbook';
+else if (path === '/notice') R.type = 'notice';
+var PAGE = R.type === 'post' ? 'post' : R.type;
+
+var POSTS = null;
+function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG }).catch(function () { return []; }); return POSTS; }
+
+/* ---- 카테고리 칸 (티스토리 모양 그대로) ---- */
+function catHtml(all) {
+  var n = all.filter(function (p) { return !p.is_notice; });
+  function cnt(f) { return n.filter(f).length; }
+  var h = '<ul class="tt_category"><li class=""><a href="/category" class="link_tit"> Que le sang du Christ lave .. <span class="c_cnt">(' + n.length + ')</span> </a>\n  <ul class="category_list">';
+  CATS.forEach(function (c) {
+    h += '<li class=""><a href="/category/' + enc(c.n) + '" class="link_item"> ' + esc(c.n) + ' <span class="c_cnt">(' + cnt(function (p) { return p.category === c.n; }) + ')</span> </a>';
+    if (c.s) {
+      h += '\n  <ul class="sub_category_list">';
+      c.s.forEach(function (s) { var full = c.n + '/' + s; h += '<li class=""><a href="/category/' + enc(full) + '" class="link_sub_item"> ' + esc(s) + ' <span class="c_cnt">(' + cnt(function (p) { return p.category === full; }) + ')</span> </a></li>\n'; });
+      h += '</ul>\n';
+    }
+    h += '</li>\n';
+  });
+  return h + '</ul>\n</li>\n</ul>\n';
+}
+/* ---- 목록 한 줄 (티스토리 모양 그대로) ---- */
+function itemHtml(p) {
+  var no = p.src_no > 0 ? p.src_no : p.id, href = p.is_notice ? '/notice/' + Math.abs(p.src_no || p.id) : '/' + no;
+  var th = p.thumb ? '<img data-src="' + esc(p.thumb) + '" \nclass="list-img lazyload"\nonerror=""\nalt="list img">\n' : '';
+  var sum = p.visibility === 'protected' ? '보호되어 있는 글입니다.' : esc(p.summary || '');
+  return '<a href="' + href + '" class="list-item" data-status="' + (p.thumb ? 'thumb' : '') + '">\n<div class="list-thumb">\n' + th +
+    '<div class="list-noimg">\n<svg class="list-icon" viewBox="0 0 24 24" \ndata-icon-secret="#tabler-lock-outline">\n<use href="#tabler-loader-outline" />\n</svg>\n</div>\n</div>\n' +
+    '<div class="list-info">\n<div class="list-title">\n<strong class="title-content">' + esc(p.title) + '</strong><span class="lc-raw" hidden>' + esc(p.category || '카테고리 없음') + '</span>\n<span class="list-item-cnt"></span>\n</div>\n' +
+    '<div class="list-date">\n' + ymd(p.created_at) + '\n</div>\n<div class="list-sum" data-iframe-size="1">\n' + sum + '\n</div>\n</div>\n</a>\n';
+}
+function listOf(all) {
+  var n = all.filter(function (p) { return !p.is_notice; }), t = TITLE, mm;
+  if ((mm = dpath.match(/^\/category\/(.+)$/))) {
+    var c = mm[1]; t = esc(c);
+    n = n.filter(function (p) { var k = p.category || ''; return k === c || k.indexOf(c + '/') === 0; });
+  } else if ((mm = dpath.match(/^\/tag\/(.+)$/))) {
+    var g = mm[1]; t = esc(g);
+    n = n.filter(function (p) { return (',' + (p.tags || '') + ',').indexOf(',' + g + ',') >= 0; });
+  } else if ((mm = dpath.match(/^\/search\/(.+)$/))) {
+    var q = mm[1].toLowerCase(); t = esc(mm[1]);
+    n = n.filter(function (p) { return (p.title + ' ' + (p.summary || '')).toLowerCase().indexOf(q) >= 0; });
+  }
+  return { title: t, items: n };
+}
+
+/* 첫 화면 책(liber vitae): Q's sekai 글(옛 16번)을 Supabase에서 가져와요 */
+window.RQ_LIBER = function () {
+  return posts().then(function (all) {
+    var p = all.filter(function (x) { return x.src_no === 16; })[0]; if (!p) throw new Error('Q\'s sekai 글이 없어요');
+    return rpc('get_post_blog', { p_id: p.id, p_blog: BLOG });
+  }).then(function (r) { var p = r && r[0]; if (!p || p.body == null) throw new Error('내용이 비어 있어요'); return '<div class="article"><div class="article-content">' + p.body + '</div></div>'; });
+};
+
+var need = (R.type === 'list' || R.type === 'post' || R.type === 'home') ? posts() : Promise.resolve([]);
+Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); }), need]).then(function (x) {
+  var h = x[0], all = x[1] || [], boot = 'window.RQ_HOME=1;window.RQ_ROUTE=' + JSON.stringify(R) + ';try{window.RQ_LIBER=parent.RQ_LIBER||window.RQ_LIBER}catch(e){}';
+  if (R.type === 'post') {
+    var p = all.filter(function (q) { return q.src_no === R.no; })[0] || all.filter(function (q) { return q.id === R.no; })[0];
+    boot += 'window.RQH_PID=' + (p ? p.id : -1) + ';';
+  }
+  if (R.type === 'list' || R.type === 'post' || R.type === 'home') h = h.replace('<!--RQ:CATS-->', catHtml(all));
+  if (R.type === 'list') {
+    var L = listOf(all);
+    h = h.replace('<!--RQ:CONFORM-->', L.title).replace('<!--RQ:CNT-->', String(L.items.length))
+      .replace('<!--RQ:ITEMS-->', L.items.length ? L.items.map(itemHtml).join('\n') : '<div class="list-empty">\n아무런 글이 존재하지 않습니다 ^ㅡ^\n</div>');
+  }
+  h = h.replace('/*RQ_BOOT*/', boot + 'window.RQ_LIBER_SRC=1;');
+  window.RQ_LIBER_KEEP = window.RQ_LIBER;
+  document.open(); document.write(h); document.close();
+}).catch(function (e) {
+  document.body.innerHTML = '<p style="color:#ece4d6;font:15px serif;padding:40px">화면을 불러오지 못했어요 (' + esc(e.message) + ') — 새로 고쳐 주세요</p>';
+});
+})();
+</script>
+</head><body></body></html>
