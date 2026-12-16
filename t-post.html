@@ -721,16 +721,16 @@ title="scroll to top">
 <script>(function(){
 /* ===== 블로그 전체 잠금 (버전 36: Clausura 증서 + 중세 자판) =====
 스킨 옵션의 '블로그 사용자' 문장(또는 블로그 타이틀) 끝에 [잠금] 을 붙이면 잠기고, 지우면 풀려요 */
-var MARK='[잠금]', PW='0529', HINT='계정 생일';   /* ← 비밀번호는 PW(숫자만), 힌트는 HINT 따옴표 안을 바꾸면 돼요 */
+var MARK='[잠금]', PW='', HINT=(window.RQ_LOCK&&RQ_LOCK.hint)||'';   /* 개인홈: 비밀번호는 Supabase가 확인해요 (PW(숫자만), 힌트는 HINT 따옴표 안을 바꾸면 돼요 */
 var root=document.documentElement, u=document.currentScript.previousElementSibling;
 var tEl=document.querySelector('.header-title > a');
 function show(){ root.classList.remove('bl-wait'); }
 function has(n){ return n && n.textContent.indexOf(MARK)>-1; }
 function strip(n){ if(n) n.textContent=n.textContent.replace(MARK,'').replace(/\s+님의/,' 님의').trim(); }
-if(!has(u)&&!has(tEl)){ show(); return; }
+if(window.RQ_HOME){ if(!window.RQ_LOCK){ show(); return; } } else if(!has(u)&&!has(tEl)){ show(); return; }
 strip(u); strip(tEl); document.title=document.title.replace(MARK,'').trim();
 document.addEventListener('DOMContentLoaded',function(){ document.querySelectorAll('.top-title a, .article-author-name, .header-title > a').forEach(strip); document.title=document.title.replace(MARK,'').trim(); });
-try{ if(sessionStorage.getItem('bl_ok')){ show(); return; } }catch(e){}
+try{ if(!window.RQ_HOME&&sessionStorage.getItem('bl_ok')){ show(); return; } }catch(e){}
 var RN=['N','I','II','III','IV','V','VI','VII','VIII','IX'];
 var SEAL='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c10 0 14 7 23 9s15 10 16 20-4 14-2 23-5 17-13 21-12 11-24 11-16-7-25-10-14-12-15-22 4-14 2-23 6-16 14-20 13-9 24-9z" fill="#7a0e0e"/><circle cx="50" cy="51" r="25" fill="none" stroke="#4d0804" stroke-width="3"/><text x="50" y="62" text-anchor="middle" font-size="30" fill="#4d0804">✠</text><circle cx="40" cy="38" r="10" fill="rgba(255,200,190,.15)"/></svg>';
 var CORNER='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#141414" stroke-width="1.8"><path d="M4 4c30 0 50 10 50 34c0 14-14 18-20 10c-6-8 4-16 10-10M4 4c0 30 10 50 34 50c14 0 18-14 10-20c-8-6-16 4-10 10M12 12c18 4 26 12 30 30M54 22q20-10 40 0M22 54q-10 20 0 40"/><circle cx="24" cy="24" r="7" fill="#141414"/></g></svg>';
@@ -747,12 +747,13 @@ box.innerHTML='<div class="bl-fr"><i class="bl-cn a">'+CORNER+'</i><i class="bl-
 document.body.appendChild(box); show();
 document.body.classList.add('bl-locked');
 var val='', busy=false, mk=box.querySelector('.bl-mk'), inn=box.querySelector('.bl-in');
-var N=Math.max(PW.length,1);
+var N=Math.max((window.RQ_LOCK&&RQ_LOCK.len)||PW.length,1);
 function draw(){ var h=''; for(var i=0;i<Math.max(N,val.length);i++) h+='<span'+(i<val.length?' class="on"':'')+'>'+(i<val.length?'✠':'·')+'</span>'; mk.innerHTML=h; }
 function press(d){ if(busy) return; box.classList.remove('bl-bad'); if(val.length<12){ val+=d; draw(); } }
 function del(){ if(busy) return; val=val.slice(0,-1); draw(); }
 function go(){
 if(busy) return;
+if(window.RQ_HOME){ busy=true; window.RQ_UNLOCK(val).then(function(ok){ if(ok){ box.classList.add('bl-win'); setTimeout(function(){ location.reload(); },1700); } else { box.classList.remove('bl-bad'); void inn.offsetWidth; box.classList.add('bl-bad','bl-smear'); setTimeout(function(){ val=''; draw(); box.classList.remove('bl-smear'); busy=false; },700); } }); return; }
 if(val===PW){ busy=true; try{sessionStorage.setItem('bl_ok',1)}catch(e){} box.classList.add('bl-win'); setTimeout(function(){ box.classList.add('bl-out'); document.body.classList.remove('bl-locked'); setTimeout(function(){ box.remove(); },600); },1500); }
 else { busy=true; box.classList.remove('bl-bad'); void inn.offsetWidth; box.classList.add('bl-bad','bl-smear'); setTimeout(function(){ val=''; draw(); box.classList.remove('bl-smear'); busy=false; },700); }
 }
@@ -1063,7 +1064,7 @@ return fetch(U + path, { method: method, headers: { apikey: C.key, Authorization
 .then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t || String(r.status)); return t ? JSON.parse(t) : null; }); });
 }
 function dt(d, full) { d = new Date(d); var s = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; return full ? s + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) : s; }
-var p = (req('POST', 'rpc/get_post_blog', { p_id: id, p_blog: C.blog }) || [])[0];
+var p = (req('POST', 'rpc/get_post_blog', { p_id: id, p_blog: C.blog, p_token: window.RQ_TOKEN || null }) || [])[0];
 var K = 'rqh-u' + id, saved = null; try { saved = JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) {}
 document.documentElement.classList.add('rqh-post');
 if (!p) { var c0 = art.querySelector('.article-content'); if (c0) c0.innerHTML = '<p>— nihil — 글이 없어요</p>'; return; }

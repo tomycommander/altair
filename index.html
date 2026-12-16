@@ -30,8 +30,20 @@ else if (path === '/guestbook') R.type = 'guestbook';
 else if (path === '/notice') R.type = 'notice';
 var PAGE = R.type === 'post' ? 'post' : R.type;
 
+/* 블로그 잠금: 열쇠(token)는 이 기기에 30일 동안 남아요 */
+var TOKEN = null; try { TOKEN = localStorage.getItem('rq-site-token'); } catch (e) {}
+var LOCK = rpc('site_lock_status', { p_blog: BLOG }).then(function (r) { return r && r[0]; }).catch(function () { return null; });
+function RQ_UNLOCK_SRC(SB, KEY, BLOG) {
+  window.RQ_UNLOCK = function (pw) {
+    return fetch(SB + '/rest/v1/rpc/unlock_site', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_blog: BLOG, p_pw: pw }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (t) { if (!t) return false; try { localStorage.setItem('rq-site-token', t); } catch (e) {} return true; })
+      .catch(function () { return false; });
+  };
+}
+RQ_UNLOCK_SRC(SB, KEY, BLOG);
 var POSTS = null;
-function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG }).catch(function () { return []; }); return POSTS; }
+function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG, p_token: TOKEN }).catch(function () { return []; }); return POSTS; }
 
 /* ---- 카테고리 칸 (티스토리 모양 그대로) ---- */
 function catHtml(all) {
@@ -78,13 +90,52 @@ function listOf(all) {
 window.RQ_LIBER = function () {
   return posts().then(function (all) {
     var p = all.filter(function (x) { return x.src_no === 16; })[0]; if (!p) throw new Error('Q\'s sekai 글이 없어요');
-    return rpc('get_post_blog', { p_id: p.id, p_blog: BLOG });
+    return rpc('get_post_blog', { p_id: p.id, p_blog: BLOG, p_token: TOKEN });
   }).then(function (r) { var p = r && r[0]; if (!p || p.body == null) throw new Error('내용이 비어 있어요'); return '<div class="article"><div class="article-content">' + p.body + '</div></div>'; });
 };
 
-var need = (R.type === 'list' || R.type === 'post' || R.type === 'home') ? posts() : Promise.resolve([]);
-Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); }), need]).then(function (x) {
-  var h = x[0], all = x[1] || [], boot = 'window.RQ_HOME=1;window.RQ_ROUTE=' + JSON.stringify(R) + ';try{window.RQ_LIBER=parent.RQ_LIBER||window.RQ_LIBER}catch(e){}';
+/* ---- 공지 (티스토리 모양 그대로 · 잠긴 공지는 서버가 비밀번호를 확인해요) ---- */
+function kdate(d) { var p = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(d)), o = {}; p.forEach(function (x) { o[x.type] = x.value; }); return o.year + '년 ' + o.month + '월 ' + o.day + '일'; }
+function noticesHtml(list) {
+  if (!list.length) return '<div class="list-empty">\n아무런 공지가 없습니다\n</div>';
+  return list.map(function (n) {
+    var prot = n.visibility === 'protected';
+    return '<article class="notice" data-type="memo" data-rqid="' + n.id + '">\n<div class="notice-info">\n<img class="notice-img" src="" alt="user-img">\n<div class="info-box">\n<h1 class="notice-title">' + esc(n.title) + '</h1>\n<div class="notice-date">\n' + kdate(n.created_at) + '\n</div>\n</div>\n</div>\n<div class="notice-content">' + (prot ? '' : (n.body || '')) + '</div>\n</article> <!-- /notice -->\n' +
+      (prot ? '<script>RQ_NOTICE_LOCK(document.currentScript.previousElementSibling,' + JSON.stringify(n.hint || '') + ')<\/script>\n' : '');
+  }).join('\n');
+}
+window.RQ_NOTICE_LOCK = function (a, hint) {
+  var id = +a.getAttribute('data-rqid'), c = a.querySelector('.notice-content'), K = 'rq-nb' + id;
+  try { var sv = sessionStorage.getItem(K); if (sv) { c.innerHTML = sv; return; } } catch (e) {}
+  c.style.display = 'none';
+  var box = document.createElement('div'); box.className = 'protected notice-lock rq-pw';
+  box.innerHTML = '<p class="rq-pw-msg">봉인된 공지예요.<br>비밀번호를 아는 사람만 열 수 있어요.</p><div class="rq-pw-f"><input type="password" class="protected-input" placeholder="verbum" maxlength="30" autocomplete="off"><button type="button" class="protected-submit">✠ aperi</button></div><div class="protected-hint">힌트 : ' + esc(hint) + '</div><p class="rq-pw-err nl-err">— non est. <span>비밀번호가 맞지 않아요</span></p>';
+  c.before(box);
+  var inp = box.querySelector('input'), err = box.querySelector('.nl-err span');
+  function go() {
+    rpc('unlock_post', { p_id: id, p_pw: inp.value }).then(function (b) {
+      if (typeof b === 'string') { c.innerHTML = b; c.style.display = ''; box.remove(); try { sessionStorage.setItem(K, b); } catch (e) {} return; }
+      err.textContent = '비밀번호가 맞지 않아요'; if (window.RQ_PW_BAD) RQ_PW_BAD(box); else { box.querySelector('.nl-err').style.display = 'block'; inp.value = ''; }
+    }).catch(function (e) { err.textContent = /too_many|locked/.test(String(e.message)) ? '여러 번 틀려서 잠시 잠겼어요' : '연결이 안 돼요'; box.querySelector('.nl-err').style.display = 'block'; });
+  }
+  box.querySelector('button').onclick = go;
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+};
+
+var need = LOCK.then(function (L) {
+  if (L && L.lock_on && !TOKEN) return [];
+  return (R.type === 'list' || R.type === 'post' || R.type === 'home' || R.type === 'notice') ? posts() : [];
+});
+Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); }), need, LOCK]).then(function (x) {
+  var all = x[1] || [], L = x[2];
+  if (L && L.lock_on && (!TOKEN || (!all.length && R.type !== 'guestbook'))) { try { localStorage.removeItem('rq-site-token'); } catch (e) {} TOKEN = null; window.RQ_LOCK = { hint: L.hint || '', len: L.len || 4 }; all = []; }
+  if (R.type !== 'notice') return [x[0], all];
+  var ns = all.filter(function (p) { return p.is_notice; });
+  return Promise.all(ns.map(function (n) { return n.visibility === 'public' ? rpc('get_post_blog', { p_id: n.id, p_blog: BLOG, p_token: TOKEN }).then(function (r) { n.body = r && r[0] && r[0].body; return n; }) : n; }))
+    .then(function () { return [x[0], all, ns]; });
+}).then(function (x) {
+  var h = x[0], all = x[1] || [], boot = 'window.RQ_HOME=1;window.RQ_TOKEN=' + JSON.stringify(TOKEN) + ';window.RQ_LOCK=' + JSON.stringify(window.RQ_LOCK || null) + ';window.RQ_ROUTE=' + JSON.stringify(R) + ';try{window.RQ_LIBER=parent.RQ_LIBER||window.RQ_LIBER}catch(e){};(' + RQ_UNLOCK_SRC.toString() + ')(' + JSON.stringify(SB) + ',' + JSON.stringify(KEY) + ',' + JSON.stringify(BLOG) + ');';
+  if (R.type === 'notice') h = h.replace('<!--RQ:NOTICES-->', noticesHtml(x[2] || []));
   if (R.type === 'post') {
     var p = all.filter(function (q) { return q.src_no === R.no; })[0] || all.filter(function (q) { return q.id === R.no; })[0];
     boot += 'window.RQH_PID=' + (p ? p.id : -1) + ';';

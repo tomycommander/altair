@@ -721,16 +721,16 @@ title="scroll to top">
 <script>(function(){
 /* ===== 블로그 전체 잠금 (버전 36: Clausura 증서 + 중세 자판) =====
 스킨 옵션의 '블로그 사용자' 문장(또는 블로그 타이틀) 끝에 [잠금] 을 붙이면 잠기고, 지우면 풀려요 */
-var MARK='[잠금]', PW='0529', HINT='계정 생일';   /* ← 비밀번호는 PW(숫자만), 힌트는 HINT 따옴표 안을 바꾸면 돼요 */
+var MARK='[잠금]', PW='', HINT=(window.RQ_LOCK&&RQ_LOCK.hint)||'';   /* 개인홈: 비밀번호는 Supabase가 확인해요 (PW(숫자만), 힌트는 HINT 따옴표 안을 바꾸면 돼요 */
 var root=document.documentElement, u=document.currentScript.previousElementSibling;
 var tEl=document.querySelector('.header-title > a');
 function show(){ root.classList.remove('bl-wait'); }
 function has(n){ return n && n.textContent.indexOf(MARK)>-1; }
 function strip(n){ if(n) n.textContent=n.textContent.replace(MARK,'').replace(/\s+님의/,' 님의').trim(); }
-if(!has(u)&&!has(tEl)){ show(); return; }
+if(window.RQ_HOME){ if(!window.RQ_LOCK){ show(); return; } } else if(!has(u)&&!has(tEl)){ show(); return; }
 strip(u); strip(tEl); document.title=document.title.replace(MARK,'').trim();
 document.addEventListener('DOMContentLoaded',function(){ document.querySelectorAll('.top-title a, .article-author-name, .header-title > a').forEach(strip); document.title=document.title.replace(MARK,'').trim(); });
-try{ if(sessionStorage.getItem('bl_ok')){ show(); return; } }catch(e){}
+try{ if(!window.RQ_HOME&&sessionStorage.getItem('bl_ok')){ show(); return; } }catch(e){}
 var RN=['N','I','II','III','IV','V','VI','VII','VIII','IX'];
 var SEAL='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c10 0 14 7 23 9s15 10 16 20-4 14-2 23-5 17-13 21-12 11-24 11-16-7-25-10-14-12-15-22 4-14 2-23 6-16 14-20 13-9 24-9z" fill="#7a0e0e"/><circle cx="50" cy="51" r="25" fill="none" stroke="#4d0804" stroke-width="3"/><text x="50" y="62" text-anchor="middle" font-size="30" fill="#4d0804">✠</text><circle cx="40" cy="38" r="10" fill="rgba(255,200,190,.15)"/></svg>';
 var CORNER='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#141414" stroke-width="1.8"><path d="M4 4c30 0 50 10 50 34c0 14-14 18-20 10c-6-8 4-16 10-10M4 4c0 30 10 50 34 50c14 0 18-14 10-20c-8-6-16 4-10 10M12 12c18 4 26 12 30 30M54 22q20-10 40 0M22 54q-10 20 0 40"/><circle cx="24" cy="24" r="7" fill="#141414"/></g></svg>';
@@ -747,12 +747,13 @@ box.innerHTML='<div class="bl-fr"><i class="bl-cn a">'+CORNER+'</i><i class="bl-
 document.body.appendChild(box); show();
 document.body.classList.add('bl-locked');
 var val='', busy=false, mk=box.querySelector('.bl-mk'), inn=box.querySelector('.bl-in');
-var N=Math.max(PW.length,1);
+var N=Math.max((window.RQ_LOCK&&RQ_LOCK.len)||PW.length,1);
 function draw(){ var h=''; for(var i=0;i<Math.max(N,val.length);i++) h+='<span'+(i<val.length?' class="on"':'')+'>'+(i<val.length?'✠':'·')+'</span>'; mk.innerHTML=h; }
 function press(d){ if(busy) return; box.classList.remove('bl-bad'); if(val.length<12){ val+=d; draw(); } }
 function del(){ if(busy) return; val=val.slice(0,-1); draw(); }
 function go(){
 if(busy) return;
+if(window.RQ_HOME){ busy=true; window.RQ_UNLOCK(val).then(function(ok){ if(ok){ box.classList.add('bl-win'); setTimeout(function(){ location.reload(); },1700); } else { box.classList.remove('bl-bad'); void inn.offsetWidth; box.classList.add('bl-bad','bl-smear'); setTimeout(function(){ val=''; draw(); box.classList.remove('bl-smear'); busy=false; },700); } }); return; }
 if(val===PW){ busy=true; try{sessionStorage.setItem('bl_ok',1)}catch(e){} box.classList.add('bl-win'); setTimeout(function(){ box.classList.add('bl-out'); document.body.classList.remove('bl-locked'); setTimeout(function(){ box.remove(); },600); },1500); }
 else { busy=true; box.classList.remove('bl-bad'); void inn.offsetWidth; box.classList.add('bl-bad','bl-smear'); setTimeout(function(){ val=''; draw(); box.classList.remove('bl-smear'); busy=false; },700); }
 }
@@ -802,94 +803,7 @@ onkeypress="if (event.keyCode==13) { try {
 
 
                 
-<article class="notice" data-type="memo">
-<div class="notice-info">
-<img class="notice-img"
-src=""
-alt="user-img">
-<div class="info-box">
-<h1 class="notice-title">[잠금] #Notice</h1>
-<div class="notice-date">
-2026년 11월 17일
-</div>
-</div>
-
-</div>
-<div class="notice-content">            <!-- System - START -->
-
-<!-- System - END -->
-
-            <div class="tt_article_useless_p_margin contents_style"><div style="background-color: #ffffff; color: #8e8d8d;">
-<div style="text-align: left;">
-<p data-ke-size="size16"><b><span style="color: #000000;">aftermass&nbsp;3 </span></b></p>
-<p data-ke-size="size16"><span style="color: #000000;">↳ ᓚᘏ𑄝&nbsp;</span></p>
-<p data-ke-size="size14"><span style="color: #000000;"> (1) <span style="background-color: #ffffff; color: #000000; text-align: left;">CBC 오픈</span></span></p>
-<p data-ke-size="size14"><span style="color: #000000; letter-spacing: 0px;"><span>(2) </span></span><span style="color: #000000; letter-spacing: 0px;">드림 지우기 외의 별다른 배려 필요 없음 </span></p>
-<p data-ke-size="size14"><span style="color: #000000;">(3) <span style="background-color: #ffffff; color: #000000; text-align: left;">논란 알고 있지만 관심 없고 옹호하지 않습니다 </span></span></p>
-<p data-ke-size="size16">&nbsp;</p>
-<div data-ke-type="moreLess" data-text-more="더보기" data-text-less="닫기"><a class="btn-toggle-moreless">더보기</a>
-<div class="moreless-content">
-<p data-ke-size="size14"><span style="color: #000000;"># 성향 관련( + CBC 기재 이유)</span></p>
-<p data-ke-size="size14"><span style="color: #000000;">CBC라고 한 이유는 따로 3 겹드를 찾아갈 것 같지 않아서고 먼저 배려해주지 않으셔도 됩니다 (성향 반사합니다. ^^.)</span></p>
-<p data-ke-size="size14"><span style="color: #000000;">노골적인 른 캐해나 로그는 반응 못해요</span></p>
-</div>
-</div>
-</div>
-</div>
-<p data-ke-size="size16">&nbsp;</p></div>
-            <!-- System - START -->
-
-<!-- System - END -->
-
-                    <div class="container_postbtn #post_button_group">
-  <div class="postbtn_like"><script>window.ReactionButtonType = 'reaction';
-window.ReactionApiUrl = '//altair.tistory.com/reaction';
-window.ReactionReqBody = {
-    entryId: 1
-}</script>
-<div class="wrap_btn wrap_btn_share"><button type="button" class="btn_post sns_btn btn_share" aria-expanded="false" data-entry-id="1" data-thumbnail-url="https://t1.daumcdn.net/tistory_admin/static/images/openGraph/opengraph.png" data-title="[잠금] #Notice" data-description="aftermass 3 ↳ ᓚᘏ𑄝  (1) CBC 오픈(2) 드림 지우기 외의 별다른 배려 필요 없음 (3) 논란 알고 있지만 관심 없고 옹호하지 않습니다  더보기# 성향 관련( + CBC 기재 이유)CBC라고 한 이유는 따로 3 겹드를 찾아갈 것 같지 않아서고 먼저 배려해주지 않으셔도 됩니다 (성향 반사합니다. ^^.)노골적인 른 캐해나 로그는 반응 못해요" data-profile-image="https://tistory1.daumcdn.net/tistory/9104866/attach/d9046084803b4adca43c2a9d4837bbe0" data-profile-name="Sang du Christ !" data-pc-url="https://altairwith.me/notice/1" data-relative-pc-url="/notice/1" data-blog-title="Que le sang du Christ lave vos péchés!"><span class="ico_postbtn ico_share">공유하기</span></button>
-  <div class="layer_post" id="tistorySnsLayer"></div>
-</div><div class="wrap_btn wrap_btn_etc" data-entry-id="1" data-entry-visibility="public" data-category-visibility="public"><button type="button" class="btn_post btn_etc2" aria-expanded="false"><span class="ico_postbtn ico_etc">게시글 관리</span></button>
-  <div class="layer_post" id="tistoryEtcLayer"></div>
-</div></div>
-<button type="button" class="btn_menu_toolbar btn_subscription #subscribe" data-blog-id="9104866" data-url="https://altairwith.me/notice/1" data-device="web_mobile" data-tiara-action-name="구독 버튼_클릭"><em class="txt_state"></em><strong class="txt_tool_id">Que le sang du Christ lave vos péchés!</strong><span class="img_common_tistory ico_check_type1"></span></button>  
-</div>
-
-                    <!-- PostListinCategory - START -->
-
-<!-- PostListinCategory - END -->
-</div>
-<div class="notice-post-btn" data-like-count="1" data-like-desc="">
-<div class="notice-like">
-<svg class="post-icon like-icon" viewBox="0 0 24 24">
-<use href="#solar-heart-bold" />
-</svg>
-</div>
-<div class="notice-report">
-<button type="button" class="report-btn" target="_blank">
-<svg class="report-btn-icon" viewBox="0 0 24 24">
-<use href="#solar-danger-circle-linear" />
-</svg>
-</button>
-</div>
-</div>
-</article> <!-- /notice -->
-<script>(function(){
-/* 공지 잠금: 공지 제목에 [잠금] 을 넣으면 잠기고, 빼면 풀려요. */
-var MARK='[잠금]', PW='0529', HINT='계정 생일';   /* ← 비밀번호는 PW, 힌트는 HINT 따옴표 안을 바꾸면 돼요 */
-var a=document.currentScript.previousElementSibling; if(!a)return;
-var t=a.querySelector('.notice-title'); if(!t||t.textContent.indexOf(MARK)<0)return;
-t.textContent=t.textContent.replace(MARK,'').trim();
-var id='nl_'+t.textContent; try{if(sessionStorage.getItem(id))return}catch(e){}
-var hide=a.querySelectorAll('.notice-content,.notice-post-btn'); hide.forEach(function(n){n.style.display='none'});
-var box=document.createElement('div'); box.className='protected notice-lock';
-box.className='protected notice-lock rq-pw'; box.innerHTML='<p class="rq-pw-msg">봉인된 공지예요.<br>비밀번호를 아는 사람만 열 수 있어요.</p><div class="rq-pw-f"><input type="password" class="protected-input" placeholder="verbum" maxlength="30" autocomplete="off"><button type="button" class="protected-submit">✠ aperi</button></div><div class="protected-hint">힌트 : '+HINT+'</div><p class="rq-pw-err nl-err">— non est. <span>비밀번호가 맞지 않아요</span></p>';
-a.querySelector('.notice-content').before(box);
-var inp=box.querySelector('input');
-function go(){ if(inp.value===PW){ box.remove(); hide.forEach(function(n){n.style.display=''}); try{sessionStorage.setItem(id,1)}catch(e){} } else { if(window.RQ_PW_BAD) RQ_PW_BAD(box); else { box.querySelector('.nl-err').style.display='block'; inp.value=''; } } }
-box.querySelector('button').onclick=go;
-inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); go(); } },true);
-})();</script>
+<!--RQ:NOTICES-->
 
 
 
