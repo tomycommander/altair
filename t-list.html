@@ -3345,9 +3345,13 @@ setTimeout(()=>{B.classList.remove('on');window.__bookOut=false;document.body.cl
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLiber()});
 /* /16 글을 그대로 불러와 책 안에 넣어요 (티스토리 글 제목은 안 보여요) */
 const LB=document.getElementById('lvBody');let lvDone=false;
-function fillPost(html){const doc=new DOMParser().parseFromString(html,'text/html');const q=doc.querySelector('.article-content .qsw')||doc.querySelector('.qsw');if(!q)return false;const ac=q.closest('.article-content')||q.parentNode||doc.body;
-const box=document.createElement('div');ac.querySelectorAll('style').forEach(st=>box.appendChild(st.cloneNode(true)));box.appendChild(q.cloneNode(true));
-LB.innerHTML='';LB.appendChild(box);LB.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'){a.target='_blank';a.rel='noopener'}});lvDone=true;return true}
+function qsLinks(r){if(!r)return;r.querySelectorAll('a[href*="teapotchat.com/character/HUX5NZLN0HZf5Gu8tFaC"]').forEach(a=>{a.setAttribute('href','/aftermess-3.html');a.target='_top';a.removeAttribute('rel')});
+const s12=r.querySelector('#qs-12');if(s12&&!s12.querySelector('.qs-chat')){const ls=s12.querySelectorAll('.qs-link');const box=ls.length?ls[ls.length-1].parentNode:s12;const h=document.createElement('div');h.className='qs-link-h';h.textContent='채팅';const a=document.createElement('a');a.className='qs-link qs-chat';a.href='/aftermess-12.html';a.target='_top';a.innerHTML='<span class="qs-lav"><span class="qs-im qs-12-profile"></span></span><span class="qs-lt"><small>CHANNEL 12 · 무전 연결</small><b>채팅 시작하기</b><em>“아, 알테어… 들리시나요.”</em></span><span class="qs-arr">→</span>';box.appendChild(h);box.appendChild(a)}
+r.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)==='/'){a.target='_top';a.removeAttribute('rel')}})}
+function qsWrap(d){if(d.querySelector('.qsw'))return;const s=d.querySelector('.qs-site');if(!s)return;const w=d.createElement('div');w.className='qsw';s.parentNode.insertBefore(w,s);let n=s;while(n){const nx=n.nextSibling;w.appendChild(n);if(n.nodeType===1&&n.classList.contains('qs-stack'))break;n=nx}}
+function fillPost(html){const doc=new DOMParser().parseFromString(html,'text/html');qsWrap(doc);const q=doc.querySelector('.article-content .qsw')||doc.querySelector('.qsw');if(!q)return false;const ac=q.closest('.article-content')||q.parentNode||doc.body;
+const box=document.createElement('div');{const l=document.createElement('link');l.rel='stylesheet';l.href='/qs.css';box.appendChild(l)}ac.querySelectorAll('style').forEach(st=>box.appendChild(st.cloneNode(true)));box.appendChild(q.cloneNode(true));
+LB.innerHTML='';LB.appendChild(box);LB.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'){a.target='_blank';a.rel='noopener'}});qsLinks(LB);lvDone=true;return true}
 /* 버전 81: 책이 빈 채로 멈추지 않게 — 못 불러오면 이유와 '글 바로 열기'를 보여 주고, 책을 다시 열면 다시 불러와요 */
 let lvBusy=false;
 window.__lvLoad=function(){if(lvDone||lvBusy)return;let pre='';try{pre=parent.__RQ_POST||''}catch(e){}if(pre&&fillPost(pre))return;
@@ -5482,7 +5486,7 @@ window.addEventListener('hashchange', function () { if (path() === '/') route();
 function profilePage() {
 if (document.body.id !== 'tt-body-page') return false;
 var c = document.querySelector('.article-content');
-if (!c || !c.querySelector('.qsw')) return false;
+if (!c || !(c.querySelector('.qsw') || c.querySelector('.qs-site'))) return false;
 if (path() === PROFILE) return true;
 var can = document.querySelector('link[rel="canonical"]'), og = document.querySelector('meta[property="og:url"]');
 var u = (can && can.getAttribute('href')) || (og && og.getAttribute('content')) || '';
@@ -6294,5 +6298,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 
 <script src="/xmas.js" defer></script>
+<script>/* Q's sekai(16번 글): 꾸밈 파일 붙이기, 위 제목·날짜·분류 칸 숨기기, 채팅 버튼 연결 */
+(function(){function qsLinks(r){if(!r)return;r.querySelectorAll('a[href*="teapotchat.com/character/HUX5NZLN0HZf5Gu8tFaC"]').forEach(a=>{a.setAttribute('href','/aftermess-3.html');a.target='_top';a.removeAttribute('rel')});
+const s12=r.querySelector('#qs-12');if(s12&&!s12.querySelector('.qs-chat')){const ls=s12.querySelectorAll('.qs-link');const box=ls.length?ls[ls.length-1].parentNode:s12;const h=document.createElement('div');h.className='qs-link-h';h.textContent='채팅';const a=document.createElement('a');a.className='qs-link qs-chat';a.href='/aftermess-12.html';a.target='_top';a.innerHTML='<span class="qs-lav"><span class="qs-im qs-12-profile"></span></span><span class="qs-lt"><small>CHANNEL 12 · 무전 연결</small><b>채팅 시작하기</b><em>“아, 알테어… 들리시나요.”</em></span><span class="qs-arr">→</span>';box.appendChild(h);box.appendChild(a)}
+r.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)==='/'){a.target='_top';a.removeAttribute('rel')}})}
+function qsWrap(d){if(d.querySelector('.qsw'))return;const s=d.querySelector('.qs-site');if(!s)return;const w=d.createElement('div');w.className='qsw';s.parentNode.insertBefore(w,s);let n=s;while(n){const nx=n.nextSibling;w.appendChild(n);if(n.nodeType===1&&n.classList.contains('qs-stack'))break;n=nx}}
+
+function fix(){const s=document.querySelector('.qs-site');if(!s)return;qsWrap(document);if(!document.getElementById('qsCss')){const l=document.createElement('link');l.id='qsCss';l.rel='stylesheet';l.href='/qs.css';document.head.appendChild(l)}document.documentElement.classList.add('qs-on');qsLinks(document)}
+fix();document.addEventListener('DOMContentLoaded',fix);let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fix,80)}).observe(document.documentElement,{childList:true,subtree:true});})();
+</script>
+
 </body>
 </html>
