@@ -3448,7 +3448,8 @@ setTimeout(()=>{B.classList.remove('on');window.__bookOut=false;document.body.cl
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLiber()});
 /* /16 글을 그대로 불러와 책 안에 넣어요 (티스토리 글 제목은 안 보여요) */
 const LB=document.getElementById('lvBody');let lvDone=false;
-function fillPost(html){const doc=new DOMParser().parseFromString(html,'text/html');const q=doc.querySelector('.article-content .qsw')||doc.querySelector('.qsw');if(!q)return false;const ac=q.closest('.article-content')||q.parentNode||doc.body;
+function rqWrapQs(root){if(!root||root.querySelector('.qsw'))return;const s=root.querySelector('.qs-site');if(!s)return;const d=s.ownerDocument,w=d.createElement('div');w.className='qsw';s.parentNode.insertBefore(w,s);let n=s;while(n){const nx=n.nextSibling;w.appendChild(n);if(n.nodeType===1&&n.classList.contains('qs-stack'))break;n=nx}}
+function fillPost(html){const doc=new DOMParser().parseFromString(html,'text/html');rqWrapQs(doc.querySelector('.article-content')||doc.body);const q=doc.querySelector('.article-content .qsw')||doc.querySelector('.qsw');if(!q)return false;const ac=q.closest('.article-content')||q.parentNode||doc.body;
 const box=document.createElement('div');ac.querySelectorAll('style').forEach(st=>box.appendChild(st.cloneNode(true)));box.appendChild(q.cloneNode(true));
 LB.innerHTML='';LB.appendChild(box);LB.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'){a.target='_blank';a.rel='noopener'}});lvDone=true;return true}
 /* 버전 81: 책이 빈 채로 멈추지 않게 — 못 불러오면 이유와 '글 바로 열기'를 보여 주고, 책을 다시 열면 다시 불러와요 */
