@@ -6069,7 +6069,7 @@ function clean() {
 var d = document.createElement('div'); d.innerHTML = ed.innerHTML;
 [].slice.call(d.childNodes).forEach(function (n) {
 if (n.nodeType === 3 && n.nodeValue.trim()) { var p = document.createElement('p'); p.textContent = n.nodeValue; d.replaceChild(p, n); }
-else if (n.nodeType === 1 && n.tagName === 'DIV' && !n.hasAttribute('data-ke-type')) { var q = document.createElement('p'); q.innerHTML = n.innerHTML; d.replaceChild(q, n); }
+else if (n.nodeType === 1 && n.tagName === 'DIV' && !n.attributes.length) { var q = document.createElement('p'); q.innerHTML = n.innerHTML; d.replaceChild(q, n); }
 });
 while (d.lastElementChild && /^(<br>)?$/.test(d.lastElementChild.innerHTML.trim()) && d.lastElementChild.tagName === 'P') d.removeChild(d.lastElementChild);
 return d.innerHTML;
