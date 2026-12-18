@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CH 3×12 · INTERCEPT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0c;color:#e8e6e3}
+body{font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:9}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace}
+#hd{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(#0b0b0c 70%,rgba(11,11,12,0));font-size:11px;letter-spacing:.12em;white-space:nowrap}
+#hd .dot{width:8px;height:8px;border-radius:50%;background:#e2423f;box-shadow:0 0 8px #e2423f;animation:bl 1.4s steps(1) infinite}
+#hd .ch{color:#e2423f;font-weight:700}
+#hd .tm{margin-left:auto;color:#cfcac4;font-weight:700}
+#hd button{background:none;border:0;color:#8f8a85;font:inherit;letter-spacing:.18em;cursor:pointer;padding:6px 0 6px 10px}
+@keyframes bl{50%{opacity:.25}}
+#log{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top)) 18px calc(150px + env(safe-area-inset-bottom))}
+#log .wrap{max-width:640px;margin:0 auto}
+.sys{text-align:center;color:#77726d;font-size:12px;letter-spacing:.35em;margin:14px 0 26px}
+.m{margin:0 0 24px;opacity:0;transform:translateY(6px);animation:in .5s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.m .who{font-size:11.5px;letter-spacing:.2em;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.m .who i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.m .who s{text-decoration:none;color:#5f5a56;font-weight:400;letter-spacing:.06em}
+.m.r12 .who{color:#b7b2ff}.m.r12 .who i{background:#b7b2ff}
+.m.r3{margin-left:16px;padding-left:16px;border-left:1px solid rgba(226,66,63,.35)}
+.m.r3 .who{color:#ff6b62}.m.r3 .who i{background:#ff5a52}
+.m .en{font-size:17px;line-height:1.55;color:#f3f1ee;min-height:1.55em;word-break:keep-all;overflow-wrap:anywhere}
+.m .ko{font-size:13.5px;line-height:1.65;color:#a7a19b;margin-top:6px;opacity:0;transition:opacity .6s;word-break:keep-all}
+.m .ko.on{opacity:1}
+.cur{display:inline-block;width:.55em;height:1.05em;background:#e8e6e3;vertical-align:-2px;margin-left:2px;animation:bl .9s steps(1) infinite}
+#ft{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,11,12,0),#0b0b0c 40%);text-align:center}
+#wv{height:46px;display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:8px}
+#wv b{display:block;width:3px;border-radius:2px;background:#8b86c9;height:6px;transition:height .12s,background .3s}
+#wv.r3 b{background:#c95b55}#wv.off b{background:#3a3836;height:4px!important}
+#st{font-size:11px;letter-spacing:.35em;color:#7d7873;min-height:14px}
+#bt{display:none;gap:10px;max-width:640px;margin:14px auto 0}
+#bt.on{display:flex}
+#bt button,#bt a{flex:1;padding:16px 10px;border-radius:14px;font:600 15px/1 inherit;cursor:pointer;text-decoration:none;text-align:center;font-family:inherit}
+#again{background:#141414;border:1px solid #2c2b2a;color:#e8e6e3}
+#pg{background:#ecebe9;border:1px solid #ecebe9;color:#111}
+</style></head><body>
+<div id="hd" class="mono"><span class="dot"></span><span class="ch">CH 3×12 · INTERCEPT</span><span class="tm" id="tm">02:14:00</span><button id="skip" type="button">SKIP ›</button></div>
+<div id="log"><div class="wrap" id="w"></div></div>
+<div id="ft"><div id="wv"></div><div id="st" class="mono"></div><div id="bt"><button id="again" type="button">다시 듣기</button><a id="pg" href="#">3 × 12 페이지로</a></div></div>
+<script>
+/* ===== 대사: 여기만 고치면 돼요 (r: 12 또는 3, t: 시각) ===== */
+const LINES=[
+ {r:12,t:'02:14:07',en:"I-I didn't gasp. Not even once. You heard it, right? You were listening the whole time.",ko:'나, 안 헐떡였어요. 한 번도요. 들었죠? 계속 듣고 있었잖아요.'},
+ {r:3,t:'02:14:12',en:'Rosalie. Look at me. Eyes open.',ko:'로잘리. 나 봐. 눈 뜨고.'},
+ {r:12,t:'02:14:14',en:"...They're open.",ko:'……뜨고 있어요.'},
+ {r:3,t:'02:14:16',en:"Σ' αγαπώ. Σ' αγαπώ, Rosalie. ...I love you. Did that reach your ears this time, or do I need to make them bleed?",ko:'사랑해. 사랑해, 로잘리. ……사랑한다고. 이번엔 귀에 들어갔어? 아니면 정말 피 날 때까지 해줘야 돼?'},
+ {r:12,t:'02:14:21',en:'M-more. Say it again. Until summer comes.',ko:'더, 더요. 또 해줘요. 여름이 올 때까지.'}];
+const NAME={12:'12 · ROSALIE',3:'3 · ALTAIR'};
+/* ===== */
+const Q=new URLSearchParams(location.search),STILL=Q.has('still');
+const $=id=>document.getElementById(id),W=$('w'),LOG=$('log');
+const back=Q.get('back');$('pg').href=back||'/';$('pg').onclick=e=>{if(!back&&history.length>1){e.preventDefault();history.back()}};
+const WV=$('wv');for(let i=0;i<34;i++)WV.appendChild(document.createElement('b'));
+let talking=0,run=0,timers=[];
+function wave(){const bs=WV.children;for(let i=0;i<bs.length;i++){const k=Math.sin(i*.5)*.5+.5;bs[i].style.height=talking?(6+Math.random()*30*(.4+k*.6))+'px':'4px'}}
+setInterval(wave,110);
+const later=(f,ms)=>{const h=setTimeout(f,STILL?0:ms);timers.push(h);return h};
+function sys(t){const d=document.createElement('div');d.className='sys mono';d.textContent=t;W.appendChild(d)}
+function bottom(){LOG.scrollTop=LOG.scrollHeight}
+function play(){const my=++run;timers.forEach(clearTimeout);timers=[];W.innerHTML='';$('bt').classList.remove('on');WV.className='';
+ $('st').textContent='';sys('— 감청 시작 · 신호 잡힘 —');let i=0;
+ const next=()=>{if(my!==run)return;if(i>=LINES.length)return end();const L=LINES[i++];
+  const m=document.createElement('div');m.className='m r'+L.r;m.innerHTML='<div class="who mono"><i></i>'+NAME[L.r]+' <s>'+L.t+'</s></div><div class="en"></div><div class="ko"></div>';W.appendChild(m);bottom();
+  $('tm').textContent=L.t;WV.className=L.r===3?'r3':'';$('st').textContent=NAME[L.r]+' 송신 중';talking=1;
+  const en=m.querySelector('.en'),ko=m.querySelector('.ko');let k=0;const cur='<span class="cur"></span>';
+  const type=()=>{if(my!==run)return;if(STILL){en.textContent=L.en;k=L.en.length}else{k++;en.innerHTML='';en.append(L.en.slice(0,k));en.insertAdjacentHTML('beforeend',cur)}
+   if(k<L.en.length){const c=L.en[k-1];later(type,/[.?!…]/.test(c)?240:(c===','?140:38))}else{en.textContent=L.en;talking=0;ko.textContent=L.ko;later(()=>{ko.classList.add('on');bottom()},250);later(next,1100)}bottom()};
+  later(type,500)};
+ later(next,900)}
+function end(){talking=0;WV.className='off';$('st').textContent='';sys('— 통신 종료 —');later(()=>{sys('— 신호 끊김 —');$('bt').classList.add('on');bottom()},700);bottom()}
+$('skip').onclick=()=>{run++;timers.forEach(clearTimeout);timers=[];W.innerHTML='';sys('— 감청 시작 · 신호 잡힘 —');
+ LINES.forEach(L=>{const m=document.createElement('div');m.className='m r'+L.r;m.style.animation='none';m.style.opacity=1;m.style.transform='none';m.innerHTML='<div class="who mono"><i></i>'+NAME[L.r]+' <s>'+L.t+'</s></div><div class="en"></div><div class="ko on"></div>';m.querySelector('.en').textContent=L.en;m.querySelector('.ko').textContent=L.ko;W.appendChild(m)});
+ $('tm').textContent=LINES[LINES.length-1].t;sys('— 통신 종료 —');sys('— 신호 끊김 —');talking=0;WV.className='off';$('st').textContent='';$('bt').classList.add('on');bottom()};
+$('again').onclick=play;
+if(STILL&&Q.has('end'))$('skip').click();else play();
+</script></body></html>
