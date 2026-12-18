@@ -643,8 +643,8 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
                 </head>
                                                 <body id="tt-body-index">
 <script>/* 그날 밤의 현장 — 처음 들어올 때 한 번 (같은 창에서 다시 오면 건너뜀) */
-(function(){try{if(sessionStorage.getItem('rq-nox')||/[?&]nonox\b/.test(location.search))return;}catch(e){}
-if(window.top!==window){try{if(top.sessionStorage.getItem('rq-nox'))return;}catch(e){}}
+(function(){try{if(/[?&]nonox\b/.test(location.search))return;}catch(e){}
+if(window.top!==window)return;
 var f=document.createElement('iframe');f.id='rqNox';f.title='nox illa';f.src='/nox.html';f.setAttribute('allow','autoplay');
 f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147481000;background:#050506;transition:opacity 1.3s';
 document.documentElement.appendChild(f);

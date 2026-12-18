@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#050506;overflow:hidden;-webkit-user-s
 @keyframes kin{to{opacity:1}}
 #dg{position:fixed;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,110,.55),rgba(255,150,70,.22) 45%,rgba(255,120,50,0));mix-blend-mode:screen;transform:translate(-50%,-50%);animation:dgl 3.2s ease-in-out infinite;transition:opacity .8s}
 @keyframes dgl{0%,100%{opacity:.35}30%{opacity:.9}38%{opacity:.6}46%{opacity:.95}70%{opacity:.5}}
+#skipm{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:30;background:rgba(10,10,14,.55);border:1px solid rgba(220,210,190,.35);color:#e9dfcc;font:600 12px/1 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.12em;padding:8px 12px;cursor:pointer;transition:opacity .6s}
 #go::before,#go::after{content:"";width:52px;height:1px;background:rgba(239,231,218,.35)}
 #ui .k{opacity:0;animation:kin 2s 2.5s ease forwards;
 font:12px/1.6 "Nanum Myeongjo",serif;color:#8d857b;margin-top:4px;letter-spacing:.08em}
@@ -27,7 +28,7 @@ font:12px/1.6 "Nanum Myeongjo",serif;color:#8d857b;margin-top:4px;letter-spacing
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="cap"></div>
-<div id="dg"></div><div id="ui"><div class="t">— nox illa —</div><div class="k">문을 두드리세요</div></div>
+<div id="dg"></div><button id="skipm" type="button">메인으로 ›</button><div id="ui"><div class="t">— nox illa —</div><div class="k">문을 두드리세요</div></div>
 <div id="fade"></div>
 <script>
 (function(){
@@ -526,6 +527,7 @@ cv.addEventListener('click',e=>{const d=proj([MP[0],MP[1]+1.1*MS,MP[2]]);if(Math
  document.addEventListener('click',e=>{if(moved>=6)e.stopImmediatePropagation();},true);
  window.RQ_ORBIT={get:()=>[OY,OP,OZ]};
 })();
+document.getElementById('skipm').onclick=e=>{e.stopPropagation();if(window.top!==window){try{parent.postMessage({rq:'maus-done'},'*')}catch(er){}}else location.href='/?nonox';};
 window.RQ_MAUS={draw,set:(a,s)=>{A=a;if(s!=null)SNOW=s;draw();place();}};
 })();
 </script></body></html>

@@ -87,6 +87,8 @@ body:not(.por) #figw{left:3vw;transform:none;top:calc(12px + env(safe-area-inset
 body.ow #ex .win,body.ow #ex .hint{opacity:0;pointer-events:none}
 #ex .ds .q{color:#fff8ea}#ex .ds .qk{color:#d9c7a8;margin-top:4px}
 #side{display:none}body.por:not(.ex) #side{display:flex;justify-content:center}
+#toMain{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:7;color:#e9c77a;text-decoration:none;background:rgba(12,8,8,.7);border:1px solid rgba(214,178,110,.5);padding:6px 9px}
+body.ex #toMain{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="spk"></div>
@@ -103,6 +105,7 @@ body.ow #ex .win,body.ow #ex .hint{opacity:0;pointer-events:none}
  <div class="win sh"><div class="tab" id="oNm"></div><button class="x" id="oX" type="button">close</button>
   <div class="loc" id="oLoc"></div><div class="say" id="oSay"></div><div class="sko" id="oKo"></div></div></div>
 <div id="inv"><div class="hd"><div class="fc" id="iFc"></div><div class="nmw"><b id="iBg"></b><div class="o" id="iOw"></div></div><button class="sw" id="iSw" type="button"></button></div><div class="sl" id="iSl"></div></div>
+<a id="toMain" href="/?nonox">✝ 메인으로</a>
 <div id="fade"></div>
 <script>
 (function(){
@@ -657,7 +660,7 @@ function type(el,s,done,w){w=w||el.clientWidth||300;if(STILL){px(el,s,{w});done&
 function sayOwn(){const o=OWN[ITEMS[cur].own];$('oKo').innerHTML='';type($('oSay'),o.fr,()=>pxw($('oKo'),o.ko))}
 $('bOw').onclick=()=>{if(!por){quote=!quote;fill();return}$('own').classList.add('on');document.body.classList.add('ow');fill();sayOwn();};
 $('oX').onclick=()=>{$('own').classList.remove('on');document.body.classList.remove('ow')};
-px(document.querySelector('#ttl b'),'R E L I Q U I A E',{fs:22});px(document.querySelector('#ttl small'),'가방이나 반짝이는 물건을 누르면 조사할 수 있어요',{fs:12});px(document.querySelector('#ex .hint'),'손가락으로 밀면 돌려 볼 수 있어요',{fs:11.5});px($('bPv'),'◀',{fs:16});px($('bNx'),'▶',{fs:16});px($('bBk'),'돌아가기',{fs:16});px($('oX'),'close',{fs:14});
+px(document.querySelector('#ttl b'),'R E L I Q U I A E',{fs:22});px(document.querySelector('#ttl small'),'가방이나 반짝이는 물건을 누르면 조사할 수 있어요',{fs:12});px(document.querySelector('#ex .hint'),'손가락으로 밀면 돌려 볼 수 있어요',{fs:11.5});px($('bPv'),'◀',{fs:16});px($('bNx'),'▶',{fs:16});px($('bBk'),'돌아가기',{fs:16});px($('oX'),'close',{fs:14});px($('toMain'),'✝ 메인으로',{fs:12,col:'rgb(233,199,122)'});
 size();addEventListener('resize',size);
 if(!STILL&&Q.has('bag')){const B=BAGS.find(b=>b.tag==='BAG '+Q.get('bag'));if(B){mode=1;cur=Q.get('bag')==='12'?1:B.items[0];size();rotA=-.5;fill();document.body.classList.add('ex');$('ttl').style.opacity=0;$('spk').style.opacity=0;}}
 $('fade').style.opacity=0;if(STILL)$('fade').style.transition='none';
