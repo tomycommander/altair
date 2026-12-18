@@ -3636,7 +3636,7 @@ float sh=smoothstep(.34,-.06,d)*.42;
 float dv=length((s-vec2(0.,.25))/vec2(1.05,1.5))-1.;sh=max(sh,smoothstep(.45,-.2,dv)*.22*uVeil);
 col*=1.-sh;gl_FragColor=vec4(post(col),1.);}`;
 /* 십자가: 어두운 호두나무 + 금 상감 */
-const FS_WOOD=HEAD+`varying vec3 vP,vN;uniform float uBl;
+const FS_WOOD=HEAD+`varying vec3 vP,vN;uniform float uBl,uSn;
 void main(){vec3 N=normalize(vN);bool beam=abs(vP.x)>.125&&vP.y>.54&&vP.y<.8;float a=beam?vP.x:vP.y;float b=beam?vP.y+vP.z*.6:vP.x+vP.z*.6;
 float g=sin(a*3.+sin(b*38.+a*2.)*1.6+b*90.)*.5+.5;g=pow(g,3.);
 vec3 base=mix(vec3(.17,.11,.075),vec3(.29,.19,.12),g*.6+hs(floor(vec2(a*60.,b*300.)))*.15);
@@ -3647,6 +3647,13 @@ float df=max(dot(N,L),0.)*.8+.2;float sp=pow(max(dot(N,H),0.),inl>.5?40.:18.);
 vec3 col=base*df*vec3(1.05,.96,.93)+sp*(inl>.5?.7:.08);
 col=mix(col,vec3(.62,.47,.24)*(df+.2)+sp*.9,inl);
 float rim=pow(1.-max(dot(N,V),0.),3.);col+=vec3(.9,.8,.78)*rim*.07;
+/* 성탄: 십자가 꼭대기·팔 위에 눈이 소복이 쌓여요 (uSn 0~1) */
+if(uSn>0.){bool ip=abs(vP.x)<.121;float yt=ip?1.42:.79;float dd=yt-vP.y;bool sd=abs(N.x)>.5;float s=sd?vP.z*1.7+vP.x*3.:vP.x;
+float dep=(.04+.012*sin(s*31.+1.)+.007*sin(s*73.+2.)+.004*sin(s*151.)+.05*pow(max(0.,sin(s*11.+1.7)),14.))*uSn;
+float top=N.y>.5?1.:0.;float cap=smoothstep(dep+.003,dep-.003,dd)*step(-.002,dd)*step(N.y,.5);float sn=max(top*smoothstep(0.,.25,uSn),cap);
+if(sn>0.){float lump=clamp((dep-dd)/max(dep,.001),0.,1.);vec3 SN2=normalize(N+vec3(0.,1.,0.)*(top>.5?0.:1.2*(1.-lump)+.3));
+float sd2=max(dot(SN2,L),0.);vec3 sc=mix(vec3(.55,.6,.72),vec3(.97,.97,1.),.35+.65*sd2);sc*=1.-.18*(1.-lump)*(1.-top);
+sc+=step(.996,hs(floor(vP.xy*vec2(700.,900.))+floor(vP.z*900.)))*.55*sd2;col=mix(col,sc,sn);}}
 /* 버전 79 이스터에그: 십자가 전체가 꼭대기·팔 위에서부터 피로 젖어 흘러내려요 */
 if(uBl>0.){bool sd=abs(N.x)>.5;float s=sd?vP.z:vP.x;bool ip=abs(vP.x)<.121;float yt=ip?1.42:.79;float dd=yt-vP.y;
 col=mix(col,col*vec3(.7,.3,.28),.55*smoothstep(0.,.9,uBl));float hh=0.;vec2 gg=vec2(0.);
@@ -3668,7 +3675,7 @@ vec3 bc=mix(vec3(.55,.04,.05),vec3(.22,.0,.01),smoothstep(.05,.7,hh))*bd;bc*=1.-
 bc+=vec3(1.,.82,.78)*bs*smoothstep(.1,.5,hh);col=mix(col,bc,bf);}
 gl_FragColor=vec4(post(col),1.);}`;
 /* 레이스 베일 */
-const FS_LACE=HEAD+`varying vec3 vP,vN;varying vec2 vU;uniform sampler2D uTex;uniform vec3 uCol;uniform float uOp,uSheen,uRev;uniform vec2 uSize;
+const FS_LACE=HEAD+`varying vec3 vP,vN;varying vec2 vU;uniform sampler2D uTex;uniform vec3 uCol;uniform float uOp,uSheen,uRev,uSn;uniform vec2 uSize;
 void main(){vec2 ph=vU*uSize;float dx=min(ph.x,uSize.x-ph.x),dy=min(ph.y,uSize.y-ph.y);float d,s;if(dx<dy){d=dx;s=ph.y;}else{d=dy;s=ph.x;}
 float per=.12,k=fract(s/per);float h=.022-.022*sqrt(max(0.,1.-pow(2.*k-1.,2.)));if(d<h)discard;
 float a;if(d<.085){a=.92;float e=length(vec2((k-.5)*per,d-.047));if(e<.013)a=.06;if(abs(d-.075)<.004)a=.35;if(d>.079)a=.18;}
@@ -3677,6 +3684,9 @@ if(a<.03)discard;
 vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);
 vec3 L=normalize(vec3(-.45,.75,.55));float df=dot(N,L)*.5+.5;float rim=pow(1.-abs(dot(N,V)),2.);
 vec3 col=uCol*(.42+.68*df)+vec3(1.,.93,.9)*rim*uSheen;
+if(uSn>0.){float up=N.y*(gl_FrontFacing?1.:1.);float nz=.55+.45*sin(vP.x*41.+sin(vP.z*29.)*2.)*sin(vP.z*37.+vP.x*13.);
+float sn=smoothstep(.12,.5,N.y)*smoothstep(.1,.45,nz+.3)*uSn*step(.45,vP.y);
+if(sn>0.){vec3 sc=mix(vec3(.6,.64,.74),vec3(.98,.98,1.),.4+.6*max(dot(N,L),0.));sc+=step(.995,hs(floor(vP.xy*800.)))*.5;col=mix(col,sc,sn);a=max(a,sn*.97);}}
 if(vP.y<uRev)discard;float th=smoothstep(.07,0.,vP.y-uRev)*step(-50.,uRev);col=mix(col,vec3(.62,.04,.05),th);a=mix(a,max(a,.9),th);
 gl_FragColor=vec4(post(col),a*uOp*(.82+.3*rim));}`;
 /* 붉은 끈 */
@@ -3887,7 +3897,7 @@ const feaV=new Float32Array(FN*6*8),feaBuf=mkBuf(feaV,true);
 let W=0,H=0,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,innerWidth<700?1.75:1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 addEventListener('resize',resize);resize();
 let yaw=0,tYaw=0,tgY=-.2,tTgY=-.2,camE=[0,0,5],camF=[0,0,-1],PV,fov=.9,state='veiled',offT=0;
-function camera(t){const asp=W/H;fov=(asp<.8?52:38)*Math.PI/180;const R=asp<.8?5.6:5.4,yw=yaw+Math.sin(t*.13)*.05;camE=[Math.sin(yw)*R,.55+Math.sin(t*.09)*.05,Math.cos(yw)*R];const tg=[0,tgY,0];camF=nrm(sub(tg,camE));PV=mm(persp(fov,asp,.1,60),look(camE,tg,[0,1,0]))}
+function camera(t){const asp=W/H;fov=(asp<.8?47:35)*Math.PI/180;const R=asp<.8?5.6:5.4,yw=yaw+Math.sin(t*.13)*.05;camE=[Math.sin(yw)*R,.55+Math.sin(t*.09)*.05,Math.cos(yw)*R];const tg=[0,tgY,0];camF=nrm(sub(tg,camE));PV=mm(persp(fov,asp,.1,60),look(camE,tg,[0,1,0]))}
 function ray(sx,sy){const asp=W/H,x=sx/W*2-1,y=1-sy/H*2,r=nrm(cross(camF,[0,1,0])),u=cross(r,camF),tf=Math.tan(fov/2);return nrm(add(camF,add(mul(r,x*tf*asp),mul(u,y*tf))))}
 function proj(p){const c=[0,1,2,3].map(r=>PV[r]*p[0]+PV[4+r]*p[1]+PV[8+r]*p[2]+PV[12+r]);return c[3]>0?[(c[0]/c[3]*.5+.5)*W,(1-(c[1]/c[3]*.5+.5))*H,c[3]]:null}
 let grab=null,drag=null;
@@ -3927,7 +3937,7 @@ showMode('emb');
 {const b=document.getElementById('mp2'),i=document.getElementById('mp2i');let on=false;b.addEventListener('click',()=>{on=!on;i.textContent=on?'❚❚':'▶'})}
 
 /* ================= 그리기 ================= */
-function common(P,t){gl.useProgram(P.p);gl.uniformMatrix4fv(P.U.uPV,false,PV);gl.uniform1f(P.U.uT,t);gl.uniform2f(P.U.uRes,cv.width,cv.height);gl.uniform3fv(P.U.uCam,camE)}
+function common(P,t){gl.useProgram(P.p);gl.uniformMatrix4fv(P.U.uPV,false,PV);gl.uniform1f(P.U.uT,t);gl.uniform2f(P.U.uRes,cv.width,cv.height);gl.uniform3fv(P.U.uCam,camE);if(P.U.uSn){let s=0;try{s=+top.RQ_SNOW||0}catch(e){}gl.uniform1f(P.U.uSn,s)}}
 function drawCloth(cl,col,sheen,t){if(cl.op<=.01)return;normals(cl);common(PL,t);gl.uniform3fv(PL.U.uCol,col);gl.uniform1f(PL.U.uOp,cl.op);gl.uniform1f(PL.U.uSheen,sheen);gl.uniform2f(PL.U.uSize,cl.w,cl.h);gl.uniform1f(PL.U.uRev,cl===WHITE?REV:-99.);
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,LACE);gl.uniform1i(PL.U.uTex,0);bindV(cl.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cl.ib);gl.drawElements(gl.TRIANGLES,cl.idx.length,gl.UNSIGNED_SHORT,0)}
 let last=performance.now(),t0=last,acc=0;
@@ -6281,5 +6291,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 
 
+<script src="/xmas.js" defer></script>
 </body>
 </html>

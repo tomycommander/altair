@@ -109,10 +109,34 @@
       var m = btn.closest('.tt-item-reply').querySelector('.rqg-msg'); if (m) { m.textContent = '비밀번호가 맞지 않아요'; m.style.display = 'block'; }
     });
   }
-  /* 고해하기 버튼 → 글쓰기 칸으로 */
+  /* 고해하기 버튼 → PS2 고해실(confess.html) 안에서 쓰기 */
+  var cfr = null;
+  function cfClose() { if (!cfr) return; cfr.remove(); cfr = null; document.documentElement.style.overflow = ''; }
+  function cfOpen() {
+    if (cfr) return;
+    cfr = document.createElement('iframe');
+    cfr.src = '/confess.html'; cfr.title = '고해실';
+    cfr.setAttribute('allow', 'autoplay');
+    cfr.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483600;background:#000';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.appendChild(cfr);
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data || {}; if (!cfr || e.source !== cfr.contentWindow) return;
+    if (d.rq === 'confess-ready') { cfr.contentWindow.postMessage({ rq: 'confess-init', admin: ADMIN }, '*'); return; }
+    if (d.rq === 'confess-close') { cfClose(); return; }
+    if (d.rq === 'confess-send') {
+      var box = art.querySelector('.rp-form'); cfClose(); if (!box) return;
+      var n = box.querySelector('.rqg-n'), p = box.querySelector('.rqg-p'), t = box.querySelector('.rqg-t'), cb = box.querySelector('.rqg-s'), lab = box.querySelector('.tt-xe-label');
+      if (!ADMIN) n.value = d.name || ''; if (p) p.value = d.pw || ''; t.value = d.body || '';
+      cb.checked = !!d.secret; lab.classList.toggle('checked', cb.checked);
+      t.scrollIntoView({ block: 'center' });
+      setTimeout(function () { box.querySelector('.rqg-go').click(); }, 60);
+    }
+  });
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.guest-write-btn')) return;
-    var t = art.querySelector('.rp-form .rqg-t'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { t.focus(); }, 400); }
+    e.preventDefault(); cfOpen();
   });
   art.innerHTML = '<p style="text-align:center;padding:30px 0;color:#6f655f;font:italic 13px \'Cormorant Garamond\',serif;letter-spacing:.2em">— lectio —</p>';
   bearer().then(function (t) {
