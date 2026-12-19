@@ -670,4 +670,6 @@ window.RQ_MAUS={draw,set:(a,s)=>{A=a;if(s!=null)SNOW=s;draw();place();}};
 <script>/* 섬(그날 밤) 화면에 들어올 때마다 구절이 잠깐 떴다가 사라져요 (십자가·성당 화면에선 안 떠요) */
 (function(){var back=false;try{back=sessionStorage.getItem('rq-nox-back')==='1'||(parent!==window&&parent.sessionStorage.getItem('rq-nox-back')==='1');sessionStorage.removeItem('rq-nox-back');if(parent!==window)parent.sessionStorage.removeItem('rq-nox-back')}catch(e){}
 var v=document.getElementById('noxVerse');v.style.display='flex';function go(){v.style.opacity=0;v.style.pointerEvents='none';setTimeout(function(){v.remove()},1500)}setTimeout(go,3400);v.addEventListener('click',go)})();</script>
+<script>/* 섬에서 다른 화면(성유물함 등)으로 갈 때 노래가 안 끊기게 — 바깥 창의 이동 길로 보내요 */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented)return;var G=null;try{var w=window;while(w.parent&&w.parent!==w){w=w.parent;if(w.__rqGo){G=w.__rqGo;break}}}catch(_){}if(!G)return;var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(_){return}if(u.host!==location.host)return;e.preventDefault();G(u.href)},true);</script>
 </body></html>
