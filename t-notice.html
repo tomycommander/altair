@@ -4404,9 +4404,16 @@ function realStaff(){const F=FEAT[cur];if(!MA.src||(MA.paused&&!playing))return 
 function setReal(on){if(on===realOn)return on;realOn=on;V.forEach(v=>{if(!v.pa){v.ph=sv('path',{stroke:'#221a14','stroke-width':.8,opacity:.45,fill:'none'},satb);v.pa=sv('path',{fill:'#221a14'},satb)}v.pa.style.display=v.ph.style.display=on?'':'none';v.st.style.display=on?'none':''});
  if(!pHead)pHead=sv('line',{x1:230,y1:4,x2:230,y2:94,stroke:'#a42020','stroke-width':.6,opacity:.45},satb);pHead.style.display=on?'':'none';return on}
 
+/* 바를 옮겼을 때: 그 구간에서 지금까지 불렀을 음을 성가 가락대로 미리 채워 둬요 */
+function staffFill(mt){V.forEach(v=>v.st.innerHTML='');const m=MEL[cur],beat=60/BPM[cur],w0=mt-(((mt%trackLen)+trackLen)%trackLen),OFF=[74,62,55,50];
+ const seq=[];let tt=0;m.forEach(n=>{seq.push([tt,n[0]]);tt+=n[1]*beat});
+ for(let tau=w0;tau<mt;tau+=.38){const r=tau-w0;let p=null;for(const s of seq){if(s[0]<=r)p=s[1];else break}if(p===null)continue;const x=30+r/trackLen*300;
+  V.forEach((v,k)=>{const mi=OFF[k]+p,y=v.by+12-Math.max(0,Math.min(1,(mi-v.mlo)/(v.mhi-v.mlo)))*14;v.y=y;sv('rect',{x:(x-1).toFixed(1),y:(y-2).toFixed(1),width:4,height:4},v.st)})}}
 (function tick(){requestAnimationFrame(tick);if(!playing||!AC)return;
 an.getFloatFrequencyData(fbuf);an.getFloatTimeDomainData(tbuf);let rms=0;for(let i=0;i<tbuf.length;i+=4)rms+=tbuf[i]*tbuf[i];rms=Math.sqrt(rms/(tbuf.length/4));
-const el=AC.currentTime-startT,x=30+Math.max(0,Math.min(1,el/trackLen))*300,stamp=AC.currentTime-lastStamp>.38;if(stamp)lastStamp=AC.currentTime;
+/* 악보 위치는 노래 재생 바(실제 곡 시간)를 따라가요 — 바를 옮기면 악보도 그 자리로 넘어가요 */
+const _mt=(MA.src&&isFinite(MA.currentTime))?MA.currentTime:(AC.currentTime-startT),el=((_mt%trackLen)+trackLen)%trackLen,x=30+el/trackLen*300,stamp=AC.currentTime-lastStamp>.38;if(stamp)lastStamp=AC.currentTime;
+if(window.__rqLastMt===undefined||Math.abs(_mt-window.__rqLastMt)>1.2||el<window.__rqLastEl-.5){staffFill(_mt)}window.__rqLastMt=_mt;window.__rqLastEl=el;
 if(true)V.forEach(v=>{const f=peak(v.lo,v.hi);if(f>0){const m=69+12*Math.log2(f/440),ty=v.by+12-Math.max(0,Math.min(1,(m-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.3);
 v.hd.setAttribute('x',x.toFixed(1));v.hd.setAttribute('y',(v.y-3).toFixed(1));
 if(f>0&&stamp){sv('rect',{x:(x-1).toFixed(1),y:(v.y-2).toFixed(1),width:4,height:4},v.st);if(v.st.childNodes.length>80)v.st.removeChild(v.st.firstChild)}});
@@ -4414,7 +4421,7 @@ $('bq').setAttribute('data-y',V[0].y.toFixed(1));
 C3.level(rms);
 /* 버전 68: 가사는 한 칸씩 왼쪽으로 흘러가요 (겹치지 않게) */
 if(lyrAt())sylQ.length=0;else{let due=[];while(sylQ.length&&sylQ[0].t<=AC.currentTime)due.push(sylQ.shift());if(due.length>3)due=due.slice(-3);due.forEach(q=>lyrPush(q.s))}
-if(el>=trackLen){startT=AC.currentTime;V.forEach(v=>v.st.innerHTML='')}
+
 })();
 show();
 const LYL=[["Miserere mei, Deus,", "secundum magnam misericordiam tuam.", "Et secundum multitudinem miserationum tuarum,", "dele iniquitatem meam.", "Amplius lava me ab iniquitate mea,", "et a peccato meo munda me.", "Quoniam iniquitatem meam ego cognosco,", "et peccatum meum contra me est semper.", "Tibi soli peccavi, et malum coram te feci:", "ut justificeris in sermonibus tuis,", "et vincas cum judicaris.", "Ecce enim in iniquitatibus conceptus sum,", "et in peccatis concepit me mater mea.", "Ecce enim veritatem dilexisti:", "incerta et occulta sapientiae tuae manifestasti mihi.", "Asperges me hyssopo, et mundabor:", "lavabis me, et super nivem dealbabor.", "Auditui meo dabis gaudium et laetitiam:", "et exsultabunt ossa humiliata.", "Averte faciem tuam a peccatis meis,", "et omnes iniquitates meas dele.", "Cor mundum crea in me, Deus,", "et spiritum rectum innova in visceribus meis.", "Ne projicias me a facie tua,", "et spiritum sanctum tuum ne auferas a me.", "Redde mihi laetitiam salutaris tui,", "et spiritu principali confirma me.", "Docebo iniquos vias tuas,", "et impii ad te convertentur.", "Libera me de sanguinibus, Deus, Deus salutis meae,", "et exsultabit lingua mea justitiam tuam.", "Domine, labia mea aperies,", "et os meum annuntiabit laudem tuam.", "Quoniam si voluisses sacrificium, dedissem utique:", "holocaustis non delectaberis.", "Sacrificium Deo spiritus contribulatus:", "cor contritum et humiliatum, Deus, non despicies.", "Benigne fac, Domine, in bona voluntate tua Sion,", "ut aedificentur muri Jerusalem.", "Tunc acceptabis sacrificium justitiae,", "oblationes et holocausta:", "tunc imponent super altare tuum vitulos."], ["De profundis clamavi ad te, Domine;", "Domine, exaudi vocem meam.", "Fiant aures tuae intendentes", "in vocem deprecationis meae.", "Si iniquitates observaveris, Domine,", "Domine, quis sustinebit?", "Quia apud te propitiatio est;", "et propter legem tuam sustinui te, Domine.", "Sustinuit anima mea in verbo ejus:", "speravit anima mea in Domino.", "A custodia matutina usque ad noctem,", "speret Israel in Domino.", "Quia apud Dominum misericordia,", "et copiosa apud eum redemptio.", "Et ipse redimet Israel", "ex omnibus iniquitatibus ejus."], ["O vis aeternitatis,", "quae omnia ordinasti in corde tuo,", "per Verbum tuum omnia creata sunt", "sicut voluisti,", "et ipsum Verbum tuum", "induit carnem", "in formatione illa", "quae educta est de Adam.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "O quam magna est benignitas Salvatoris,", "qui omnia liberavit per incarnationem suam,", "quam divinitas exspiravit", "sine vinculo peccati.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "Gloria Patri et Filio", "et Spiritui Sancto.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt."], [], []];
@@ -5571,7 +5578,8 @@ return;
 }
 route();
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+if (document.getElementById('rqVeilTpl') && document.body) start();   /* 십자가 화면을 글꼴·스킨 스크립트를 기다리지 않고 바로 띄워요 */
+else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 
