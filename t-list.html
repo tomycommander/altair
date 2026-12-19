@@ -4093,6 +4093,7 @@ body.emb-on .rhint{opacity:0}
 .lyr span{transition:opacity .6s,color .3s}
 .lyr span.now{color:#8e1b1b}
 .lyr .ln{text-align:center;white-space:normal;line-height:1.35;color:#8e1b1b;padding:0 8%}
+.lyr.lns{height:auto;min-height:36px;-webkit-mask-image:none;mask-image:none;font-size:17px;line-height:1.35;padding:4px 0;display:flex;align-items:center;justify-content:center}.lyr.lns .ln{padding:0 4%}
 </style>
 
 <script>
@@ -4353,10 +4354,42 @@ $('ant').addEventListener('click',e=>{if(e.target===$('ant'))$('ant').classList.
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ant').classList.remove('show')});
 function peak(lo,hi){const hz=AC.sampleRate/an.fftSize,a0=Math.floor(lo/hz),a1=Math.ceil(hi/hz);let mi=-1,mv=-1e9;for(let i=a0;i<a1;i++)if(fbuf[i]>mv){mv=fbuf[i];mi=i}
 if(mv<-68||mi<1)return 0;const a=fbuf[mi-1],b=fbuf[mi],c=fbuf[mi+1],p=.5*(a-c)/(a-2*b+c||1);return (mi+p)*hz}
+
+/* 실제 노래를 조금씩 받아 들어 보고, 네 성부 높낮이를 악보로 미리 적어 둬요 (한 번 적으면 이 기기에 기억) */
+const FEAT={},FBUSY={};
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let l=2;l<=n;l<<=1){const a=-2*Math.PI/l,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=0;k<l/2;k++){const p=i+k,q=p+l/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function featFor(i){if(FEAT[i]||FBUSY[i]||!MA.duration||!isFinite(MA.duration))return;const src=MA.currentSrc||MA.src;if(!src)return;FBUSY[i]=1;
+ const key='rq-feat2-'+FILES[i],DT=.125,N=Math.ceil(MA.duration/DT),F={dt:DT,v:[0,1,2,3].map(()=>new Uint8Array(N)),ok:new Uint8Array(N)};
+ try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.n===N){const raw=atob(c.d);for(let k=0;k<4;k++)for(let j=0;j<N;j++)F.v[k][j]=raw.charCodeAt(k*N+j);F.ok.fill(1);F.done=1;FEAT[i]=F;return}}catch(e){}
+ FEAT[i]=F;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC){F.fail=1;return}
+ const SR=22050,FN=2048,re=new Float32Array(FN),im=new Float32Array(FN),win=new Float32Array(FN);for(let j=0;j<FN;j++)win[j]=.5-.5*Math.cos(2*Math.PI*j/FN);
+ const hz=SR/FN,BIN=VO.map(v=>[Math.max(2,Math.floor(v[1]/hz)),Math.ceil(v[2]/hz)]);
+ function analyse(buf,t0){const d=buf.getChannelData(0),d2=buf.numberOfChannels>1?buf.getChannelData(1):null,hop=Math.round(DT*buf.sampleRate),sr=buf.sampleRate;
+  for(let s=0;s+FN<d.length;s+=hop){const j=Math.round((t0+s/sr)/DT);if(j<0||j>=N||F.ok[j])continue;
+   for(let q=0;q<FN;q++){re[q]=(d2?(d[s+q]+d2[s+q])*.5:d[s+q])*win[q];im[q]=0}fft(re,im);
+   let mx=0;const mg=new Float32Array(FN/2);for(let q=2;q<FN/2;q++){mg[q]=re[q]*re[q]+im[q]*im[q];if(mg[q]>mx)mx=mg[q]}
+   BIN.forEach((b,k)=>{let mi=-1,mv=0;for(let q=b[0];q<b[1];q++)if(mg[q]>mv){mv=mg[q];mi=q}
+    if(mi>0&&mv>mx*.04&&mx>1e-4){const f=mi*hz*sr/SR,m=69+12*Math.log2(f/440);F.v[k][j]=Math.max(1,Math.min(255,Math.round(m*2)))}else F.v[k][j]=0});F.ok[j]=1}}
+ const CH=512*1024;let total=0,order=[];
+ fetch(src,{headers:{Range:'bytes=0-1'},mode:'cors'}).then(r=>{if(r.status!==206)throw 0;const cr=r.headers.get('Content-Range')||'';total=+(cr.split('/')[1]||0);return total?0:fetch(src,{method:'HEAD',mode:'cors'}).then(h=>{total=+(h.headers.get('Content-Length')||0)})}).then(()=>{if(!total)throw 0;
+  const n=Math.ceil(total/CH),st=Math.max(0,Math.floor((MA.currentTime/MA.duration)*n));for(let k=st;k<n;k++)order.push(k);for(let k=0;k<st;k++)order.push(k);return next()}).catch(()=>{F.fail=1});
+ function next(){if(!order.length){F.done=1;try{let s='';for(let k=0;k<4;k++)for(let j=0;j<N;j++)s+=String.fromCharCode(F.v[k][j]);localStorage.setItem(key,JSON.stringify({n:N,d:btoa(s)}))}catch(e){}return}
+  const k=order.shift(),a=k*CH,b=Math.min(total-1,a+CH+8191);
+  return fetch(src,{headers:{Range:'bytes='+a+'-'+b},mode:'cors'}).then(r=>r.arrayBuffer()).then(ab=>new Promise(res=>{const oc=new OC(1,1,SR);try{const p=oc.decodeAudioData(ab,bf=>{analyse(bf,a/total*MA.duration);res()},()=>res());if(p&&p.catch)p.catch(()=>res())}catch(e){res()}})).then(()=>setTimeout(next,30)).catch(()=>setTimeout(next,400))}}
+let realOn=false,pHead=null;
+function realStaff(){const F=FEAT[cur];if(!MA.src||MA.paused&&!playing)return false;featFor(cur);if(!F||F.fail)return setReal(false);
+ const t=MA.currentTime,j0=Math.round(t/F.dt);let have=0;for(let j=j0-8;j<=j0;j++)if(j>=0&&F.ok[j])have++;if(have<4)return setReal(false);setReal(true);
+ const PX=230,PS=13,a=Math.max(0,Math.floor((t-(PX-30)/PS)/F.dt)),b=Math.min(F.ok.length-1,Math.ceil((t+(336-PX)/PS)/F.dt));
+ V.forEach((v,k)=>{let d='',cy=null;for(let j=a;j<=b;j+=2){const m=F.v[k][j];if(!m||!F.ok[j])continue;const x=PX+(j*F.dt-t)*PS,y=v.by+12-Math.max(0,Math.min(1,(m/2-v.mlo)/(v.mhi-v.mlo)))*14;d+='M'+x.toFixed(1)+' '+(y-2).toFixed(1)+'h3.4v3.4h-3.4z'}
+  const m=F.v[k][j0];if(m){const ty=v.by+12-Math.max(0,Math.min(1,(m/2-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.3);
+  v.pa.setAttribute('d',d);v.hd.setAttribute('x',PX-3);v.hd.setAttribute('y',(v.y-3).toFixed(1))});return true}
+function setReal(on){if(on===realOn)return on;realOn=on;V.forEach(v=>{if(!v.pa)v.pa=sv('path',{fill:'#221a14'},satb);v.pa.style.display=on?'':'none';v.st.style.display=on?'none':''});
+ if(!pHead)pHead=sv('line',{x1:230,y1:4,x2:230,y2:112,stroke:'#a42020','stroke-width':.6,opacity:.45},satb);pHead.style.display=on?'':'none';return on}
 (function tick(){requestAnimationFrame(tick);if(!playing||!AC)return;
 an.getFloatFrequencyData(fbuf);an.getFloatTimeDomainData(tbuf);let rms=0;for(let i=0;i<tbuf.length;i+=4)rms+=tbuf[i]*tbuf[i];rms=Math.sqrt(rms/(tbuf.length/4));
 const el=AC.currentTime-startT,x=30+Math.max(0,Math.min(1,el/trackLen))*300,stamp=AC.currentTime-lastStamp>.38;if(stamp)lastStamp=AC.currentTime;
-V.forEach(v=>{const f=peak(v.lo,v.hi);if(f>0){const m=69+12*Math.log2(f/440),ty=v.by+12-Math.max(0,Math.min(1,(m-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.3);
+if(!realStaff())V.forEach(v=>{const f=peak(v.lo,v.hi);if(f>0){const m=69+12*Math.log2(f/440),ty=v.by+12-Math.max(0,Math.min(1,(m-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.3);
 v.hd.setAttribute('x',x.toFixed(1));v.hd.setAttribute('y',(v.y-3).toFixed(1));
 if(f>0&&stamp){sv('rect',{x:(x-1).toFixed(1),y:(v.y-2).toFixed(1),width:4,height:4},v.st);if(v.st.childNodes.length>80)v.st.removeChild(v.st.firstChild)}});
 $('bq').setAttribute('data-y',V[0].y.toFixed(1));
@@ -4374,13 +4407,13 @@ function loadLrc(i){if(LRCtry[i])return;LRCtry[i]=1;fetch('/lyrics/'+(i+1)+'.lrc
  String(t||'').split(/\r?\n/).forEach(l=>{const tx=l.replace(/\[[^\]]*\]/g,'').trim();l.replace(/\[(\d+):(\d+(?:\.\d+)?)\]/g,(m,a,b)=>{out.push([(+a)*60+(+b),tx]);return m})});
  out.sort((a,b)=>a[0]-b[0]);if(out.length){LRC[i]=out;lyrKey=''}}).catch(()=>{})}
 function lyrAt(){if(!MA.src||!MA.duration||!isFinite(MA.duration))return false;const t=MA.currentTime||0,L=$('lyr');loadLrc(cur);
- const T=LRC[cur];if(T){let k=-1;for(let j=0;j<T.length;j++){if(T[j][0]<=t+.05)k=j;else break}const key=cur+':L'+k;if(key!==lyrKey){lyrKey=key;L.innerHTML=k<0||!T[k][1]?'':'<div class="ln">'+escH(T[k][1])+'</div>'}return true}
+ const T=LRC[cur];if(T){let k=-1;for(let j=0;j<T.length;j++){if(T[j][0]<=t+.05)k=j;else break}const key=cur+':L'+k;if(key!==lyrKey){lyrKey=key;L.classList.add('lns');L.innerHTML=k<0||!T[k][1]?'':'<div class="ln">'+escH(T[k][1])+'</div>'}return true}
  const ls=LYL[cur];if(!ls||!ls.length){if(lyrKey!==cur+':-'){lyrKey=cur+':-';L.innerHTML=''}return true}
  /* 시간표 파일이 없으면 곡 길이를 줄 길이(음절 수)에 맞춰 나눠요. 앞뒤 3%는 전주·후주 */
  if(!ls.w){let s=0;ls.w=ls.map(x=>{s+=x.replace(/[^a-zA-Z]/g,'').length+6;return s});ls.tot=s}
  const f=Math.min(.999,Math.max(0,(t/MA.duration-.03)/.94))*ls.tot;let k=0;while(k<ls.length-1&&ls.w[k]<=f)k++;
  const key=cur+':y'+k;if(key===lyrKey)return true;lyrKey=key;
- L.innerHTML='<div class="ln">'+escH(ls[k])+'</div>';return true}
+ L.classList.add('lns');L.innerHTML='<div class="ln">'+escH(ls[k])+'</div>';return true}
 maOn('timeupdate',()=>{if(MA.src)lyrAt()});maOn('seeked',()=>{lyrKey='';lyrAt()});maOn('loadedmetadata',()=>{lyrKey='';lyrAt()});
 function lyrPush(s){const L=$('lyr');let tk=L.querySelector('.trk');if(!tk){L.innerHTML='<div class="trk"></div>';tk=L.firstChild}
 tk.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));const sp=document.createElement('span');sp.className='now';sp.textContent=s;tk.appendChild(sp);
