@@ -158,7 +158,7 @@ window.RQH_CFG = { url: 'https://mqjkgnstfjcbtcjhuthh.supabase.co', key: 'sb_pub
 
 html.rq-hosting, html.rq-hosting body { overflow: hidden !important; height: 100% !important; }
 html.rq-hosting body > *:not(#rqShell):not(#rqDiag) { display: none !important; }
-#rqShell { position: fixed; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; display: block; background: #0b0908; z-index: 2147483646; }
+#rqShell { position: fixed; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; display: block; background: #0b0908; z-index: 2147483646; opacity: 0; transition: opacity .45s ease; } #rqShell.rq-on { opacity: 1; } html.rq-hosting { background: #0b0908 !important; }
 #rqDiag { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 2147483647; max-height: 60vh; overflow: auto; padding: 12px; background: rgba(10,8,8,.95); border: 1px solid #5a1a1a; color: #e8dfd2; font: 11px/1.5 monospace; white-space: pre-wrap; word-break: break-all; }
 </style>
 
@@ -1093,7 +1093,7 @@ var p = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
 $('mpFill').style.width = p + '%';
 $('mpTime').textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
 }
-function toggle() { if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } else audio.pause(); }
+function toggle() { if (audio.paused) { try { localStorage.removeItem('mp-off'); } catch (e) {} var p = audio.play(); if (p && p.catch) p.catch(function () {}); } else { try { localStorage.setItem('mp-off', '1'); } catch (e) {} audio.pause(); } }   /* 직접 멈추면 다음에도 저절로 안 틀어요 */
 
 on('play', playing);
 on('pause', playing);
@@ -1165,10 +1165,15 @@ return !!(b && b.classList.contains('playing'));
 }
 function press() {
 if (window.RQ_HOST) return;   /* 버전 70: 바깥 창의 노래가 이어지고 있어요 (멈춰 뒀으면 그대로) */
-if (document.documentElement.classList.contains('rq-stage-on')) return;   /* 버전 64: 첫 화면에선 자체 성가대가 노래를 맡아요 */
-var btn = document.getElementById('mpPlay');
-if (btn && !isPlaying()) btn.click();
+try { if (localStorage.getItem('mp-off') === '1') return; } catch (e) {}   /* 직접 꺼 뒀으면 그대로 */
+var btn = document.getElementById('mpPlay'), a = window.RQ_MP_AUDIO;
+if (!btn || isPlaying() || (a && !a.paused)) return;
+/* 개인홈에 들어오면 첫 손길에 노래가 조용히 커지며 흘러나와요 */
+if (a) { try { a.volume = 0; } catch (e) {} }
+var p = a && a.paused && a.src ? a.play() : null; if (!p) btn.click(); else { try { localStorage.removeItem('mp-off'); } catch (e) {} if (p.catch) p.catch(function () {}); }
+if (a) { var v = 0, iv = setInterval(function () { v = Math.min(1, v + .05); try { a.volume = v; } catch (e) {} if (v >= 1) clearInterval(iv); }, 100); }
 }
+window.__rqPress = press;
 var evs = ['click', 'touchend', 'keydown'];
 function off() {
 evs.forEach(function (ev) { document.removeEventListener(ev, onFirst, true); });
@@ -5637,6 +5642,7 @@ root.classList.add('rq-stage-on');
 /* 버전 70: 성가대와 플레이어가 노래 하나를 같이 써서 따로 멈출 필요가 없어요 */
 document.body.appendChild(stage);
 try { stage.focus(); } catch (e) {}
+stage.addEventListener('load', function () { try { var w = stage.contentWindow, go = function () { try { window.__rqPress && window.__rqPress(); } catch (e) {} }; ['click', 'touchend', 'keydown'].forEach(function (ev) { w.addEventListener(ev, go, { capture: true, once: true }); }); } catch (e) {} });
 }
 window.__RQ_CHAPEL = function () { location.hash = 'complies'; };
 /* 버전 70: 노래를 든 채 다른 화면으로 갈 때 첫 화면을 접었다가, 돌아오면 다시 펴요 */
@@ -5848,7 +5854,11 @@ e.preventDefault();
 try { top.location.href = L.u.href; } catch (er) { location.href = L.u.href; }
 return;
 }
-if (!(L.u.pathname === location.pathname && L.u.search === location.search && L.u.hash)) { try { H.pending(L.u.href); } catch (er) {} }
+if (!(L.u.pathname === location.pathname && L.u.search === location.search && L.u.hash)) {
+try { H.pending(L.u.href); } catch (er) {}
+/* 화면을 살짝 어둡게 접었다가 새 화면이 뜨면 다시 펴요 (노래는 계속) */
+if (H.fade) { e.preventDefault(); try { H.fade(); } catch (er) {} setTimeout(function () { location.href = L.u.href; }, 260); }
+}
 });
 document.addEventListener('submit', function (e) { try { var f = e.target, act = f.getAttribute('action') || location.href; H.pending(new URL(act, location.href).href, true); } catch (er) {} }, true);
 return;
@@ -5923,10 +5933,13 @@ ping: function (w) {
 if (!frame || w !== frame.contentWindow) return;
 pinged = true; clearTimeout(timer); clearTimeout(pendT); pendU = '';
 sync(w);
+try { void frame.offsetWidth; frame.classList.add('rq-on'); } catch (e) {}
 try { w.addEventListener('DOMContentLoaded', function () { sync(w); }); w.addEventListener('hashchange', function () { sync(w); }); } catch (e) {}
 },
+fade: function () { if (frame) frame.classList.remove('rq-on'); },
 ready: function (w) {
 if (!frame || w !== frame.contentWindow) return;
+try { frame.classList.add('rq-on'); } catch (e) {}
 sync(w);
 var ok = false, why = '';
 try {

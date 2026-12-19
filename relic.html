@@ -599,7 +599,7 @@ const B=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B);gl.bufferData(gl.ARRA
 const u={};['uRes','uCam','uTgt','uTanV','uT','uFl','uMode','uItem','uRot','uTilt','uS','uRoll'].forEach(k=>u[k]=gl.getUniformLocation(P,k));
 const Q=new URLSearchParams(location.search);const STILL=Q.has('still');
 const $=id=>document.getElementById(id);
-let porY=-.17,porK=1,exX=-.24,sOff=0,sSc=1,slid=null;let por=false,side=+(Q.get('side')||0),camX=0,mode=0,cur=0,rotA=-.5,rotB=-.5,rotV=0,bobY=0,rollZ=0,oY=0,oP=0,oVY=0,oVP=0,oYd=0,oPd=0,drag=null,t0=performance.now(),last=0;
+let porY=-.17,porK=1,exX=-.24,sOff=0,sSc=1,slid=null;let por=false,side=+(Q.get('side')||0),camX=0,mode=0,cur=0,rotA=-.5,rotB=-.5,rotV=0,bobY=0,rollZ=0,oZ=1,oZt=1,PT=new Map(),pin=null,oY=0,oP=0,oVY=0,oVP=0,oYd=0,oPd=0,drag=null,t0=performance.now(),last=0;
 function fitPor(){const hn0=document.querySelector('#ex .hint');if(!por||!mode){if(hn0)hn0.style.top='';return}const i=$('inv').getBoundingClientRect(),w=document.querySelector('.win').getBoundingClientRect(),H=innerHeight;
  const top=i.bottom+26,bot=w.top-10,mid=(top+bot)/2;porY=-((H/2-mid)/H*2*.5*1.3);porK=Math.max(.5,Math.min(1,(bot-top)/(H*.52)));
  const hn=document.querySelector('#ex .hint');if(hn)hn.style.top=(i.bottom+6)+'px';}
@@ -609,7 +609,7 @@ function size(){exX=-(innerWidth*.735-innerWidth/2)/innerHeight*1.3*2*.36;const 
 function cam(){if(mode)return por?{ro:[sOff,porY+.17+bobY,1.3],tg:[sOff,porY+bobY,0],tv:.5}:{ro:[exX+sOff,bobY,1.3],tg:[exX+sOff,-.04+bobY,0],tv:.36};
  const C0=por?{ro:[camX,1.3,1.0],tg:[camX,0,-.1],tv:.7}:{ro:[0,1.8,1.55],tg:[0,-.1,-.42],tv:.38};return orb(C0);}
 function orb(C){const y=oY+oYd,p=oP+oPd,tg=C.tg,dx=C.ro[0]-tg[0],dy=C.ro[1]-tg[1],dz=C.ro[2]-tg[2],cs=Math.cos(y),sn=Math.sin(y);
- const h=Math.hypot(dx,dz),r=Math.hypot(h,dy),el=Math.max(.35,Math.min(1.25,Math.atan2(dy,h)+p)),nh=r*Math.cos(el),k=h?nh/h:1;
+ const h=Math.hypot(dx,dz),r=Math.hypot(h,dy)*(mode?1:oZ),el=Math.max(.35,Math.min(1.25,Math.atan2(dy,h)+p)),nh=r*Math.cos(el),k=h?nh/h:1;
  return {ro:[tg[0]+(dx*cs+dz*sn)*k,tg[1]+r*Math.sin(el),tg[2]+(-dx*sn+dz*cs)*k],tg:tg,tv:C.tv};}
 function proj(X){const c=cam();const ro=c.ro,tg=c.tg;let w=[tg[0]-ro[0],tg[1]-ro[1],tg[2]-ro[2]];const l=Math.hypot(...w);w=w.map(v=>v/l);
  let uu=[-w[2],0,w[0]];const ul=Math.hypot(...uu);uu=uu.map(v=>v/ul);const vv=[uu[1]*w[2]-uu[2]*w[1],uu[2]*w[0]-uu[0]*w[2],uu[0]*w[1]-uu[1]*w[0]];
@@ -621,7 +621,8 @@ function placeSpk(){const s=$('spk');if(!s||mode)return;for(const e of s.childre
 function frame(now){
  const t=STILL&&Q.has('t')?+Q.get('t'):(now-t0)/1000;
  if(por){const tx=side?.62:-.62;if(Math.abs(tx-camX)>.002){camX+=(tx-camX)*.14;if(Math.abs(tx-camX)<.004){camX=tx;sparkles()}}}
- if(!mode){if(!drag||!drag.orb){oY+=oVY;oP+=oVP;oVY*=.92;oVP*=.92;if(!drag){oY*=.985;oP*=.985}}oY=Math.max(-.45,Math.min(.45,oY));oP=Math.max(-.22,Math.min(.18,oP));if(STILL&&Q.has('oy')){oY=+Q.get('oy');oP=+(Q.get('op')||0)}oYd=STILL?0:Math.sin(t*.23)*.035;oPd=STILL?0:Math.sin(t*.31)*.012;}
+ if(!mode){oZ+=(oZt-oZ)*.25;}
+ if(!mode){if(!drag||!drag.orb){oY+=oVY;oP+=oVP;oVY*=.92;oVP*=.92;if(!drag){oY*=.985;oP*=.985}}oY=Math.max(-.45,Math.min(.45,oY));oP=Math.max(-.22,Math.min(.18,oP));if(STILL&&Q.has('oz')){oZ=oZt=+Q.get('oz')}if(STILL&&Q.has('oy')){oY=+Q.get('oy');oP=+(Q.get('op')||0)}oYd=STILL?0:Math.sin(t*.23)*.035;oPd=STILL?0:Math.sin(t*.31)*.012;}
  if(mode){if(!drag){rotB+=rotV*.03;rotV*=.96}rotA=rotB+Math.sin(t*1.15)*.62;bobY=Math.sin(t*1.7)*.022;rollZ=-.4+Math.sin(t*.9)*.06}
  if(slid){const e=now-slid.t,D=(por?.95:.55)*innerWidth/innerHeight+.1;if(e<150){const q=e/150;sOff=slid.d*D*q*q}else{if(!slid.sw){slid.sw=1;slid.fn()}const q=Math.min(1,(e-150)/340),c=1.5,eb=1+(c+1)*Math.pow(q-1,3)+c*Math.pow(q-1,2);sOff=-slid.d*D*(1-eb);if(q>=1){slid=null;sOff=0}}sSc=1}
  if(now-last>45||STILL||slid||sSc<1){last=now;const c=cam();if(!mode)placeSpk();
@@ -668,9 +669,9 @@ $('bBk').onclick=back;
 const step=dv=>{const it=BAGS[bag].items;pick(it[(it.indexOf(cur)+dv+it.length)%it.length],dv)};$('aL').onclick=()=>step(-1);$('aR').onclick=()=>step(1);addEventListener('keydown',e=>{if(!mode)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});$('bPv').onclick=()=>step(-1);$('bNx').onclick=()=>step(1);
 $('iSw').onclick=()=>{const k=BAGS[1-bag].items[0];if($('own').classList.contains('on')&&por){cur=k;rotB=-.5;fill();sayOwn()}else go(()=>{cur=k;rotB=-.5;quote=false;fill()})};
 document.querySelectorAll('#ex .mn button').forEach(b=>b.addEventListener('pointerenter',()=>document.querySelectorAll('#ex .mn button').forEach(x=>x.classList.toggle('sel',x===b))));
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,a:rotB,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false,orb:!mode&&!por,oy:oY,op:oP};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6||Math.abs(e.clientY-drag.y)>6)drag.moved=true;if(drag.orb){const tt=performance.now(),dt=Math.max(1,tt-drag.t),sc=2.2/innerWidth;oY=drag.oy-dx*sc;oP=drag.op+(e.clientY-drag.y)*sc*.8;oVY=-(e.clientX-drag.lx)*sc*16/dt;oVP=(e.clientY-drag.ly)*sc*.8*16/dt;drag.lx=e.clientX;drag.ly=e.clientY;drag.t=tt;return;}if(mode){rotB=drag.a+dx*.012;const tt=performance.now();rotV=(e.clientX-drag.lx)/Math.max(1,tt-drag.t)*.4;drag.lx=e.clientX;drag.t=tt;}});
-cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;
+cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(!mode&&PT.size===2){const [a,b]=[...PT.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:oZt};drag=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(pin)return;drag={x:e.clientX,y:e.clientY,a:rotB,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false,orb:!mode&&!por,oy:oY,op:oP};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,[e.clientX,e.clientY]);if(pin&&PT.size>=2){const [a,b]=[...PT.values()];oZt=Math.max(.5,Math.min(1.15,pin.z*pin.d/(Math.hypot(a[0]-b[0],a[1]-b[1])||1)));return}if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6||Math.abs(e.clientY-drag.y)>6)drag.moved=true;if(drag.orb){const tt=performance.now(),dt=Math.max(1,tt-drag.t),sc=2.2/innerWidth;oY=drag.oy-dx*sc;oP=drag.op+(e.clientY-drag.y)*sc*.8;oVY=-(e.clientX-drag.lx)*sc*16/dt;oVP=(e.clientY-drag.ly)*sc*.8*16/dt;drag.lx=e.clientX;drag.ly=e.clientY;drag.t=tt;return;}if(mode){rotB=drag.a+dx*.012;const tt=performance.now();rotV=(e.clientX-drag.lx)/Math.max(1,tt-drag.t)*.4;drag.lx=e.clientX;drag.t=tt;}});
+cv.addEventListener('pointerup',e=>{PT.delete(e.pointerId);if(pin){if(PT.size<2)pin=null;drag=null;return}const d=drag;drag=null;if(!d)return;
  if(mode){rotV=d.moved?Math.max(-1.5,Math.min(1.5,rotV)):0;return;}
  if(d.orb&&d.moved){oVY=Math.max(-.03,Math.min(.03,oVY));oVP=Math.max(-.02,Math.min(.02,oVP));return;}
  if(d.moved&&por&&Math.abs(d.x-e.clientX)>40){side=d.x-e.clientX>0?1:0;size();return;}
@@ -678,13 +679,15 @@ cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;
  let bb=-1,bbd=1e9;BAGS.forEach((B,b)=>{const [x,y]=proj(B.anc);const dd=Math.hypot(x-e.clientX,y-e.clientY);if(dd<bbd){bbd=dd;bb=b}});
  if(bbd<bd&&bbd<Math.max(60,innerHeight*.1)){exam(BAGS[bb].items[0]);return}
  if(bd<Math.max(46,innerHeight*.08))exam(best);});
-cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);if(PT.size<2)pin=null;drag=null});
+cv.addEventListener('wheel',e=>{if(mode)return;e.preventDefault();oZt=Math.max(.5,Math.min(1.15,oZt*Math.exp(e.deltaY*.0015)))},{passive:false});
+addEventListener('gesturestart',e=>e.preventDefault());
 $('sL').onclick=()=>{side=0;size();};$('sR').onclick=()=>{side=1;size();};
 function type(el,s,done,w){w=w||el.clientWidth||300;if(STILL){px(el,s,{w});done&&done();return}let i=0;(function f(){px(el,s.slice(0,i)||' ',{w});if(i++<s.length)setTimeout(f,34);else done&&done()})();}
 function sayOwn(){const o=OWN[ITEMS[cur].own];$('oKo').innerHTML='';type($('oSay'),o.fr,()=>pxw($('oKo'),o.ko))}
 $('bOw').onclick=()=>{if(!por){quote=!quote;fill();return}$('own').classList.add('on');document.body.classList.add('ow');fill();sayOwn();};
 $('oX').onclick=()=>{$('own').classList.remove('on');document.body.classList.remove('ow')};
-px(document.querySelector('#ttl b'),'R E L I Q U I A E',{fs:22});px(document.querySelector('#ttl small'),(innerWidth/innerHeight<.85?'가방이나 반짝이는 물건을 누르면 조사할 수 있어요':'밀어서 둘러보고, 가방이나 반짝이는 물건을 누르면 조사해요'),{fs:12});px(document.querySelector('#ex .hint'),'손가락으로 밀면 돌려 볼 수 있어요',{fs:11.5});px($('bPv'),'◀',{fs:16});px($('aL'),'◀',{fs:34,col:'rgb(240,207,134)'});px($('aR'),'▶',{fs:34,col:'rgb(240,207,134)'});px($('bNx'),'▶',{fs:16});px($('bBk'),'돌아가기',{fs:16});px($('oX'),'close',{fs:14});px($('toMain'),'✝ 메인으로',{fs:12,col:'rgb(233,199,122)'});px($('toNox'),'↩ 그날 밤으로',{fs:12,col:'rgb(233,199,122)'});
+px(document.querySelector('#ttl b'),'R E L I Q U I A E',{fs:22});px(document.querySelector('#ttl small'),(innerWidth/innerHeight<.85?'가방이나 반짝이는 물건을 누르면 조사할 수 있어요':'밀어서 둘러보고 두 손가락으로 확대, 가방이나 반짝이는 물건을 누르면 조사해요'),{fs:12});px(document.querySelector('#ex .hint'),'손가락으로 밀면 돌려 볼 수 있어요',{fs:11.5});px($('bPv'),'◀',{fs:16});px($('aL'),'◀',{fs:34,col:'rgb(240,207,134)'});px($('aR'),'▶',{fs:34,col:'rgb(240,207,134)'});px($('bNx'),'▶',{fs:16});px($('bBk'),'돌아가기',{fs:16});px($('oX'),'close',{fs:14});px($('toMain'),'✝ 메인으로',{fs:12,col:'rgb(233,199,122)'});px($('toNox'),'↩ 그날 밤으로',{fs:12,col:'rgb(233,199,122)'});
 size();addEventListener('resize',()=>{size();placeA()});
 if(!STILL&&Q.has('bag')){const B=BAGS.find(b=>b.tag==='BAG '+Q.get('bag'));if(B){mode=1;cur=Q.get('bag')==='12'?1:B.items[0];size();placeA();rotB=-.5;fill();document.body.classList.add('ex');$('ttl').style.opacity=0;$('spk').style.opacity=0;}}
 $('fade').style.opacity=0;if(STILL)$('fade').style.transition='none';
