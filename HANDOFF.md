@@ -49,7 +49,7 @@
 - 플레이리스트 가사: LYL 배열(i Miserere 시편51 전체, ii De profundis 시편130, iii O vis aeternitatis 힐데가르트 전체). 줄 길이 비율로 재생 위치에 맞춤(실제 타이밍 아님). /lyrics/N.lrc 있으면 그걸 우선. iv·v는 저작권 곡이라 가사 없음.
 - 플레이리스트 악보(SATB): 실제 mp3를 Range로 512KB씩 받아 디코드→FFT로 성부별 음높이를 계산(FEAT, localStorage 'rq-feat2-파일명'에 캐시). 빨간 세로줄=현재 위치, 오른쪽에서 왼쪽으로 흐름. 실패하면 옛 합성음 방식.
 - 가사 칸이 두 줄이면 자동으로 늘어남(.lyr.lns).
-- 성당(#complies) 들어갈 때 뜨던 'VI « leurs femmes … »' 구절 글씨는 숨김. 대신 '섬으로 돌아가기'(#rqToNox)·성유물함 '그날 밤으로'를 눌러 섬으로 돌아올 때만 nox.html에서 3초 뜨고 사라짐(sessionStorage 'rq-nox-back').
+- 성당(#complies) 들어갈 때 뜨던 'VI « leurs femmes … »' 구절 글씨는 숨김. 대신 섬 화면(nox.html)에 들어올 때마다(처음·돌아올 때 모두) 3초 뜨고 사라짐.
 - 묵주(전체 글) PS2 시도: 도트 구슬+금색 커서 → 사용자가 '구려'해서 되돌림. 다음 후보: 구슬은 매끈하게 두고 화면만 PS2 렌더링(번짐·줄무늬·안개·결) — 예시 이미지만 보여 줬고 아직 안 올림(세기 조절 대기). 묵주 원래 색: 구슬·줄 빨강, 십자가·Mysterium 테두리만 금색.
 - '처방전 플레이리스트'는 이 사이트가 아니라 병원 블로그(tomycommander.tistory.com, LOVE DENTAL) 이야기 — 섞지 말 것.
 
