@@ -1,6 +1,12 @@
 # altairwith.me 작업 이어가기 — 새 Claude 대화방용 안내
 
 새 대화방에서 "GitHub 저장소 tomycommander/altair 연결하고 HANDOFF.md 먼저 읽어"라고 하면 돼요.
+
+## 다른 Claude 계정에서 이어 할 때 (연결 방법)
+1. 그 계정의 claude.ai 설정 → 커넥터에서 GitHub 연결(로그인 tomycommander).
+2. 처음 저장소를 열 때 "올리기 권한이 없다"고 나오면 github.com/apps/claude/installations/select_target 에서 tomycommander 고르고 저장소 선택(All repositories 권장) → Install. 이메일 본인 확인이 나오면 Verify via email.
+3. 이미 설치돼 있으면 github.com/settings/installations → Claude → Configure 에서 저장소만 추가.
+4. 새 대화방에서: "tomycommander/altair 저장소 연결(push)하고 HANDOFF.md 읽고 이어서 해".
 이 저장소는 공개라서 이 파일도 누구나 볼 수 있어요. 비밀번호·비밀 키는 절대 적지 말 것.
 
 ## 작업하는 방식 (꼭 지키기)
@@ -36,6 +42,17 @@
 - 글 속 프롬프트(:: 나 쉼표 많은 문단)에는 복사 버튼이 자동으로 붙음.
 - 메뉴 Hôtel-Dieu는 병원 블로그(tomycommander.tistory.com)로 감 — 그대로 둠.
 
+## 2026-12-20 바뀐 것
+- relic.html 제단: 가로 화면에서 밀어서 둘러보기(좌우·위아래), 두 손가락/휠로 확대(oZ .5~1.15). 폰 세로는 밀면 좌우 가방 쪽 전환(원래대로).
+- 개인홈 노래: 섬·십자가·어디든 첫 손길(click/touchend)에 플레이어가 조용히 커지며 재생(window.__rqPress). 플레이어 일시정지 누르면 localStorage 'mp-off'로 다음부터 자동재생 안 함.
+- 노래 나오는 중 화면 이동은 바깥 창(셸) 안쪽 iframe으로 열리고, 넘어갈 때 살짝 어두워졌다 펴짐(#rqShell.rq-on).
+- 플레이리스트 가사: LYL 배열(i Miserere 시편51 전체, ii De profundis 시편130, iii O vis aeternitatis 힐데가르트 전체). 줄 길이 비율로 재생 위치에 맞춤(실제 타이밍 아님). /lyrics/N.lrc 있으면 그걸 우선. iv·v는 저작권 곡이라 가사 없음.
+- 플레이리스트 악보(SATB): 실제 mp3를 Range로 512KB씩 받아 디코드→FFT로 성부별 음높이를 계산(FEAT, localStorage 'rq-feat2-파일명'에 캐시). 빨간 세로줄=현재 위치, 오른쪽에서 왼쪽으로 흐름. 실패하면 옛 합성음 방식.
+- 가사 칸이 두 줄이면 자동으로 늘어남(.lyr.lns).
+- 성당(#complies) 들어갈 때 뜨던 'VI « leurs femmes … »' 구절 글씨는 숨김. 대신 '섬으로 돌아가기'(#rqToNox)·성유물함 '그날 밤으로'를 눌러 섬으로 돌아올 때만 nox.html에서 3초 뜨고 사라짐(sessionStorage 'rq-nox-back').
+- 묵주(전체 글) PS2 시도: 도트 구슬+금색 커서 → 사용자가 '구려'해서 되돌림. 다음 후보: 구슬은 매끈하게 두고 화면만 PS2 렌더링(번짐·줄무늬·안개·결) — 예시 이미지만 보여 줬고 아직 안 올림(세기 조절 대기). 묵주 원래 색: 구슬·줄 빨강, 십자가·Mysterium 테두리만 금색.
+- '처방전 플레이리스트'는 이 사이트가 아니라 병원 블로그(tomycommander.tistory.com, LOVE DENTAL) 이야기 — 섞지 말 것.
+
 ## 보류·안 하기로 한 것
 - 공지 페이지 새 디자인: 시안 6개 만들었지만 고르지 않음.
 - 사이트 전체 PS1 스타일, 플레이리스트 PS2·캠코더·중세 시안: 사용자가 별로라고 해서 안 함.
@@ -43,4 +60,6 @@
 
 ## 남은 일
 - 사용자가 실제 사이트에서 확인할 것: 책 ✕ 버튼, 채팅→돌아가기, 성당 누르기, 사진 정리 결과(남은 사진 0이면 티스토리 삭제 가능).
-- 노래 mp3 받으면 1~3번 .lrc 만들기.
+- 노래 mp3 받으면 1~3번 .lrc 만들기(정확한 가사 타이밍).
+- 사용자 확인 대기: 악보가 실제 노래 따라 움직이는지(빨간 세로줄 뜨는지), 자동 재생, 화면 넘김.
+- 묵주 PS2 렌더링 효과 세기 정해서 올리기.

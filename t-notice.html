@@ -3495,7 +3495,7 @@ body:not(.m-plate) .plate p{font-size:14px}
 
 <style>
 .veilw{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0d0b0b;transition:opacity 1.4s;text-align:center;padding:24px}
-.veilw.go{opacity:0;pointer-events:none}
+.veilw.go{opacity:0;pointer-events:none} #intro b,#intro p,#intro span{display:none}
 .veilw b{font:400 34px "IM Fell English SC",serif;color:#8d817a;letter-spacing:.14em}
 .veilw span{max-width:17em;line-height:1.7;word-break:keep-all}
 .veilw p{margin:0;max-width:20em;font:italic 17px/1.5 "IM Fell English",serif;color:#bfb3a8}
@@ -6290,7 +6290,7 @@ fix();document.addEventListener('DOMContentLoaded',fix);let t=0;new MutationObse
 </script>
 
 <script>/* 십자가(메인) 화면에서 그날 밤(섬)으로 돌아가는 버튼 */
-(function(){var b=document.createElement('a');b.id='rqToNox';b.href='/';b.target='_top';b.innerHTML='<span style="color:#b3262c;font-style:normal;margin-right:7px">✠</span>nox illa<small style="display:block;margin-top:5px;font:400 10px/1 &quot;Noto Sans KR&quot;,sans-serif;letter-spacing:.12em;color:rgba(216,207,194,.6);font-style:normal">섬으로 돌아가기</small>';
+(function(){var b=document.createElement('a');b.id='rqToNox';b.href='/';b.target='_top';b.addEventListener('click',function(){try{sessionStorage.setItem('rq-nox-back','1')}catch(e){}});b.innerHTML='<span style="color:#b3262c;font-style:normal;margin-right:7px">✠</span>nox illa<small style="display:block;margin-top:5px;font:400 10px/1 &quot;Noto Sans KR&quot;,sans-serif;letter-spacing:.12em;color:rgba(216,207,194,.6);font-style:normal">섬으로 돌아가기</small>';
 b.setAttribute('style','position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:2147483647;padding:6px 4px;background:none;border:0;color:#e6ddd0;font:italic 400 17px/1 "Cormorant Garamond","Times New Roman",serif;letter-spacing:.1em;text-shadow:0 1px 6px rgba(0,0,0,.7);text-decoration:none;visibility:visible!important;display:none');b.style.setProperty('visibility','visible','important');
 function upd(){if(!document.body)return;if(document.body.lastElementChild!==b&&!document.querySelector('.rq-stage ~ #rqToNox, #rqToNox:last-child'))document.body.appendChild(b);var p=location.pathname.replace(/\/+$/,'')||'/';var n=document.getElementById('rqNox');var noxOn=n&&n.style.opacity!=='0'&&getComputedStyle(n).display!=='none';b.style.display=((p==='/'||p==='/index.html')&&!noxOn&&!location.hash)?'block':'none'}
 b.addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('rq-nox')}catch(_){}top.location.href='/'});
