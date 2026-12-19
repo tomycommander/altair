@@ -1708,12 +1708,27 @@ function decorate(){
   d.innerHTML='<button type="button" data-a="pic">📷 바꾸기</button><button type="button" data-a="lock">'+(g.getAttribute('data-lock')==='1'?'🔓 잠금 풀기':'🔒 잠그기')+'</button><button type="button" data-a="del">✕</button>';g.appendChild(d)});
  $$('[data-imgwrap]').forEach(function(w){var b=document.createElement('button');b.className='ed-ui ed-ui-gen ed-img';b.type='button';b.textContent='📷 사진 바꾸기';w.appendChild(b)});
 }
+
+/* ---------- 꾸미기 끝 = 바로 사이트에 굳히기 (Supabase 저장) ---------- */
+var SBU='https://mqjkgnstfjcbtcjhuthh.supabase.co',SBK='sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2';
+var CNAME='am-'+(location.pathname.split('/').pop().replace(/\.html$/,'')||'page')+'.json';
+function sbSess(){try{return JSON.parse(localStorage.getItem('rqh-sess-'+SBU)||'null')}catch(e){return null}}
+function sbToken(){var s=sbSess();if(!s||!s.rt)return Promise.reject(new Error('login'));if(s.at&&s.exp>Date.now())return Promise.resolve(s.at);
+ return fetch(SBU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error('login');var n={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000};try{localStorage.setItem('rqh-sess-'+SBU,JSON.stringify(n))}catch(e){}return n.at})})}
+function cloudSave(){var c=site.cloneNode(true);cleanHTML(c);
+ var body=JSON.stringify({base:KEY,at:Date.now(),html:c.innerHTML,style:document.documentElement.getAttribute('style')||''});
+ toast('사이트에 저장하는 중…');
+ sbToken().then(function(t){return fetch(SBU+'/storage/v1/object/photos/site/'+CNAME,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json','x-upsert':'true','cache-control':'no-cache'},body:body})})
+ .then(function(r){if(!r.ok)throw new Error('save '+r.status);try{localStorage.removeItem(KEY)}catch(e){}toast('저장했어요. 이제 누구에게나 이렇게 보여요')})
+ .catch(function(e){toast(e.message==='login'?'블로그에서 관리자 로그인을 먼저 해 주세요':'저장 못 했어요. 잠시 뒤 다시 [꾸미기 끝]을 눌러 주세요')})}
+function cloudLoad(){return fetch(SBU+'/storage/v1/object/public/photos/site/'+CNAME+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function setEdit(on){
  editing=on;body.classList.toggle('editing',on);
  $$('[data-e]').forEach(function(el){if(on){el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','false');el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off')}else el.removeAttribute('contenteditable')});
  $('#bEdit').textContent=on?'✔︎ 꾸미기 끝':'✏️ 꾸미기 시작';
  decorate();renderGal();
- if(on)toast('글씨를 누르면 고칠 수 있어요');else{buildTabs();save();toast('꾸미기를 마쳤어요. [파일 저장]을 눌러 깃허브에 올려 주세요')}
+ if(on)toast('글씨를 누르면 고칠 수 있어요');else{buildTabs();save();cloudSave()}
 }
 $('#bEdit').onclick=function(){setEdit(!editing)};
 document.addEventListener('keydown',function(e){
@@ -1865,6 +1880,9 @@ $('#bTis').onclick=function(){$('#theme').classList.remove('on');$('#tis').class
 $('#tisClose').onclick=function(){$('#tis').classList.remove('on')};
 $('#tisCopy').onclick=function(){var v=$('#tisCode').value;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){toast('티스토리 코드를 복사했어요')},function(){fallbackCopy(v)})}else fallbackCopy(v)};
 showChar(0);renderGal();
+(function(){var hasDraft=false;try{hasDraft=CANEDIT&&!!localStorage.getItem(KEY)}catch(e){}if(hasDraft)return;
+ cloudLoad().then(function(d){if(!d||d.base!==KEY||!d.html)return;site.innerHTML=d.html;if(d.style)document.documentElement.setAttribute('style',d.style);
+  try{showChar(0);renderGal();decorate()}catch(e){}})})();
 if(MAKER){setEdit(true);toast('꾸미기 창이에요. 글씨나 사진을 누르면 바로 고쳐져요')}
 })();
 </script>
