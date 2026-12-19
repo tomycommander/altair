@@ -4525,7 +4525,7 @@ function featFor(i){if(FEAT[i]||FBUSY[i]||!MA.duration||!isFinite(MA.duration))r
    for(let q=0;q<FN;q++){re[q]=(d2?(d[s+q]+d2[s+q])*.5:d[s+q])*win[q];im[q]=0}fft(re,im);
    let mx=0;const mg=new Float32Array(FN/2);for(let q=2;q<FN/2;q++){mg[q]=re[q]*re[q]+im[q]*im[q];if(mg[q]>mx)mx=mg[q]}
    BIN.forEach((b,k)=>{let mi=-1,mv=0;for(let q=b[0];q<b[1];q++)if(mg[q]>mv){mv=mg[q];mi=q}
-    if(mi>0&&mv>mx*.04&&mx>1e-4){const f=mi*hz*sr/SR,m=69+12*Math.log2(f/440);F.v[k][j]=Math.max(1,Math.min(255,Math.round(m*2)))}else F.v[k][j]=0});F.ok[j]=1}}
+    if(mi>0&&mv>mx*.12&&mx>1e-4){const f=mi*hz*sr/SR,m=69+12*Math.log2(f/440);F.v[k][j]=Math.max(1,Math.min(255,Math.round(m*2)))}else F.v[k][j]=0});F.ok[j]=1}}
  const CH=512*1024;let total=0,order=[];
  fetch(src,{headers:{Range:'bytes=0-1'},mode:'cors'}).then(r=>{if(r.status!==206)throw 0;const cr=r.headers.get('Content-Range')||'';total=+(cr.split('/')[1]||0);return total?0:fetch(src,{method:'HEAD',mode:'cors'}).then(h=>{total=+(h.headers.get('Content-Length')||0)})}).then(()=>{if(!total)throw 0;
   const n=Math.ceil(total/CH),st=Math.max(0,Math.floor((MA.currentTime/MA.duration)*n));for(let k=st;k<n;k++)order.push(k);for(let k=0;k<st;k++)order.push(k);return next()}).catch(()=>{F.fail=1});
@@ -4533,14 +4533,22 @@ function featFor(i){if(FEAT[i]||FBUSY[i]||!MA.duration||!isFinite(MA.duration))r
   const k=order.shift(),a=k*CH,b=Math.min(total-1,a+CH+8191);
   return fetch(src,{headers:{Range:'bytes='+a+'-'+b},mode:'cors'}).then(r=>r.arrayBuffer()).then(ab=>new Promise(res=>{const oc=new OC(1,1,SR);try{const p=oc.decodeAudioData(ab,bf=>{analyse(bf,a/total*MA.duration);res()},()=>res());if(p&&p.catch)p.catch(()=>res())}catch(e){res()}})).then(()=>setTimeout(next,30)).catch(()=>setTimeout(next,400))}}
 let realOn=false,pHead=null;
-function realStaff(){const F=FEAT[cur];if(!MA.src||MA.paused&&!playing)return false;featFor(cur);if(!F||F.fail)return setReal(false);
- const t=MA.currentTime,j0=Math.round(t/F.dt);let have=0;for(let j=j0-8;j<=j0;j++)if(j>=0&&F.ok[j])have++;if(have<4)return setReal(false);setReal(true);
- const PX=230,PS=13,a=Math.max(0,Math.floor((t-(PX-30)/PS)/F.dt)),b=Math.min(F.ok.length-1,Math.ceil((t+(336-PX)/PS)/F.dt));
- V.forEach((v,k)=>{let d='',cy=null;for(let j=a;j<=b;j+=2){const m=F.v[k][j];if(!m||!F.ok[j])continue;const x=PX+(j*F.dt-t)*PS,y=v.by+12-Math.max(0,Math.min(1,(m/2-v.mlo)/(v.mhi-v.mlo)))*14;d+='M'+x.toFixed(1)+' '+(y-2).toFixed(1)+'h3.4v3.4h-3.4z'}
-  const m=F.v[k][j0];if(m){const ty=v.by+12-Math.max(0,Math.min(1,(m/2-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.3);
-  v.pa.setAttribute('d',d);v.hd.setAttribute('x',PX-3);v.hd.setAttribute('y',(v.y-3).toFixed(1))});return true}
-function setReal(on){if(on===realOn)return on;realOn=on;V.forEach(v=>{if(!v.pa)v.pa=sv('path',{fill:'#221a14'},satb);v.pa.style.display=on?'':'none';v.st.style.display=on?'none':''});
- if(!pHead)pHead=sv('line',{x1:230,y1:4,x2:230,y2:112,stroke:'#a42020','stroke-width':.6,opacity:.45},satb);pHead.style.display=on?'':'none';return on}
+/* 프레임 높이를 반음으로 다듬어 '음표' 단위로 묶어요: 같은 높이가 이어지면 한 음, 0.25초보다 짧은 흔들림은 무시 */
+function notesOf(F,k,a,b){const v=F.v[k],r=[];
+ for(let j=a;j<=b;j++){const x=[];for(let q=j-2;q<=j+2;q++){const z=F.ok[q]&&v[q];if(z)x.push(z)}const m=x.length>=3?Math.round(x.sort((p,q)=>p-q)[x.length>>1]/2):0;
+  const L=r[r.length-1];if(L&&L.m===m)L.e=j;else r.push({s:j,e:j,m:m})}
+ const o=[];r.forEach(R=>{const L=o[o.length-1];if(L&&(R.e-R.s<2||L.m===R.m))L.e=R.e;else o.push(R)});
+ return o.filter(n=>n.m)}
+function realStaff(){const F=FEAT[cur];if(!MA.src||(MA.paused&&!playing))return false;featFor(cur);if(F&&F.fail)return setReal(false);
+ setReal(true);if(!F)return true;
+ const t=MA.currentTime,j0=Math.round(t/F.dt),PX=230,PS=13,a=Math.max(0,Math.floor((t-(PX-30)/PS)/F.dt)),b=Math.min(F.ok.length-1,Math.ceil((t+(336-PX)/PS)/F.dt));
+ V.forEach((v,k)=>{let d='',h='',now=0;notesOf(F,k,a,b).forEach(n=>{const x=PX+(n.s*F.dt-t)*PS,x2=PX+(n.e*F.dt-t)*PS,y=v.by+12-Math.max(0,Math.min(1,(n.m-v.mlo)/(v.mhi-v.mlo)))*14;
+   if(x>28)d+='M'+x.toFixed(1)+' '+(y-2).toFixed(1)+'h4v4h-4z';if(x2-x>8)h+='M'+Math.max(30,x+4).toFixed(1)+' '+y.toFixed(1)+'H'+Math.min(336,x2).toFixed(1);if(n.s<=j0&&n.e>=j0)now=n.m});
+  if(now){const ty=v.by+12-Math.max(0,Math.min(1,(now-v.mlo)/(v.mhi-v.mlo)))*14;v.y+=(ty-v.y)*.35;v.hd.setAttribute('opacity',1)}else v.hd.setAttribute('opacity',.25);
+  v.pa.setAttribute('d',d);v.ph.setAttribute('d',h);v.hd.setAttribute('x',PX-3);v.hd.setAttribute('y',(v.y-3).toFixed(1))});return true}
+function setReal(on){if(on===realOn)return on;realOn=on;V.forEach(v=>{if(!v.pa){v.ph=sv('path',{stroke:'#221a14','stroke-width':.8,opacity:.45,fill:'none'},satb);v.pa=sv('path',{fill:'#221a14'},satb)}v.pa.style.display=v.ph.style.display=on?'':'none';v.st.style.display=on?'none':''});
+ if(!pHead)pHead=sv('line',{x1:230,y1:4,x2:230,y2:94,stroke:'#a42020','stroke-width':.6,opacity:.45},satb);pHead.style.display=on?'':'none';return on}
+
 (function tick(){requestAnimationFrame(tick);if(!playing||!AC)return;
 an.getFloatFrequencyData(fbuf);an.getFloatTimeDomainData(tbuf);let rms=0;for(let i=0;i<tbuf.length;i+=4)rms+=tbuf[i]*tbuf[i];rms=Math.sqrt(rms/(tbuf.length/4));
 const el=AC.currentTime-startT,x=30+Math.max(0,Math.min(1,el/trackLen))*300,stamp=AC.currentTime-lastStamp>.38;if(stamp)lastStamp=AC.currentTime;
