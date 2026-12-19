@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
 <title>confessio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -46,6 +46,30 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 #box .msg:empty{display:none}
 @media (max-width:430px){#box .say{font-size:17px}#box{padding:20px 15px 12px}}
 #box.admin .gst{display:none}
+/* ===== PS1 대화창: 각진 창 · 계단식 테두리 · 도트 글씨 ===== */
+#box,#box *{-webkit-font-smoothing:none;font-smooth:never}
+#box{border-radius:0;padding:18px 16px 12px;transition:transform .2s steps(4),opacity .1s;
+ background:repeating-linear-gradient(0deg,#0a0812 0 2px,#0d0a18 2px 4px);
+ border:3px solid;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;
+ box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #6a2030,6px 6px 0 rgba(0,0,0,.8)}
+#box::before{display:none}
+#box *{text-shadow:1px 1px 0 #000}
+#box .who{border-radius:0;top:-15px;padding:4px 10px 3px;font:12px/1 "Galmuri11","DotGothic16",monospace;letter-spacing:.12em;color:#f0e0b0;
+ background:#2a0c14;border:2px solid;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;box-shadow:0 0 0 2px #000}
+#box .say{font:14px/1.6 "Galmuri11","DotGothic16",monospace;color:#fff6e0}
+#box .sayk{font:11px/1.6 "Galmuri9","Galmuri11",monospace;color:#b8a888}
+#box .f b{font:10px/1 "Galmuri9","Galmuri11",monospace;letter-spacing:.14em;color:#c8a060}
+#box input[type=text],#box input[type=password],#box textarea{border-radius:0;background:#000;border:2px solid;border-color:#4a4058 #d8d0c0 #d8d0c0 #4a4058;box-shadow:none;
+ font:13px/1.55 "Galmuri11",monospace;color:#f4ecdf;padding:6px 8px}
+#box input:focus,#box textarea:focus{border-color:#806040 #f0d080 #f0d080 #806040;box-shadow:none}
+#box .ck{font:11px "Galmuri11",monospace}
+#box .ck i{border-radius:0;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;box-shadow:none;background:#000}
+#box .mn{font:14px/1 "Galmuri11",monospace;letter-spacing:.06em}
+#box .mn::before{font:11px/14px "Galmuri11",monospace;color:#f0d080}
+#box .mn.sel::before{animation:hand .4s steps(2) infinite alternate}
+#box .nx{font-family:"Galmuri11",monospace;animation:nx .5s steps(2) infinite alternate}
+#box .msg{font:11px "Galmuri11",monospace}
+@media (max-width:430px){#box .say{font-size:13px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="fade"></div>
@@ -180,13 +204,13 @@ void main(){
  col+=vec3(.5,0.,.02)*uRed*.15;
  col*=1.-.6*pow(length(uv*vec2(1.,.9)),2.);
  col=pow(max(col*1.25,0.),vec3(.4545));col=col*1.08-.02;
- col=floor(col*24.+.25+.5*bay4(gl_FragCoord.xy))/24.;
+ col=floor(col*15.+bay4(gl_FragCoord.xy))/15.;   /* PS1: 적은 색 + 강한 디더링 */
  gl_FragColor=vec4(col,1.);}`;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
 const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
 const B=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const u={};['uRes','uCam','uTgt','uTanV','uT','uFl','uRed'].forEach(k=>u[k]=gl.getUniformLocation(P,k));
-function size(){const Hh=Math.min(320,Math.round(innerHeight));cv.height=Hh;cv.width=Math.round(Hh*innerWidth/innerHeight);}
+function size(){const Hh=Math.min(176,Math.round(innerHeight));   /* PS1: 아주 낮은 해상도 */cv.height=Hh;cv.width=Math.round(Hh*innerWidth/innerHeight);}
 size();addEventListener('resize',size);
 let red=0,redT=0,t0=performance.now(),last=0,alive=true;
 const Q=new URLSearchParams(location.search);
@@ -194,7 +218,7 @@ function frame(now){if(!alive)return;
  if(now-last>55||Q.has('still')){last=now;const t=(now-t0)/1000;const asp=cv.width/cv.height;
   const sway=Math.sin(t*.4)*.006;const por=asp<.8;const ro=[.02+sway,1.2,.72];const tg=[0,por?1.0:1.24,-.5];
   const tanV=por?Math.min(1.05,.5/asp):.62;
-  gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform3fv(u.uCam,ro);gl.uniform3fv(u.uTgt,tg);gl.uniform1f(u.uTanV,tanV);
+  gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform3fv(u.uCam,ro.map(v=>Math.round(v*90)/90));   /* PS1: 카메라가 칸칸이 떨리듯 움직여요 */gl.uniform3fv(u.uTgt,tg);gl.uniform1f(u.uTanV,tanV);
   gl.uniform1f(u.uT,t);gl.uniform1f(u.uFl,Math.sin(t*13.)*.5+Math.sin(t*7.3)*.3+Math.sin(t*23.)*.2);
   if(redT)red=Math.min(1,(now-redT)/900);gl.uniform1f(u.uRed,red);gl.drawArrays(gl.TRIANGLES,0,3);}
  if(!Q.has('still'))requestAnimationFrame(frame);}
