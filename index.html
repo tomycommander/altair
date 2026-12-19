@@ -134,7 +134,7 @@ Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); 
   return Promise.all(ns.map(function (n) { return n.visibility === 'public' ? rpc('get_post_blog', { p_id: n.id, p_blog: BLOG, p_token: TOKEN }).then(function (r) { n.body = r && r[0] && r[0].body; return n; }) : n; }))
     .then(function () { return [x[0], all, ns]; });
 }).then(function (x) {
-  var h = x[0], all = x[1] || [], boot = 'window.T=window.T||{};window.T.config=window.T.config||{TOP_SSL_URL:"https://www.tistory.com",PREVIEW:false,ROLE:"guest",BLOG:{id:9104866,name:"altair",url:location.origin}};window.RQ_HOME=1;window.RQ_TOKEN=' + JSON.stringify(TOKEN) + ';window.RQ_LOCK=' + JSON.stringify(window.RQ_LOCK || null) + ';window.RQ_ROUTE=' + JSON.stringify(R) + ';try{window.RQ_LIBER=parent.RQ_LIBER||window.RQ_LIBER}catch(e){};(' + RQ_UNLOCK_SRC.toString() + ')(' + JSON.stringify(SB) + ',' + JSON.stringify(KEY) + ',' + JSON.stringify(BLOG) + ');';
+  var h = x[0], all = x[1] || [], boot = 'window.T=window.T||{};window.T.config=window.T.config||{TOP_SSL_URL:location.origin,PREVIEW:false,ROLE:"guest",BLOG:{id:9104866,name:"altair",url:location.origin}};window.RQ_HOME=1;window.RQ_TOKEN=' + JSON.stringify(TOKEN) + ';window.RQ_LOCK=' + JSON.stringify(window.RQ_LOCK || null) + ';window.RQ_ROUTE=' + JSON.stringify(R) + ';try{window.RQ_LIBER=parent.RQ_LIBER||window.RQ_LIBER}catch(e){};(' + RQ_UNLOCK_SRC.toString() + ')(' + JSON.stringify(SB) + ',' + JSON.stringify(KEY) + ',' + JSON.stringify(BLOG) + ');';
   if (R.type === 'notice') h = h.replace('<!--RQ:NOTICES-->', noticesHtml(x[2] || []));
   if (R.type === 'post') {
     var p = all.filter(function (q) { return q.src_no === R.no; })[0] || all.filter(function (q) { return q.id === R.no; })[0];

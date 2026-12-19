@@ -1,0 +1,35 @@
+@charset "utf-8";
+/* 글 본문 기본 모양 (예전 블로그 편집기로 쓴 글도 그대로 보이게) */
+@import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap");
+.tt_article_useless_p_margin p{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+.article-content{word-break:keep-all;overflow-wrap:break-word}
+.article-content img{max-width:100%;height:auto}
+.article-content figure{margin:1em 0}
+.article-content figure.imageblock{display:table;max-width:100%;margin:1em auto;clear:both}
+.article-content figure.imageblock img{display:block;max-width:100%;height:auto;margin:0 auto}
+.article-content figure.imageblock.alignLeft{margin-left:0}
+.article-content figure.imageblock.alignRight{margin-right:0}
+.article-content figure.imageblock.floatLeft{float:left;margin:0 1em 1em 0;max-width:50%}
+.article-content figure.imageblock.floatRight{float:right;margin:0 0 1em 1em;max-width:50%}
+.article-content figure.imageblock.widthContent,.article-content figure.imageblock.widthContent img{width:100%}
+.article-content figure.imagegridblock{margin:1em 0}
+.article-content figure.imagegridblock .image-container{display:flex;gap:4px;flex-wrap:wrap}
+.article-content figure.imagegridblock .image-container>span{flex:1 1 0;min-width:0}
+.article-content figure.imagegridblock img{width:100%;height:100%;object-fit:cover;display:block}
+.article-content figure.imageslideblock{margin:1em 0}
+.article-content figcaption{margin-top:.5em;text-align:center;font-size:.85em;opacity:.7}
+.article-content figure.fileblock{border:1px solid rgba(128,128,128,.35);padding:10px 14px;border-radius:4px}
+.article-content figure[data-ke-type=video] iframe,.article-content figure[data-ke-type=opengraph] iframe,.article-content iframe{max-width:100%}
+.article-content hr[data-ke-style]{border:0;margin:2em auto;width:40%;border-top:1px solid currentColor;opacity:.35}
+.article-content hr[data-ke-style=style2],.article-content hr[data-ke-style=style6]{width:100%}
+.article-content hr[data-ke-style=style3],.article-content hr[data-ke-style=style4]{border-top-style:dashed}
+.article-content blockquote{margin:1.2em 0;padding:.4em 1em;border-left:3px solid currentColor;opacity:.92}
+.article-content blockquote[data-ke-style=style1]{border:0;text-align:center;font-style:italic;padding:1em 2em}
+.article-content blockquote[data-ke-style=style3]{border:1px solid rgba(128,128,128,.4);padding:1em}
+.article-content table{border-collapse:collapse;max-width:100%;margin:1em 0}
+.article-content table td,.article-content table th{border:1px solid rgba(128,128,128,.4);padding:6px 10px}
+.article-content pre{white-space:pre-wrap;overflow-x:auto}
+.article-content ul[data-ke-list-type],.article-content ol[data-ke-list-type]{padding-left:1.6em}
+.article-content [data-ke-align=alignCenter]{text-align:center}
+.article-content [data-ke-align=alignRight]{text-align:right}
+.article-content::after{content:"";display:table;clear:both}
