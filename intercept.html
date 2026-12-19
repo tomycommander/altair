@@ -55,7 +55,7 @@ const NAME={12:'12 · ROSALIE',3:'3 · ALTAIR'};
 /* ===== */
 const Q=new URLSearchParams(location.search),STILL=Q.has('still');
 const $=id=>document.getElementById(id),W=$('w'),LOG=$('log');
-const back=Q.get('back');$('pg').href=back||'/';$('pg').onclick=e=>{if(!back&&history.length>1){e.preventDefault();history.back()}};
+const back=Q.get('back');$('pg').href=back||'/';$('pg').onclick=e=>{let same=false;try{same=!!document.referrer&&new URL(document.referrer).host===location.host}catch(_){}if(same&&history.length>1){e.preventDefault();history.back()}};
 const WV=$('wv');for(let i=0;i<34;i++)WV.appendChild(document.createElement('b'));
 let talking=0,run=0,timers=[];
 function wave(){const bs=WV.children;for(let i=0;i<bs.length;i++){const k=Math.sin(i*.5)*.5+.5;bs[i].style.height=talking?(6+Math.random()*30*(.4+k*.6))+'px':'4px'}}
