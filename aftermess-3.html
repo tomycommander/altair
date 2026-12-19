@@ -1243,7 +1243,7 @@ body.editing .pc .pc-no{font-size:2cqw}
 body.editing .xs-body p:empty:before{content:"여기에 내용을 적어 주세요";color:#666}
 .xs-img .figtools{top:8px;right:8px}body.editing .xs-img{touch-action:none;cursor:grab}.xs-img.drag{cursor:grabbing}.xs-img img{transform-origin:50% 50%}
 </style>
-</head>
+<script>/*편집막대 숨김*/if(!/[?&#]edit/.test(location.search+location.hash)){document.write('<style>#edbar,.ed-ui,#qpEd{display:none!important}</style>')}</script></head>
 <body>
 <div id="toast"></div>
 <div id="site">
@@ -1634,7 +1634,7 @@ function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 function hash(s){var h=0;for(var i=0;i<s.length;i+=7){h=(h*31+s.charCodeAt(i))|0}return h+'_'+s.length}
 var KEY='am-draft-'+hash(site.innerHTML);window.AMKEY=KEY;
 var MAKER=document.documentElement.getAttribute('data-maker')==='1';
-var CANEDIT=MAKER||/[?&#]edit/.test(location.search+location.hash)||!/github\.io$/i.test(location.hostname);
+var CANEDIT=MAKER||/[?&#]edit/.test(location.search+location.hash);
 if(CANEDIT){
  body.classList.add('canedit');
  try{var dr=localStorage.getItem(KEY);if(dr){site.innerHTML=dr;setTimeout(function(){toast('고치던 내용을 불러왔어요')},300)}}catch(e){}
