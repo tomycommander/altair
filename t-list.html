@@ -6256,45 +6256,5 @@ function upd(){if(!document.body)return;if(document.body.lastElementChild!==b&&!
 b.addEventListener('click',function(e){e.preventDefault();try{sessionStorage.removeItem('rq-nox')}catch(_){}top.location.href='/'});
 document.addEventListener('DOMContentLoaded',upd);addEventListener('popstate',upd);addEventListener('hashchange',upd);setInterval(upd,700);upd();})();
 </script>
-<style id="rqPs2Ros">
-/* ===== 묵주 목록 PS2 느낌: 도트 구슬 · 고르는 테두리 · 화면 줄무늬 · 차례로 떠오르기 ===== */
-.ros:not(.g3){background:radial-gradient(90% 60% at 50% 30%,rgba(120,20,20,.18),transparent 70%),#0b0908;overflow:hidden}
-.ros:not(.g3)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);opacity:.55}
-.ros:not(.g3)::before{width:3px!important;margin-left:-1.5px!important;background:repeating-linear-gradient(180deg,#b52a2a 0 3px,#5a1010 3px 5px,transparent 5px 6px)!important;image-rendering:pixelated}
-.ros:not(.g3) .ros-bead i{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:0;background:var(--rqb) center/100% 100% no-repeat;image-rendering:pixelated;box-shadow:none;transition:transform .22s cubic-bezier(.3,1.6,.5,1),filter .22s}
-.ros:not(.g3) .ros-bead i::after{content:"";position:absolute;inset:-9px;opacity:0;transition:opacity .2s;
- background:linear-gradient(#f0d79a,#f0d79a) 0 0/7px 2px,linear-gradient(#f0d79a,#f0d79a) 0 0/2px 7px,linear-gradient(#f0d79a,#f0d79a) 100% 0/7px 2px,linear-gradient(#f0d79a,#f0d79a) 100% 0/2px 7px,linear-gradient(#f0d79a,#f0d79a) 0 100%/7px 2px,linear-gradient(#f0d79a,#f0d79a) 0 100%/2px 7px,linear-gradient(#f0d79a,#f0d79a) 100% 100%/7px 2px,linear-gradient(#f0d79a,#f0d79a) 100% 100%/2px 7px;background-repeat:no-repeat}
-.ros:not(.g3) .ros-bead.ps-on i{transform:scale(1.3);filter:drop-shadow(0 0 7px rgba(240,190,110,.75))}
-.ros:not(.g3) .ros-bead.ps-on i::after{opacity:1;animation:rqPsBlink 1s steps(2) infinite}
-.ros:not(.g3) .ros-bead.ps-on em{color:#f3dca2!important;text-shadow:0 0 10px rgba(240,180,90,.4)}
-.ros:not(.g3) .ros-bead em small{font-family:"DotGothic16","Courier New",monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px;color:#a8433d}
-.ros:not(.g3) .ros-bead.ps-on em small{color:#e0a24e}
-.ros:not(.g3) .ros-big span{border-radius:3px!important;border:1px solid #8a6a3a!important;background:linear-gradient(180deg,#2c1512,#0e0807)!important;box-shadow:inset 0 1px 0 rgba(255,230,180,.18),inset 0 -2px 0 rgba(0,0,0,.6),0 0 0 2px #0b0908,0 0 0 3px #3a2416!important;color:#f0d79a!important}
-.ros:not(.g3) .ros-bead{animation:rqPsIn .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--k,0)*55ms)}
-@keyframes rqPsIn{from{opacity:0;transform:translateY(14px) scale(.85)}to{opacity:1;transform:none}}
-@keyframes rqPsBlink{50%{opacity:.35}}
-.ros:not(.g3) .ros-cross{image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(240,190,110,.45))}
-@media (prefers-reduced-motion:reduce){.ros:not(.g3) .ros-bead{animation:none}}
-</style>
-<script>
-/* 묵주 목록 PS2 느낌: 도트 구슬을 그려 넣고, 화면 가운데에 온 구슬을 골라 빛나게 해요 */
-(function(){
-function spr(){var c=document.createElement('canvas');c.width=c.height=11;var x=c.getContext('2d'),P=['#2a0404','#5e0c0c','#8e1515','#c42a2a','#e85a4a','#ffd9c8'],B=[[0,0],[2,1],[0,2],[3,3]];
- for(var j=0;j<11;j++)for(var i=0;i<11;i++){var dx=i-5,dy=j-5,r=Math.sqrt(dx*dx+dy*dy);if(r>5.3)continue;
-  var R=5.3,nx=dx/R,ny=dy/R,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),l=Math.max(0,-nx*.5-ny*.55+nz*.67),bay=[[0,2],[3,1]][j%2][i%2]/4-.375,v=Math.max(0,Math.min(5,Math.round(l*l*4.6+.4+bay*.6)));if(r>4.6)v=Math.min(v,1);x.fillStyle=P[v];x.fillRect(i,j,1,1)}
- x.fillStyle='#fff';x.fillRect(3,3,1,1);return c.toDataURL()}
-var url=null,sel=null,raf=0;
-function pick(){raf=0;var bs=document.querySelectorAll('.ros:not(.g3) .ros-bead');if(!bs.length)return;var mid=innerHeight*.45,best=null,bd=1e9;
- for(var k=0;k<bs.length;k++){var r=bs[k].getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=bs[k]}}
- if(best!==sel){if(sel)sel.classList.remove('ps-on');sel=best;if(sel)sel.classList.add('ps-on')}}
-function q(){if(!raf)raf=requestAnimationFrame(pick)}
-function run(){var w=document.querySelector('.ros:not(.g3)');if(!w||w.__ps)return;w.__ps=1;url=url||spr();w.style.setProperty('--rqb','url('+url+')');
- w.querySelectorAll('.ros-bead').forEach(function(b,k){b.style.setProperty('--k',k);b.addEventListener('pointerenter',function(){if(sel)sel.classList.remove('ps-on');sel=b;b.classList.add('ps-on')})});
- setTimeout(pick,400)}
-addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
-var mo=new MutationObserver(function(){run()});mo.observe(document.documentElement,{childList:true,subtree:true});
-if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
-})();
-</script>
 </body>
 </html>
