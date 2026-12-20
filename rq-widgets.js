@@ -25,8 +25,8 @@
     '.rqw-mk{flex:none;width:26px;height:26px;display:grid;place-items:center;font:700 13px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-mk.q{background:#d32727}.rqw-mk.a{border:1.5px solid #cfcfcf}' +
     '.rqw-qq{font:700 15.5px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-aa{font:400 15px/1.65 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#e2e2e2}' +
     '@media (max-width:420px){.rqw-hd{padding:14px 12px 14px 14px;gap:10px}.rqw-ti{font-size:15.5px}.rqw-on{font-size:10px;letter-spacing:.14em}.rqw-bd{padding:4px 12px 14px}.rqw-c{padding:12px 11px 13px}.rqw-v{font-size:14px}.rqw-r.wrap{flex-wrap:wrap}.rqw-r.wrap .rqw-c.w2{flex-basis:100%;border-left:0;border-top:1.5px solid #3b3b3b}}' +
-    /* *지문* — 별표로 감싼 글은 지문(서술)으로, 별표 없이 차분한 색 */
-    '.article-content .rq-nar{color:#6f5d4e;font-style:normal}html.rq-plain .article-content .rq-nar{color:#9a9a9a}';
+    /* *지문* — 별표로 감싼 글은 별표만 지우고 본문과 같은 검정 글씨로 */
+    '.article-content .rq-nar{color:inherit!important;font-style:normal}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(v) { return String(v || '').replace(/^\{+|\}+$/g, '').trim(); }
   function draw(w) {
