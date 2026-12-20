@@ -75,13 +75,14 @@ var CSS = [
 '.rqx-act{display:flex;align-items:center;gap:6px}.rqx-act button{flex:none;white-space:nowrap;height:32px;padding:0 10px;border:1px solid rgba(236,228,214,.2);background:none;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}',
 '.rqx-act .sp{flex:1}.rqx-act .up{border-color:#8a1520;background:#2a0609}',
 '.rqx-dock.fold .rqx-tb{display:none}',
-'@media (max-width:700px){.rqx-dock .rqa-tb,.rqx-dock .rqx-tb{display:flex;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:44px}.rqx-dock .rqa-tb::-webkit-scrollbar,.rqx-dock .rqx-tb::-webkit-scrollbar{display:none}.rqx-dock .rqa-tb button,.rqx-dock .rqx-tb button{flex:none}.rqx-dock.fold .rqx-tb{display:none}.rqx-dock{padding-right:62px}}',
+'@media (max-width:700px){.rqx-dock{padding-left:14px;padding-right:14px;margin-left:-18px;margin-right:-18px}.rqx-dock .rqa-tb,.rqx-dock .rqx-tb{gap:4px}.rqx-dock .rqa-tb button,.rqx-dock .rqx-tb button{min-width:0;height:32px;padding:0 8px;font-size:12.5px}}',   /* 폰: 단추가 다 보이게 여러 줄로 (옆으로 밀지 않아도 돼요) */
 '@media (pointer:coarse){.rqa-ed{font-size:16px!important}.rqa-hbb textarea{font-size:16px!important}}',
 /* HTML 칸 자리 옮기기 */
 '.rqa-ed .rq-html.rqx-moving{outline:2px solid #d0303a;outline-offset:3px}',
-'.rqx-mv{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483646;display:none;align-items:center;gap:6px;padding:8px 10px;background:#0b0908;border:1px solid #8a1520;box-shadow:0 6px 24px rgba(0,0,0,.7);color:#ece4d6;font:13px "Nanum Myeongjo",serif;white-space:nowrap}',
-'.rqx-mv.on{display:flex}.rqx-mv span{margin-right:4px;font-size:12px;color:#c8a15a}',
-'.rqx-mv button{height:40px;min-width:44px;padding:0 12px;border:1px solid rgba(236,228,214,.3);background:none;color:#ece4d6;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:#8a1520;background:#2a0609}'
+'.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid #8a1520;background:#140406;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif}',
+'.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:#c8a15a}',
+'.rqx-dock.mov .rqx-act{display:none}',
+'.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid rgba(236,228,214,.3);background:none;color:#ece4d6;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:#8a1520;background:#2a0609}'
 ].join('\n');
 
 /* 모자이크·하트 무늬 (발췌 사이트와 똑같이 만들어요) */
@@ -132,20 +133,36 @@ window.RQ_EDX = function (o, ed) {
     if (b.classList.contains('up')) { var g = $('.rqa-btn.go'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); } } });
   /* 원래 단추(B·I·빨강…)도 폰에서 누를 때 고른 글자가 풀리지 않게 */
   $('.rqa-tb').addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
-  $('.rqa-tb').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && /^(bold|italic|red|ivory|more|hr|hblk)$/.test(b.dataset.c || '')) restore(); }, true);
+  $('.rqa-tb').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c === 'hblk') { e.preventDefault(); e.stopImmediatePropagation(); addBlock(); return; }
+    if (/^(bold|italic|red|ivory|more|hr)$/.test(b.dataset.c || '')) restore(); }, true);
+  /* HTML 칸 넣기: 글 쓰던 자리(없으면 맨 아래) 다음 줄에 칸을 넣고, 바로 HTML 넣는 창을 열어요 — 폰에서 글자 칸을 안 눌러 둬도 돼요 */
+  function addBlock() {
+    var blk = D.createElement('div'); blk.className = 'rq-html'; blk.setAttribute('contenteditable', 'false'); blk.innerHTML = '<p>여기를 눌러 HTML을 넣으세요</p>';
+    var tail = D.createElement('p'); tail.innerHTML = '<br>';
+    var s = getSelection(), r = null;
+    if (s.rangeCount && inEd(s.anchorNode)) r = s.getRangeAt(0); else if (saved && saved.startContainer.isConnected && inEd(saved.startContainer)) r = saved;
+    if (r) { var n = r.endContainer;
+      if (n === ed) { var ch = ed.childNodes[r.endOffset - 1]; if (ch) ch.after(blk); else ed.prepend(blk); }
+      else { while (n.parentNode && n.parentNode !== ed) n = n.parentNode; n.after(blk); } }
+    else ed.appendChild(blk);
+    blk.after(tail); after(); lastBlk = blk;
+    blk.scrollIntoView({ block: 'center' });
+    setTimeout(function () { blk.click(); }, 200);
+  }
 
   /* ---------- HTML 칸 자리 옮기기 ---------- */
   var mv = D.createElement('div'); mv.className = 'rqx-mv';
-  mv.innerHTML = '<span>HTML 칸 옮기기</span><button type="button" class="u" aria-label="위로">▲ 위로</button><button type="button" class="d" aria-label="아래로">▼ 아래로</button><button type="button" class="ok">다 됐어요</button>';
-  D.body.appendChild(mv);
+  mv.innerHTML = '<span>HTML 칸</span><button type="button" class="u" aria-label="위로">▲ 위로</button><button type="button" class="d" aria-label="아래로">▼ 아래로</button><button type="button" class="ok">다 됐어요</button>';
+  dock.appendChild(mv);   /* 위에 붙어 따라오는 단추 묶음 안에 — 폰에서도 늘 보여요 */
   var lastBlk = null, moving = null;
   ed.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.rq-html'); if (b) lastBlk = b; }, true);
   function top(b) { while (b.parentNode && b.parentNode !== ed) b = b.parentNode; return b; }
   function lift(b) { if (b.parentNode === ed) return; var t = top(b); t.after(b); }
   function sib(b, dir) { var x = dir < 0 ? b.previousSibling : b.nextSibling; while (x && x.nodeType === 3 && !x.data.trim()) x = dir < 0 ? x.previousSibling : x.nextSibling; return x; }
   function show(b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-  function startMove(b) { if (moving) moving.classList.remove('rqx-moving'); moving = b; lift(b); b.classList.add('rqx-moving'); mv.classList.add('on'); show(b); }
-  function stopMove() { if (moving) moving.classList.remove('rqx-moving'); moving = null; mv.classList.remove('on'); after(); }
+  function startMove(b) { if (moving) moving.classList.remove('rqx-moving'); moving = b; lift(b); b.classList.add('rqx-moving'); mv.classList.add('on'); dock.classList.add('mov'); show(b); }
+  function stopMove() { if (moving) moving.classList.remove('rqx-moving'); moving = null; mv.classList.remove('on'); dock.classList.remove('mov'); after(); }
   mv.addEventListener('pointerdown', function (e) { e.preventDefault(); });
   mv.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !moving) return;
     if (b.classList.contains('ok')) return stopMove();
@@ -169,7 +186,7 @@ window.RQ_EDX = function (o, ed) {
   D.documentElement.classList.add('rqx-on');
   var vpm = D.querySelector('meta[name=viewport]'), vp0 = vpm ? vpm.getAttribute('content') : null;
   if (vpm) vpm.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
-  var mo = new MutationObserver(function () { if (!o.isConnected) { pop.remove(); toastEl.remove(); ov.remove(); mv.remove(); mo.disconnect(); D.documentElement.classList.remove('rqx-on'); if (vpm && vp0 != null && !D.querySelector('article.rqps')) vpm.setAttribute('content', vp0); } }); mo.observe(D.body, { childList: true, subtree: true });
+  var mo = new MutationObserver(function () { if (!o.isConnected) { pop.remove(); toastEl.remove(); ov.remove(); mo.disconnect(); D.documentElement.classList.remove('rqx-on'); if (vpm && vp0 != null && !D.querySelector('article.rqps')) vpm.setAttribute('content', vp0); } }); mo.observe(D.body, { childList: true, subtree: true });
 
   /* ---------- 고른 곳 기억 ---------- */
   var saved = null, lastSpans = null, lastMade = [];
