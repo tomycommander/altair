@@ -2,45 +2,78 @@
    글 화면(.article-content)에서만 그리고, 글쓰기 창 안에서는 그리지 않아요(저장되는 HTML이 그대로 남게). */
 (function () {
   if (window.__rqWidgets) return; window.__rqWidgets = 1;
-  var CSS = '.rqw-sw{display:block;margin:28px auto 18px;max-width:560px;font-family:"Nanum Myeongjo","Noto Serif KR",serif;color:#2a1d16;text-indent:0;text-align:left;word-break:keep-all}' +
-    '.rqw-box{position:relative;border:1.5px solid #3a2418;background:linear-gradient(180deg,rgba(255,250,236,.55),rgba(232,218,190,.55));box-shadow:inset 0 0 0 4px rgba(239,230,212,.9),inset 0 0 0 5px rgba(58,36,24,.55);padding:18px 18px 14px}' +
-    '.rqw-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(58,36,24,.45);padding-bottom:8px;margin-bottom:10px}' +
-    '.rqw-ep{font:italic 600 12px "Cormorant Garamond","EB Garamond",serif;letter-spacing:.22em;color:#8e1b1b;white-space:nowrap}' +
-    '.rqw-st{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#6b5646;border:1px solid rgba(142,27,27,.55);color:#8e1b1b;padding:2px 6px;transform:rotate(-2deg)}' +
-    '.rqw-ti{font:600 18px/1.45 "Nanum Myeongjo",serif;margin:2px 0 12px;color:#1e140e}' +
-    '.rqw-g{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;line-height:1.55;margin:0}' +
-    '.rqw-g dt{font:600 10.5px/1.9 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#8a6f58;text-transform:uppercase;white-space:nowrap}' +
-    '.rqw-g dd{margin:0;color:#2a1d16}' +
-    '.rqw-sep{height:1px;margin:12px 0;background:repeating-linear-gradient(90deg,rgba(58,36,24,.5) 0 4px,transparent 4px 8px)}' +
-    '.rqw-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rqw-who div{border-left:2px solid #8e1b1b;padding:2px 0 2px 9px;font-size:12.5px;line-height:1.5}.rqw-who b{display:block;font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8e1b1b;margin-bottom:2px}' +
-    '.rqw-qa{margin-top:12px;background:rgba(58,36,24,.06);border:1px dashed rgba(58,36,24,.35);padding:10px 12px}' +
-    '.rqw-q{font-size:12.5px;color:#5a4636;margin:0 0 8px}.rqw-q:before{content:"Q. ";font-weight:700;color:#8e1b1b}' +
-    '.rqw-a{font:italic 15px/1.55 "Cormorant Garamond","EB Garamond",serif;color:#8e1b1b;margin:0}.rqw-a:before{content:"A. ";font-style:normal;font-weight:700}' +
-    '.rqw-ak{display:block;font:12px/1.6 "Nanum Myeongjo",serif;color:#5a4636;font-style:normal;margin-top:3px}' +
-    '.rqw-ft{margin-top:10px;text-align:right;font:10px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9a8472}' +
-    '@media (max-width:420px){.rqw-box{padding:15px 13px 12px}.rqw-who{grid-template-columns:1fr}.rqw-ti{font-size:16.5px}}';
+  var CSS = '.rqw-sw{display:block;margin:26px 0 18px;text-indent:0;text-align:left;word-break:keep-all;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%}' +
+    '.rqw-sw *{box-sizing:border-box;text-indent:0}' +
+    '.rqw-box{background:#0b0b0b radial-gradient(120% 80% at 50% 0%,#161616 0%,#0b0b0b 70%);border:1.5px solid #3b3b3b;color:#f2f2f2}' +
+    '.rqw-hd{display:flex;align-items:center;gap:14px;padding:16px 18px 16px 20px}' +
+    '.rqw-ic{flex:none;width:16px;height:40px;position:relative}.rqw-ic:before{content:"";position:absolute;left:7px;top:0;width:1.5px;height:40px;background:linear-gradient(#d62a2a 0 30%,#d62a2a 30%,rgba(214,42,42,.25))}.rqw-ic:after{content:"";position:absolute;left:1px;top:12px;width:14px;height:1.5px;background:#d62a2a}' +
+    '.rqw-tt{flex:1;min-width:0}.rqw-ep{display:block;font:500 11px/1.2 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.22em;color:#bdbdbd;margin-bottom:5px}' +
+    '.rqw-ti{display:block;font:700 17px/1.35 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff;letter-spacing:-.01em}' +
+    '.rqw-on{flex:none;font:500 11px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#cfcfcf;display:flex;align-items:center;gap:7px}.rqw-on:before{content:"";width:7px;height:7px;border-radius:50%;background:#d62a2a;box-shadow:0 0 6px rgba(214,42,42,.6)}' +
+    '.rqw-tg{flex:none;width:36px;height:36px;border:1.5px solid #6a6a6a;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;margin-left:4px;-webkit-tap-highlight-color:transparent}' +
+    '.rqw-tg:before,.rqw-tg:after{content:"";grid-area:1/1;width:16px;height:1.5px;background:#d62a2a;transition:transform .25s}.rqw-tg:after{transform:rotate(90deg)}' +
+    '.rqw-sw.open .rqw-tg:before{transform:rotate(45deg)}.rqw-sw.open .rqw-tg:after{transform:rotate(135deg)}' +
+    '.rqw-bd{display:none;border-top:1.5px solid #2e2e2e;padding:6px 18px 18px}.rqw-sw.open .rqw-bd{display:block}' +
+    '.rqw-sh{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font:500 12px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;color:#e6e6e6}.rqw-sh small{font-size:12px;letter-spacing:0;color:#7c7c7c}.rqw-sh:after{content:"";flex:1;height:1px;background:#333}' +
+    '.rqw-sh:before{content:"↘";letter-spacing:0;color:#bdbdbd}' +
+    '.rqw-tb{border:1.5px solid #3b3b3b}.rqw-r{display:flex}.rqw-r+.rqw-r{border-top:1.5px solid #3b3b3b}' +
+    '.rqw-c{flex:1 1 0;min-width:0;padding:14px 14px 15px}.rqw-c+.rqw-c{border-left:1.5px solid #3b3b3b}.rqw-c.w2{flex:2 1 0}' +
+    '.rqw-l{display:block;font:500 10.5px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#8f8f8f;margin-bottom:10px}.rqw-v{display:block;font:400 15px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#f2f2f2}' +
+    '.rqw-ob{margin:14px 14px 15px;padding-left:14px;border-left:3px solid #d62a2a}.rqw-ob .rqw-l{color:#e03b3b}' +
+    '.rqw-qa{border:1.5px solid #3b3b3b;padding:16px 14px}.rqw-qi{display:flex;gap:14px}.rqw-qi+.rqw-qi{margin-top:16px;padding-top:16px;border-top:1.5px dashed #3e3e3e}' +
+    '.rqw-mk{flex:none;width:26px;height:26px;display:grid;place-items:center;font:700 13px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-mk.q{background:#d32727}.rqw-mk.a{border:1.5px solid #cfcfcf}' +
+    '.rqw-qq{font:700 15.5px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-aa{font:400 15px/1.65 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#e2e2e2}' +
+    '@media (max-width:420px){.rqw-hd{padding:14px 12px 14px 14px;gap:10px}.rqw-ti{font-size:15.5px}.rqw-on{font-size:10px;letter-spacing:.14em}.rqw-bd{padding:4px 12px 14px}.rqw-c{padding:12px 11px 13px}.rqw-v{font-size:14px}.rqw-r.wrap{flex-wrap:wrap}.rqw-r.wrap .rqw-c.w2{flex-basis:100%;border-left:0;border-top:1.5px solid #3b3b3b}}' +
+    /* *지문* — 별표로 감싼 글은 지문(서술)으로, 별표 없이 차분한 색 */
+    '.article-content .rq-nar{color:#6f5d4e;font-style:normal}html.rq-plain .article-content .rq-nar{color:#9a9a9a}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(v) { return String(v || '').replace(/^\{+|\}+$/g, '').trim(); }
-  /* "영어(한국어)" → 영어 + 아래 작은 번역 */
-  function split(v) { var m = String(v || '').match(/^([\s\S]*?)\s*\(([^()]*)\)\s*$/); return m && /[가-힣]/.test(m[2]) ? [m[1], m[2]] : [v, '']; }
   function draw(w) {
     if (w.getAttribute('data-rqw') === '1') return;
     if (w.closest && w.closest('.rqa-ed, [contenteditable="true"]')) return;
     w.setAttribute('data-rqw', '1');
-    var A = function (k) { return clean(w.getAttribute(k)); };
-    var rows = [['Date', [A('date'), A('time')].filter(Boolean).join(' · ')], ['Location', A('location')], ['Objective', A('objective')]].filter(function (r) { return r[1]; });
-    var ans = split(A('npca')), npc = A('npcname'), ep = A('episodeno');
-    var h = '<div class="rqw-box"><div class="rqw-hd"><span class="rqw-ep">' + (ep ? 'EPISODE ' + esc(ep) : 'STATUS') + '</span><span class="rqw-st">W.W · CLASSIFIED</span></div>' +
-      (A('episodetitle') ? '<div class="rqw-ti">' + esc(A('episodetitle')) + '</div>' : '') +
-      (rows.length ? '<dl class="rqw-g">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' : '') +
-      ((A('npcoutfit') || A('pcoutfit')) ? '<div class="rqw-sep"></div><div class="rqw-who">' +
-        (A('npcoutfit') ? '<div><b>' + esc(npc ? npc + ' · OUTFIT' : 'NPC · OUTFIT') + '</b>' + esc(A('npcoutfit')) + '</div>' : '') +
-        (A('pcoutfit') ? '<div><b>12 · OUTFIT</b>' + esc(A('pcoutfit')) + '</div>' : '') + '</div>' : '') +
-      ((A('anonq') || ans[0]) ? '<div class="rqw-qa">' + (A('anonq') ? '<p class="rqw-q">' + esc(A('anonq')) + '</p>' : '') +
-        (ans[0] ? '<p class="rqw-a">' + esc(ans[0]) + (ans[1] ? '<span class="rqw-ak">' + esc(ans[1]) + '</span>' : '') + '</p>' : '') + '</div>' : '') +
-      '<div class="rqw-ft">✠ ' + esc(npc ? 'REPORT · ' + npc : 'REPORT') + '</div></div>';
+    var A = function (k) { return clean(w.getAttribute(k)); }, ep = A('episodeno'), npc = A('npcname');
+    var cell = function (l, v, c) { return v ? '<div class="rqw-c' + (c ? ' ' + c : '') + '"><span class="rqw-l">' + l + '</span><span class="rqw-v">' + esc(v) + '</span></div>' : ''; };
+    var st = cell('DATE', A('date')) + cell('TIME', A('time')) + cell('LOCATION', A('location'), 'w2');
+    var h = '<div class="rqw-box"><div class="rqw-hd"><span class="rqw-ic"></span><span class="rqw-tt"><span class="rqw-ep">EPISODE ' + esc(ep || '—') + '</span><span class="rqw-ti">' + esc(A('episodetitle')) + '</span></span><span class="rqw-on">ONLINE</span><button type="button" class="rqw-tg" aria-label="열기"></button></div><div class="rqw-bd">';
+    if (st || A('objective')) h += '<div class="rqw-sh">STATUS <small>현재 상황</small></div><div class="rqw-tb">' + (st ? '<div class="rqw-r wrap">' + st + '</div>' : '') +
+      (A('objective') ? '<div class="rqw-r"><div class="rqw-ob"><span class="rqw-l">OBJECTIVE</span><span class="rqw-v">' + esc(A('objective')) + '</span></div></div>' : '') + '</div>';
+    if (A('npcoutfit') || A('pcoutfit')) h += '<div class="rqw-sh">OUTFIT <small>의상착의</small></div><div class="rqw-tb"><div class="rqw-r">' + cell('NPC', A('npcoutfit') || '—') + cell('PC', A('pcoutfit') || '—') + '</div></div>';
+    if (A('anonq') || A('npca')) h += '<div class="rqw-sh">Q&amp;A <small>랜덤 Q&amp;A</small></div><div class="rqw-qa">' +
+      (A('anonq') ? '<div class="rqw-qi"><span class="rqw-mk q">Q</span><div><span class="rqw-l">RANDOM</span><div class="rqw-qq">' + esc(A('anonq')) + '</div></div></div>' : '') +
+      (A('npca') ? '<div class="rqw-qi"><span class="rqw-mk a">A</span><div><span class="rqw-l">' + esc(npc || 'NPC') + '</span><div class="rqw-aa">' + esc(A('npca')) + '</div></div></div>' : '') + '</div>';
+    h += '</div></div>';
     w.className = (w.className ? w.className + ' ' : '') + 'rqw-sw';
     w.innerHTML = h;
+    /* 책장(양피지) 글은 모든 글씨를 잉크색으로 고정하는데, data-rqc가 붙은 것은 빼 줘요 → 상태창 색 그대로 */
+    w.setAttribute('data-rqc', '1'); [].slice.call(w.querySelectorAll('*')).forEach(function (e) { e.setAttribute('data-rqc', '1'); });
+    var tg = w.querySelector('.rqw-tg'), hd = w.querySelector('.rqw-hd');
+    hd.style.cursor = 'pointer';
+    hd.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var o = w.classList.toggle('open'); tg.setAttribute('aria-label', o ? '닫기' : '열기'); });
+  }
+  /* *지문*: 별표 사이 글을 지문 모양으로 (HTML 칸·인용·표 안은 건드리지 않아요) */
+  function narr(root) {
+    [].slice.call(root.querySelectorAll('p, li, div')).forEach(function (p) {
+      if (p.__rqNar || p.closest('.rq-html, .rqw-sw, blockquote, table, pre, code, .rqa-ed')) return;
+      if (p.querySelector('p, div, li, img, iframe')) return;
+      p.__rqNar = 1;
+      var tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), ns = [], t; while ((t = tw.nextNode())) if (t.nodeValue.indexOf('*') >= 0) ns.push(t);
+      /* 한 글자 노드 안에서 *…* 짝이 맞는 것 */
+      ns.forEach(function (n) {
+        var v = n.nodeValue, re = /\*([^*\n]+?)\*/g, m, last = 0, f = null;
+        while ((m = re.exec(v))) { f = f || document.createDocumentFragment(); if (m.index > last) f.appendChild(document.createTextNode(v.slice(last, m.index))); var sp = document.createElement('span'); sp.className = 'rq-nar'; sp.setAttribute('data-rqc', '1'); sp.textContent = m[1]; f.appendChild(sp); last = re.lastIndex; }
+        if (f) { if (last < v.length) f.appendChild(document.createTextNode(v.slice(last))); n.parentNode.replaceChild(f, n); }
+      });
+      /* 여러 글자 조각에 걸친 *…* (문단 맨 앞 *, 맨 끝 * 같은 경우) */
+      var rest = []; tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); while ((t = tw.nextNode())) if (!(t.parentNode.closest && t.parentNode.closest('.rq-nar')) && t.nodeValue.indexOf('*') >= 0) rest.push(t);
+      for (var i = 0; i < rest.length; i++) {
+        var a = rest[i], ai = a.nodeValue.indexOf('*'); if (ai < 0) continue;
+        for (var j = i + 1; j < rest.length; j++) { var b = rest[j], bi = b.nodeValue.indexOf('*'); if (bi < 0) continue;
+          try { var r = document.createRange(); r.setStart(a, ai + 1); r.setEnd(b, bi); var sp = document.createElement('span'); sp.className = 'rq-nar'; sp.setAttribute('data-rqc', '1'); sp.appendChild(r.extractContents()); r.insertNode(sp);
+            b.nodeValue = b.nodeValue.replace('*', ''); a.nodeValue = a.nodeValue.slice(0, ai) + a.nodeValue.slice(ai + 1); } catch (e) {}
+          i = j; break; }
+      }
+    });
   }
   /* HTML 칸 안의 <script>는 글 화면에서도 실행되게 (innerHTML로 넣으면 원래 안 돌아요) */
   function runScripts(root) {
@@ -51,7 +84,7 @@
   }
   function scan() {
     var c = document.querySelectorAll('.article-content');
-    for (var i = 0; i < c.length; i++) { [].slice.call(c[i].querySelectorAll('statuswidget')).forEach(draw); runScripts(c[i]); }
+    for (var i = 0; i < c.length; i++) { [].slice.call(c[i].querySelectorAll('statuswidget')).forEach(draw); runScripts(c[i]); if (!(c[i].closest && c[i].closest('.rqa-ed'))) narr(c[i]); }
   }
   function css() { if (document.getElementById('rqwCss') || !document.head) return; var st = document.createElement('style'); st.id = 'rqwCss'; st.textContent = CSS; document.head.appendChild(st); }
   css(); scan();

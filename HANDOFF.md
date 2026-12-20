@@ -80,7 +80,8 @@
 - 관리자 번호(PIN) 로그인: rq-pin.js. 이메일·비밀번호로 처음 들어오면 '다음부터 번호만 눌러서 들어갈까요?'(4~6자리, 두 번 확인) → 이메일·비번을 그 번호로 암호화(PBKDF2+AES-GCM)해 이 기기 localStorage(rq-pin)에만 보관. 다음부터 관리자 창 = 번호판. 5번 틀리면 지움, 비번이 바뀌면 지우고 이메일로. '이메일로 들어가기' 링크도 있음.
 - 로그아웃이 잦던 원인 고침: 열쇠(토큰) 새로 받기를 글쓰기·방명록(gb.js)이 동시에 하면 Supabase가 열쇠를 막아 로그아웃됨 → window.RQH_TOKEN 하나로 같이 쓰고 한 번만 받음, 인터넷 끊김으로는 로그아웃 안 함.
 
-- 글 HTML 칸의 <statuswidget episodeno episodetitle date time location objective npcname npcoutfit pcoutfit anonq npca> 태그 → rq-widgets.js가 글 화면에서 'W.W 현장 기록지' 상태창으로 그림(양피지 맞춤, '영어(한국어)'는 아래 작은 번역). 글쓰기 창 안에선 안 그림(저장 HTML 그대로). HTML 칸 안 <script>도 글 화면에서 실행되게 함. 5개 템플릿 head에 /rq-widgets.js.
+- 글 HTML 칸의 <statuswidget episodeno episodetitle date time location objective npcname npcoutfit pcoutfit anonq npca> → rq-widgets.js가 글 화면에서 티팟(teapotchat) 상태창과 같은 검정 패널로 그림: 접힌 머리줄(빨간 십자 · EPISODE n · 제목 · ● ONLINE · [+]) → 누르면 STATUS 현재 상황(DATE|TIME|LOCATION, 빨간 줄 OBJECTIVE) · OUTFIT 의상착의(NPC|PC) · Q&A 랜덤 Q&A(빨간 Q RANDOM / 테두리 A npcname). 책장 잉크색 고정은 data-rqc로 빠져나감. 글쓰기 창 안에선 안 그림. HTML 칸 안 <script>도 글 화면에서 실행.
+- *지문*: 글 화면에서 별표로 감싼 글은 별표를 지우고 지문(.rq-nar, 차분한 갈색)으로. HTML 칸·인용·표 안은 안 건드림. 글 원문(DB)은 그대로.
 - 글 아래 댓글 없앰(댓글 칸·댓글 단추·목록 불러오기 모두). rq-content.css에도 숨김.
 
 ## 보류·안 하기로 한 것
