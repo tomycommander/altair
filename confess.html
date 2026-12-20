@@ -213,20 +213,25 @@ const u={};['uRes','uCam','uTgt','uTanV','uT','uFl','uRed'].forEach(k=>u[k]=gl.g
 function size(){const Hh=Math.min(176,Math.round(innerHeight));   /* PS1: 아주 낮은 해상도 */cv.height=Hh;cv.width=Math.round(Hh*innerWidth/innerHeight);}
 size();addEventListener('resize',size);
 let red=0,redT=0,t0=performance.now(),last=0,alive=true;
-const Q=new URLSearchParams(location.search);
+const Q=new URLSearchParams(location.search);const ABS=Q.has('absolve');
 function frame(now){if(!alive)return;
  if(now-last>55||Q.has('still')){last=now;const t=(now-t0)/1000;const asp=cv.width/cv.height;
-  const sway=Math.sin(t*.4)*.006;const por=asp<.8;const ro=[.02+sway,1.2,.72];const tg=[0,por?1.0:1.24,-.5];
-  const tanV=por?Math.min(1.05,.5/asp):.62;
+  const sway=Math.sin(t*.4)*.006;const por=asp<.8;let ro=[.02+sway,1.2,.72],tg=[0,por?1.0:1.24,-.5];
+  let tanV=por?Math.min(1.05,.5/asp):.62;
+  /* 사죄 화면(?absolve): 쓰는 화면과 다른 장면 — 격자창으로 비스듬히 다가가다가, 천천히 위의 십자가를 올려다봐요 */
+  if(ABS){const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};const e1=ss(0,3.2,t),e2=ss(3.4,6.6,t);
+   ro=[-.08+.1*e1+sway,1.26+.1*e2,.44-.14*e1];tg=[.03-.03*e1,1.32+.5*e2,-.6];tanV=por?Math.min(.9,.4/asp):.46;}
   gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform3fv(u.uCam,ro.map(v=>Math.round(v*90)/90));   /* PS1: 카메라가 칸칸이 떨리듯 움직여요 */gl.uniform3fv(u.uTgt,tg);gl.uniform1f(u.uTanV,tanV);
   gl.uniform1f(u.uT,t);gl.uniform1f(u.uFl,Math.sin(t*13.)*.5+Math.sin(t*7.3)*.3+Math.sin(t*23.)*.2);
-  if(redT)red=Math.min(1,(now-redT)/900);gl.uniform1f(u.uRed,red);gl.drawArrays(gl.TRIANGLES,0,3);}
+  if(redT)red=Math.min(1,(now-redT)/(Q.has("absolve")?2600:900));gl.uniform1f(u.uRed,red);gl.drawArrays(gl.TRIANGLES,0,3);}
  if(!Q.has('still'))requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 /* 대화창 */
 const say=document.getElementById('say'),sayk=document.getElementById('sayk'),box=document.getElementById('box'),fade=document.getElementById('fade');
 function type(fr,ko,done){say.innerHTML='';sayk.textContent='';let i=0;(function f(){say.textContent=fr.slice(0,i).replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»');if(i++<fr.length)setTimeout(f,Q.has('still')?0:38);else{say.innerHTML+='<span class="nx">▼</span>';sayk.textContent=ko;done&&done();}})();}
-setTimeout(()=>{fade.style.opacity=0;box.classList.add('on');type('« Parle, mon enfant. Je t\'écoute. »','말하거라, 아이야. 듣고 있다.');},Q.has('still')?0:500);
+/* 방명록에 글을 올린 뒤 사죄 화면 배경으로 쓸 때(?absolve): 대화창 없이 장면만, 천천히 붉어져요 */
+if(Q.has('absolve')){box.style.display='none';fade.style.transition='opacity .4s steps(4)';setTimeout(()=>{fade.style.opacity=0;},60);setTimeout(()=>{redT=performance.now();},1400);}
+else setTimeout(()=>{fade.style.opacity=0;box.classList.add('on');type('« Parle, mon enfant. Je t\'écoute. »','말하거라, 아이야. 듣고 있다.');},Q.has('still')?0:500);
 if(Q.has('still'))fade.style.transition='none',fade.style.opacity=0;
 let ADMIN=false;
 const mns=[...document.querySelectorAll('#box .mn')];mns.forEach(b=>{const on=()=>{mns.forEach(x=>x.classList.toggle('sel',x===b))};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('touchstart',on,{passive:true});});

@@ -2600,53 +2600,55 @@ function absolve() {
 if (running) return;
 running = true;
 try { sessionStorage.removeItem('rq-cf-go'); } catch (e) {}
-var v = pick(), timers = [], raf;
-var o = document.createElement('div');
-o.className = 'rq-cf';
-o.innerHTML = '<canvas></canvas><div class="rq-cf-txt"><div class="rq-cf-box"><div class="rq-cf-1"></div><div class="rq-cf-1k"></div><div class="rq-cf-2"></div><div class="rq-cf-2k"></div><div class="rq-cf-2r"></div><div class="rq-cf-3"></div></div></div>';
-document.body.appendChild(o);
-var cv = o.querySelector('canvas'), c = cv.getContext('2d');
-cv.width = window.innerWidth; cv.height = window.innerHeight;
-var fs = 16, cols = Math.floor(cv.width / fs), y = [], k = [];
-for (var i = 0; i < cols; i++) { y[i] = Math.random() * -40; k[i] = Math.floor(Math.random() * RAIN.length); }
-(function draw() {
-c.fillStyle = 'rgba(0,0,0,0.14)'; c.fillRect(0, 0, cv.width, cv.height);
-for (var i = 0; i < cols; i++) {
-var ch = RAIN[k[i] % RAIN.length]; k[i]++;
-var cross = ch === '†' || ch === '‡', a = .25 + Math.random() * .75;
-c.font = (cross ? '500 ' + (fs + 3) : 'italic 500 ' + fs) + 'px "Cormorant Garamond", serif';
-c.fillStyle = cross ? 'rgba(255,40,40,' + a + ')' : 'rgba(' + (150 + Math.floor(Math.random() * 90)) + ',0,0,' + a + ')';
-c.fillText(ch, i * fs, y[i] * fs);
-if (y[i] * fs > cv.height && Math.random() > .97) y[i] = 0;
-y[i] += .55 + Math.random() * .45;
+/* PS1 사죄 화면: 뒤는 고해실 장면(confess.html?absolve — 격자창으로 다가가며 붉어지고 마지막엔 십자가를 올려다봄) + 빨간 섬광 + 계단식 대화창에 한 글자씩 */
+if (!document.getElementById('rqp1-css')) {
+var F = '"Galmuri11","DotGothic16",monospace', st = document.createElement('style'); st.id = 'rqp1-css';
+st.textContent = '.rqp1{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;transition:opacity .42s steps(5);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
+'html.rqp1-on #rqaDoor,html.rqp1-on #rqaPill,html.rqp1-on #rqaPost{visibility:hidden!important}.rqp1.show{opacity:1}.rqp1 iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none;background:#000}' +
+'.rqp1::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}' +
+'.rqp1 .fl{position:absolute;inset:0;background:#c0001a;opacity:0;pointer-events:none}.rqp1 .fl.go{animation:rqp1F .5s steps(5) forwards}@keyframes rqp1F{0%{opacity:.85}40%{opacity:0}60%{opacity:.5}100%{opacity:0}}' +
+'.rqp1 .tp{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));z-index:2;text-align:center;font:10px/1 "Galmuri9","Galmuri11",monospace;letter-spacing:.3em;color:#8a2030;opacity:.9}' +
+'.rqp1 .bx{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:2;box-sizing:border-box;width:min(92vw,520px);min-height:128px;padding:20px 16px 14px;transform:translateX(-50%) scaleY(.02);opacity:0;transition:transform .2s steps(4),opacity .1s;' +
+'background:repeating-linear-gradient(0deg,#0a0812 0 2px,#0d0a18 2px 4px);border:3px solid;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000,inset 0 0 0 3px #6a2030,6px 6px 0 rgba(0,0,0,.8);-webkit-font-smoothing:none;text-align:left}' +
+'.rqp1 .bx.on{transform:translateX(-50%) scaleY(1);opacity:1}.rqp1 .bx *{text-shadow:1px 1px 0 #000}' +
+'.rqp1 .who{position:absolute;left:12px;top:-15px;padding:4px 10px 3px;font:12px/1 ' + F + ';letter-spacing:.12em;color:#f0e0b0;background:#2a0c14;border:2px solid;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;box-shadow:0 0 0 2px #000}' +
+'.rqp1 .s{position:relative;min-height:22px;padding-right:16px;font:14px/1.65 ' + F + ';color:#fff6e0;word-break:keep-all;overflow-wrap:anywhere}' +
+'.rqp1 .s.red{color:#ff5a5a}.rqp1 .k{min-height:16px;margin-top:4px;font:11px/1.6 "Galmuri9","Galmuri11",monospace;color:#b8a888}.rqp1 .r{min-height:14px;margin-top:2px;font:10px/1.5 "Galmuri9","Galmuri11",monospace;letter-spacing:.08em;color:#c8a060}' +
+'.rqp1 .nx{position:absolute;right:0;bottom:2px;font:11px/1 ' + F + ';color:#f0d080;animation:rqp1N .5s steps(2) infinite alternate}@keyframes rqp1N{to{transform:translateY(3px)}}';
+document.head.appendChild(st);
 }
-raf = requestAnimationFrame(draw);
-})();
-function decode(el, text, ms, delay) {
-el.textContent = text.replace(/\S/g, '†');
+var v = pick(), timers = [], alive = true;
+var o = document.createElement('div');
+o.className = 'rqp1';
+o.innerHTML = '<iframe src="/confess.html?absolve" title="" aria-hidden="true" tabindex="-1"></iframe><div class="fl"></div><div class="tp">MEA CULPA</div><div class="bx"><div class="who">Le P\u00e8re</div><div class="s"></div><div class="k"></div><div class="r"></div></div>';
+document.body.appendChild(o); document.documentElement.classList.add('rqp1-on');
+
+/* ---- 대화창: 한 글자씩 → ▼ ---- */
+var q = function (x) { return o.querySelector(x); }, bx = q('.bx'), S = q('.s'), K = q('.k'), R2 = q('.r');
+var gen = 0;   /* 앞 문장이 늦게 끝나도 다음 문장과 섞이지 않게 */
+function page(txt, ko, ref, red, delay, speed) {
 timers.push(setTimeout(function () {
-var st = Date.now();
+var me = ++gen;
+S.textContent = ''; K.textContent = ''; R2.textContent = ''; S.classList.toggle('red', !!red);
+var i = 0;
 (function step() {
-var p = Math.min(1, (Date.now() - st) / ms), n = Math.floor(text.length * p), out = '';
-for (var i = 0; i < text.length; i++) out += (i < n || text[i] === ' ') ? text[i] : GLYPH[Math.floor(Math.random() * GLYPH.length)];
-el.textContent = out;
-if (p < 1) timers.push(setTimeout(step, 40));
+if (!alive || me !== gen) return;
+S.textContent = txt.slice(0, i).replace(/\u00ab /g, '\u00ab\u00a0').replace(/ \u00bb/g, '\u00a0\u00bb');
+if (i++ < txt.length) { timers.push(setTimeout(step, speed)); return; }
+S.insertAdjacentHTML('beforeend', '<span class="nx">\u25bc</span>'); K.textContent = ko || ''; R2.textContent = ref || '';
 })();
 }, delay));
 }
-function later(el, text, delay) { timers.push(setTimeout(function () { el.textContent = text; }, delay)); }
-var q = function (s) { return o.querySelector(s); };
-decode(q('.rq-cf-1'), 'Ego te absolvo a peccatis tuis.', 1400, 500);
-later(q('.rq-cf-1k'), '나는 그대의 죄를 사하노라.', 2000);
-decode(q('.rq-cf-2'), v[0], 1600, 2300);
-later(q('.rq-cf-2k'), v[1], 4000);
-later(q('.rq-cf-2r'), v[2], 4000);
-decode(q('.rq-cf-3'), 'Allez en paix.', 700, 4500);
-requestAnimationFrame(function () { o.classList.add('show'); });
+requestAnimationFrame(function () { o.classList.add('show'); q('.fl').classList.add('go'); });
+timers.push(setTimeout(function () { bx.classList.add('on'); }, 450));
+page('Ego te absolvo a peccatis tuis.', '\ub098\ub294 \uadf8\ub300\uc758 \uc8c4\ub97c \uc0ac\ud558\ub178\ub77c.', '', false, 650, 34);
+page(v[0], v[1], v[2], false, 2500, Math.max(14, Math.min(30, 1500 / v[0].length)));
+page('Allez en paix.', '\ud3c9\uc548\ud788 \uac00\uac70\ub77c.', '', true, 5500, 55);
 function end() {
+if (!alive) return;
 timers.forEach(clearTimeout);
-o.classList.remove('show');
-setTimeout(function () { cancelAnimationFrame(raf); o.remove(); running = false; }, 650);
+bx.classList.remove('on'); o.classList.remove('show');
+setTimeout(function () { alive = false; o.remove(); document.documentElement.classList.remove('rqp1-on'); running = false; }, 480);
 }
 timers.push(setTimeout(end, 7400));
 o.addEventListener('click', end);   /* 화면을 누르면 바로 닫혀요 */
@@ -2663,6 +2665,7 @@ if (!txt.trim()) return;
 var ins = w.querySelectorAll('.tt-box-account input');
 for (var i = 0; i < ins.length; i++) if (!ins[i].value.trim()) return;
 try { sessionStorage.setItem('rq-cf-go', Date.now()); } catch (e) {}
+window.__rqcfT = txt; var sck = w.querySelector('.rqg-s'); window.__rqcfS = !!(sck && sck.checked);   /* 사죄 화면 물 위에 띄울 글 */
 setTimeout(absolve, 150);
 }, true);
 /* 등록하면서 화면이 새로 고쳐진 경우에도 이어서 보여 줘요 */
