@@ -635,7 +635,8 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                </head>
+                <script src="/rq-widgets.js" defer></script>
+</head>
                                                 <body id="tt-body-page">
                 
                 
@@ -938,8 +939,9 @@ set('.article-content', function (e) { e.innerHTML = body; });
 
 /* 댓글: 티스토리 댓글과 같은 모양 */
 var PW = p.visibility === 'protected' ? saved.pw : null;
-var list = req('POST', 'rpc/list_comments', PW ? { p_post_id: id, p_post_pw: PW } : { p_post_id: id }) || [];
-var cm = art.querySelector('.article-comment');
+/* 댓글은 쓰지 않아요: 댓글 칸·댓글 단추를 모두 없애요 */
+art.querySelectorAll('.article-comment, .article-rp, .rp-btn').forEach(function (e) { e.remove(); });
+var list = [], cm = null;
 if (cm) {
 cm.style.display = 'block';
 cm.innerHTML = '<div class="tt-comment-cont"><div class="tt-box-total"><span class="tt_txt_g">댓글</span><span class="tt_num_g">' + list.length + '</span></div>' +

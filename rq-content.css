@@ -56,3 +56,6 @@ html.bp-on .cz.cz.cz[data-cz=bar]{background:#111!important;box-shadow:none}
 html.bp-on .cz.cz.cz[data-cz=blur]{text-shadow:0 0 .6em #3a2a2e,0 0 .8em #3a2a2e,.15em 0 .7em #3a2a2e!important}
 html.bp-on .cz.cz.cz[data-cz=dots]{background:radial-gradient(circle,#333 30%,transparent 34%) 0 55%/.75em .75em repeat-x!important}
 html.bp-on .cz.cz.cz[data-cz=stars]{filter:none}
+
+/* 글 아래 댓글 칸·댓글 단추 숨김 */
+.article-comment,.article-rp,.rp-btn{display:none!important}
