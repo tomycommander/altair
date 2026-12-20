@@ -18,7 +18,7 @@
     '.rqw-sh{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font:500 12px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;color:#e6e6e6}.rqw-sh small{font-size:12px;letter-spacing:0;color:#7c7c7c}.rqw-sh:after{content:"";flex:1;height:1px;background:#333}' +
     '.rqw-sh:before{content:"↘";letter-spacing:0;color:#bdbdbd}' +
     '.rqw-tb{border:1.5px solid #3b3b3b}.rqw-r{display:grid;grid-template-columns:1fr;align-items:stretch}.rqw-r.two{grid-template-columns:1fr 1fr}.rqw-r.wrap{grid-template-columns:1fr 1fr 2fr}.rqw-r+.rqw-r{border-top:1.5px solid #3b3b3b}' +
-    '.rqw-c{min-width:0;padding:14px 14px 15px;height:auto}.rqw-c+.rqw-c{border-left:1.5px solid #3b3b3b}' +
+    '.rqw-c{min-width:0;padding:14px 14px 15px;height:auto}.rqw-sw .rqw-r,.rqw-sw .rqw-c,.rqw-sw .rqw-v,.rqw-sw .rqw-l{height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;aspect-ratio:auto!important;float:none!important;position:static}.rqw-sw .rqw-c{display:block!important;width:auto!important;margin:0!important}.rqw-c+.rqw-c{border-left:1.5px solid #3b3b3b}' +
     '.rqw-l{display:block;font:500 10.5px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#8f8f8f;margin-bottom:10px}.rqw-v{display:block;font:400 15px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#f2f2f2}' +
     '.rqw-ob{margin:14px 14px 15px;padding-left:14px;border-left:3px solid #d62a2a}.rqw-ob .rqw-l{color:#e03b3b}' +
     '.rqw-qa{border:1.5px solid #3b3b3b;padding:16px 14px}.rqw-qi{display:flex;gap:14px}.rqw-qi+.rqw-qi{margin-top:16px;padding-top:16px;border-top:1.5px dashed #3e3e3e}' +

@@ -637,7 +637,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-widgets.js" defer></script>
+                <script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-category">
                 
@@ -3647,6 +3647,7 @@ float dv=length((s-vec2(0.,.25))/vec2(1.05,1.5))-1.;sh=max(sh,smoothstep(.45,-.2
 col*=1.-sh;gl_FragColor=vec4(post(col),1.);}`;
 /* 십자가: 어두운 호두나무 + 금 상감 */
 const FS_WOOD=HEAD+`varying vec3 vP,vN;uniform float uBl,uSn;
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec3 N=normalize(vN);bool beam=abs(vP.x)>.125&&vP.y>.54&&vP.y<.8;float a=beam?vP.x:vP.y;float b=beam?vP.y+vP.z*.6:vP.x+vP.z*.6;
 float g=sin(a*3.+sin(b*38.+a*2.)*1.6+b*90.)*.5+.5;g=pow(g,3.);
 vec3 base=mix(vec3(.17,.11,.075),vec3(.29,.19,.12),g*.6+hs(floor(vec2(a*60.,b*300.)))*.15);
@@ -3659,11 +3660,13 @@ col=mix(col,vec3(.62,.47,.24)*(df+.2)+sp*.9,inl);
 float rim=pow(1.-max(dot(N,V),0.),3.);col+=vec3(.9,.8,.78)*rim*.07;
 /* 성탄: 십자가 꼭대기·팔 위에 눈이 소복이 쌓여요 (uSn 0~1) */
 if(uSn>0.){bool ip=abs(vP.x)<.121;float yt=ip?1.42:.79;float dd=yt-vP.y;bool sd=abs(N.x)>.5;float s=sd?vP.z*1.7+vP.x*3.:vP.x;
-float dep=(.04+.012*sin(s*31.+1.)+.007*sin(s*73.+2.)+.004*sin(s*151.)+.05*pow(max(0.,sin(s*11.+1.7)),14.))*uSn;
-float top=N.y>.5?1.:0.;float cap=smoothstep(dep+.003,dep-.003,dd)*step(-.002,dd)*step(N.y,.5);float sn=max(top*smoothstep(0.,.25,uSn),cap);
+/* 자연스럽게: 매끈한 잡음으로 두께가 들쭉날쭉, 가장자리는 부드럽게, 군데군데 소복한 덩어리 */
+float dep=(.026+.024*vn(vec2(s*16.,1.3))+.009*vn(vec2(s*47.,4.1))+.04*pow(vn(vec2(s*6.,9.7)),3.))*uSn;
+float top=N.y>.5?1.:0.;float cap=smoothstep(dep+.007,dep-.009,dd)*step(-.002,dd)*step(N.y,.5);
+if(top<.5&&dd>dep)col*=1.-.32*uSn*smoothstep(dep+.06,dep+.004,dd);float tn=vn(vP.xz*vec2(26.,34.))*.65+vn(vP.xz*vec2(70.,90.))*.35;float sn=max(top*smoothstep(0.,.25,uSn)*smoothstep(.22,.5,tn+.18*uSn),cap);
 if(sn>0.){float lump=clamp((dep-dd)/max(dep,.001),0.,1.);vec3 SN2=normalize(N+vec3(0.,1.,0.)*(top>.5?0.:1.2*(1.-lump)+.3));
 float sd2=max(dot(SN2,L),0.);vec3 sc=mix(vec3(.55,.6,.72),vec3(.97,.97,1.),.35+.65*sd2);sc*=1.-.18*(1.-lump)*(1.-top);
-sc+=step(.996,hs(floor(vP.xy*vec2(700.,900.))+floor(vP.z*900.)))*.55*sd2;col=mix(col,sc,sn);}}
+sc*=.86+.14*tn;sc+=step(.996,hs(floor(vP.xy*vec2(700.,900.))+floor(vP.z*900.)))*.55*sd2;col=mix(col,sc,sn);}}
 /* 버전 79 이스터에그: 십자가 전체가 꼭대기·팔 위에서부터 피로 젖어 흘러내려요 */
 if(uBl>0.){bool sd=abs(N.x)>.5;float s=sd?vP.z:vP.x;bool ip=abs(vP.x)<.121;float yt=ip?1.42:.79;float dd=yt-vP.y;
 col=mix(col,col*vec3(.7,.3,.28),.55*smoothstep(0.,.9,uBl));float hh=0.;vec2 gg=vec2(0.);
@@ -3686,6 +3689,7 @@ bc+=vec3(1.,.82,.78)*bs*smoothstep(.1,.5,hh);col=mix(col,bc,bf);}
 gl_FragColor=vec4(post(col),1.);}`;
 /* 레이스 베일 */
 const FS_LACE=HEAD+`varying vec3 vP,vN;varying vec2 vU;uniform sampler2D uTex;uniform vec3 uCol;uniform float uOp,uSheen,uRev,uSn;uniform vec2 uSize;
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec2 ph=vU*uSize;float dx=min(ph.x,uSize.x-ph.x),dy=min(ph.y,uSize.y-ph.y);float d,s;if(dx<dy){d=dx;s=ph.y;}else{d=dy;s=ph.x;}
 float per=.12,k=fract(s/per);float h=.022-.022*sqrt(max(0.,1.-pow(2.*k-1.,2.)));if(d<h)discard;
 float a;if(d<.085){a=.92;float e=length(vec2((k-.5)*per,d-.047));if(e<.013)a=.06;if(abs(d-.075)<.004)a=.35;if(d>.079)a=.18;}
@@ -3694,9 +3698,10 @@ if(a<.03)discard;
 vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);
 vec3 L=normalize(vec3(-.45,.75,.55));float df=dot(N,L)*.5+.5;float rim=pow(1.-abs(dot(N,V)),2.);
 vec3 col=uCol*(.42+.68*df)+vec3(1.,.93,.9)*rim*uSheen;
-if(uSn>0.){float up=N.y*(gl_FrontFacing?1.:1.);float nz=.55+.45*sin(vP.x*41.+sin(vP.z*29.)*2.)*sin(vP.z*37.+vP.x*13.);
-float sn=smoothstep(.12,.5,N.y)*smoothstep(.1,.45,nz+.3)*uSn*step(.45,vP.y);
-if(sn>0.){vec3 sc=mix(vec3(.6,.64,.74),vec3(.98,.98,1.),.4+.6*max(dot(N,L),0.));sc+=step(.995,hs(floor(vP.xy*800.)))*.5;col=mix(col,sc,sn);a=max(a,sn*.97);}}
+if(uSn>0.){/* 천 위 눈: 띠처럼 하얗게 덮지 않고, 위를 향한 주름에만 얇게 군데군데 */
+float nz=vn(vP.xz*13.+vec2(3.1,.7))*.6+vn(vP.xz*38.)*.4;
+float sn=smoothstep(.45,.9,N.y)*smoothstep(.38,.72,nz)*uSn*smoothstep(.4,.6,vP.y)*.88;
+if(sn>0.){float lit=max(dot(N,L),0.);vec3 sc=mix(vec3(.62,.66,.76),vec3(.96,.96,.99),.3+.7*lit)*(.9+.1*nz);sc+=step(.996,hs(floor(vP.xy*800.)))*.45*lit;col=mix(col,sc,sn);a=max(a,sn*.9);}}
 if(vP.y<uRev)discard;float th=smoothstep(.07,0.,vP.y-uRev)*step(-50.,uRev);col=mix(col,vec3(.62,.04,.05),th);a=mix(a,max(a,.9),th);
 gl_FragColor=vec4(post(col),a*uOp*(.82+.3*rim));}`;
 /* 붉은 끈 */
