@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:#050506;overflow:hidden;-webkit-user-s
 #ui .k{opacity:0;animation:kin 2s 2.5s ease forwards;
 font:12px/1.6 "Nanum Myeongjo",serif;color:#8d857b;margin-top:4px;letter-spacing:.08em}
 #cap{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);max-width:86vw;text-align:center;font:italic 15px/1.6 "Cormorant Garamond",Georgia,serif;color:#e9e1d4;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 0 12px #000}
-#cap .cg{display:inline-block;margin-top:10px;padding:6px 10px;border:1px solid #96aadc;background:rgba(10,14,34,.85);color:#ffe2a0;font:700 12px/1 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-style:normal;text-decoration:none;pointer-events:auto;letter-spacing:.04em;text-shadow:1px 1px 0 #000}
+#cap .cg+.cg{margin-left:6px}.cg{display:inline-block;margin-top:10px;padding:6px 10px;border:1px solid #96aadc;background:rgba(10,14,34,.85);color:#ffe2a0;font:700 12px/1 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-style:normal;text-decoration:none;pointer-events:auto;letter-spacing:.04em;text-shadow:1px 1px 0 #000}
 .hl{touch-action:none;position:fixed;width:56px;margin-left:-28px;cursor:pointer;background:none;border:0;padding:0}
 #cap small{display:block;font:12px/1.7 "Nanum Myeongjo",serif;color:#a69c90;font-style:normal;margin-top:2px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
@@ -564,10 +564,20 @@ const HS=[
  {p:[1.15,.75,1.45],go:'12',t:'Securis',k:'땅에 박힌 도끼. 기도하던 손이 처음으로 쥔 것.'},
  {p:[-2.25+.2,1.75,.77],go:'3',t:'W.W',k:'가로등에 걸린 인식표. 묵주가 걸려 있던 자리에.'},
  {p:[.55,.12,2.75],t:'MILGRAM',k:'그날 밤 들어온 자들이 떨어뜨린 방독면.'},
- {p:[MP[0]-.3*MS,MP[1]+1.55*MS,MP[2]+.05],t:'Velum',k:'창살에 걸려 찢긴 베일. 남은 반쪽은 안쪽 십자가 위에 있다.'}];
+ {p:[MP[0]-.3*MS,MP[1]+1.55*MS,MP[2]+.05],t:'Velum',k:'창살에 걸려 찢긴 베일. 남은 반쪽은 안쪽 십자가 위에 있다.'},
+ {p:[.75,.55,-2.75],game:['cover.html','COUVERTURE · 엄호 사격'],t:'Hic iacet',k:'종탑 쪽을 보고 서 있는 비석. 그날 밤, 위에서 누군가 그녀를 지켜보고 있었다.'},
+ {p:[3.2,.55,1.3],game:['shoot.html','NICE SHOT · 사격장'],t:'Requiescat',k:'총알 자국이 잔뜩 박힌 비석. 누군가 여기서 밤새 연습을 했다.'}];   /* 비석 두 개 — 각각 3의 사격 게임 */
 const els=HS.map(h=>{const b=document.createElement('button');b.className='hs';b.type='button';b.setAttribute('aria-label',h.t);document.body.appendChild(b);
  b.onclick=e=>{e.stopPropagation();showCap(h)};return b});
-function showCap(h){const c=document.getElementById('cap');c.innerHTML=h.t+'<small>'+h.k+'</small>'+(h.go?'<a class="cg" target="_top" href="'+new URL('relic.html?bag='+h.go,location.href).href+'">▶ BAG '+h.go+' · 소지품 보기</a>':'');c.style.opacity=1;c.style.pointerEvents=h.go?'auto':'none';clearTimeout(c._t);c._t=setTimeout(()=>{c.style.opacity=0;c.style.pointerEvents='none'},h.go?7000:4200)}
+/* 게임 단추: 그 비석으로 화면이 확 다가가면서(확대) 어두워진 뒤 게임으로 넘어가요 */
+function zoomInto(h,url){if(busy)return;busy=true;place();const c=document.getElementById('cap');c.style.opacity=0;c.style.pointerEvents='none';ui.style.opacity=0;
+ const sk=document.getElementById('skipm');if(sk)sk.style.display='none';const s=proj(h.p),sf=document.getElementById('snowfx');
+ [cv,sf].forEach(el=>{if(!el)return;el.style.animation='none';el.style.transformOrigin=s[0]+'px '+s[1]+'px';el.style.transition='transform 1.4s cubic-bezier(.55,0,.85,.35)';});
+ const f=document.getElementById('fade');f.style.transition='opacity .6s ease .85s';
+ requestAnimationFrame(()=>{[cv,sf].forEach(el=>{if(el)el.style.transform='scale(7)';});f.style.opacity=1;});
+ setTimeout(()=>{try{window.top.location.href=url;}catch(e){location.href=url;}},1500);}
+function showCap(h){const c=document.getElementById('cap');c.innerHTML=h.t+'<small>'+h.k+'</small>'+(h.go?'<a class="cg" target="_top" href="'+new URL('relic.html?bag='+h.go,location.href).href+'">▶ BAG '+h.go+' · 소지품 보기</a>':'')+(h.game?'<a class="cg cgame" target="_top" href="'+new URL(h.game[0],location.href).href+'">▶ '+h.game[1]+'</a>':'');c.style.opacity=1;c.style.pointerEvents=(h.go||h.game)?'auto':'none';clearTimeout(c._t);c._t=setTimeout(()=>{c.style.opacity=0;c.style.pointerEvents='none'},(h.go||h.game)?9000:4200)}
+document.getElementById('cap').addEventListener('click',e=>{const a=e.target.closest('a.cgame');if(!a)return;e.preventDefault();e.stopPropagation();const h=HS.find(q=>q.game&&a.href.indexOf(q.game[0])>-1);if(h)zoomInto(h,a.href);});
 const lampB=document.createElement('button');lampB.className='hl';lampB.type='button';lampB.setAttribute('aria-label','가로등');document.body.appendChild(lampB);lampB.onclick=e=>{e.stopPropagation();showCap(HS[3])};
 const termB=document.getElementById('termB'),tled=document.getElementById('tled'),tui=document.getElementById('tui'),tmsg=document.getElementById('tmsg');
 function tW(l){const c1=Math.cos(.12),s1=Math.sin(.12),c2=Math.cos(.62),s2=Math.sin(.62);let [x,y,z]=l;const x1=c1*x-s1*y,y1=s1*x+c1*y;x=x1;y=y1;const x2=c2*x-s2*z,z2=s2*x+c2*z;return [.6+x2,.028+y,1.42+z2]}
