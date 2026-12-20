@@ -15,6 +15,7 @@
   }
   /* 관리자 로그인(✠ scriptorium)이 되어 있으면 그 열쇠로 보내요 */
   function bearer() {
+    if (window.RQH_TOKEN) return window.RQH_TOKEN().catch(function () { return null; });   /* 글쓰기 쪽과 같은 열쇠 받기를 같이 써요 */
     var s = null; try { s = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
     if (!s) return Promise.resolve(null);
     if (Date.now() < s.exp) return Promise.resolve(s.at);

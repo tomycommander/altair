@@ -5999,8 +5999,17 @@ return fetch(URL0 + '/auth/v1/token?grant_type=' + grant, { method: 'POST', head
 function token() {
 var s = sess(); if (!s) return Promise.reject(new Error('login'));
 if (Date.now() < s.exp) return Promise.resolve(s.at);
-return auth('refresh_token', { refresh_token: s.rt }).then(function (n) { return n.at; }, function (e) { keep(null); throw e; });
+/* 열쇠 새로 받기는 한 번만 (방명록 등 여러 곳에서 같이 받으면 열쇠가 막혀서 로그아웃되던 것) */
+if (window.__rqRef) return window.__rqRef;
+var rt = s.rt;
+window.__rqRef = auth('refresh_token', { refresh_token: rt }).then(function (n) { window.__rqRef = null; return n.at; }, function (e) {
+window.__rqRef = null;
+var now = sess(); if (now && now.rt !== rt && Date.now() < now.exp) return now.at;   /* 다른 곳에서 먼저 새로 받았으면 그걸 써요 */
+if (!/fetch|network|load failed/i.test(e.message)) keep(null);   /* 인터넷이 잠깐 끊긴 거면 로그아웃하지 않아요 */
+throw e; });
+return window.__rqRef;
 }
+window.RQH_TOKEN = token;
 function rpc(fn, body) {
 return token().then(function (t) {
 return fetch(URL0 + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
@@ -6062,17 +6071,55 @@ document.documentElement.appendChild(o); return o;
 
 /* ---------- 로그인 ---------- */
 A.login = function () {
-var o = overlay('<div class="rqa-k">CLAUSTRUM</div><h2 class="rqa-h">관리자</h2><label>email</label><input type="email" class="e" autocomplete="username"><label>password</label><input type="password" class="p" autocomplete="current-password"><div class="rqa-msg"></div><div class="rqa-row"><button class="rqa-btn go" type="button">✠ intra</button></div>');
-var m = o.querySelector('.rqa-msg');
+var o = overlay('<div class="rqa-k">CLAUSTRUM</div><h2 class="rqa-h">관리자</h2><div class="rqa-pin"></div><div class="rqa-mail" style="display:none"><label>email</label><input type="email" class="e" autocomplete="username"><label>password</label><input type="password" class="p" autocomplete="current-password"><div class="rqa-msg"></div><div class="rqa-row"><button class="rqa-btn go" type="button">✠ intra</button></div></div>');
+var m = o.querySelector('.rqa-msg'), pinBox = o.querySelector('.rqa-pin'), mail = o.querySelector('.rqa-mail');
+function finish() { o.remove(); mount(); A.list(); }
+function enter(email, pw) {
+return auth('password', { email: email, password: pw })
+.then(function () { return rpc('is_admin'); })
+.then(function (ok) { if (!ok) { keep(null); throw new Error('관리자 계정이 아니에요'); } });
+}
+/* 이메일로 들어가기 */
+function showMail(t) { pinBox.innerHTML = ''; mail.style.display = ''; m.textContent = t || ''; setTimeout(function () { o.querySelector('.e').focus(); }, 50); }
 function go() {
 m.textContent = '';
-auth('password', { email: o.querySelector('.e').value.trim(), password: o.querySelector('.p').value })
-.then(function () { return rpc('is_admin'); })
-.then(function (ok) { if (!ok) { keep(null); throw new Error('관리자 계정이 아니에요'); } o.remove(); mount(); A.list(); })
-.catch(function (e) { m.textContent = /Invalid login/i.test(e.message) ? '이메일이나 비밀번호가 맞지 않아요' : e.message; });
+var email = o.querySelector('.e').value.trim(), pw = o.querySelector('.p').value;
+enter(email, pw).then(function () {
+if (window.RQ_PIN && !RQ_PIN.has() && window.crypto && crypto.subtle) setPin(email, pw); else finish();
+}).catch(function (e) { m.textContent = /Invalid login/i.test(e.message) ? '이메일이나 비밀번호가 맞지 않아요' : e.message; });
 }
 o.querySelector('.go').onclick = go; o.querySelector('.p').onkeydown = function (e) { if (e.key === 'Enter') go(); };
-setTimeout(function () { o.querySelector('.e').focus(); }, 50);
+/* 다음부터 번호로 들어가게 이 기기에 번호 정하기 (두 번 눌러 확인) */
+function setPin(email, pw) {
+mail.style.display = 'none';
+var first = '';
+RQ_PIN.pad(pinBox, '다음부터 번호만 눌러서 들어갈까요?\n쓸 번호 4~6자리를 누르고 확인을 눌러요.', 0, function (pin, ui) {
+if (!first) { first = pin; ui.title('한 번 더 똑같이 눌러 주세요'); return; }
+if (pin !== first) { first = ''; ui.bad('두 번 누른 번호가 달라요. 처음부터 다시 눌러 주세요'); ui.title('쓸 번호 4~6자리를 누르고 확인을 눌러요'); return; }
+ui.msg('번호를 저장하는 중…');
+RQ_PIN.save(pin, email, pw).then(finish, function () { finish(); });
+}, ['나중에 할게요', finish]);
+pinBox.querySelector('.rqp-t').style.whiteSpace = 'pre-line';
+}
+/* 번호로 들어가기 */
+function showPin() {
+mail.style.display = 'none';
+RQ_PIN.pad(pinBox, '번호를 눌러 주세요', RQ_PIN.len(), function (pin, ui) {
+ui.msg('여는 중…');
+RQ_PIN.open(pin).then(function (c) {
+return enter(c.e, c.p).then(finish, function (e) {
+if (/Invalid login/i.test(e.message)) { RQ_PIN.clear(); showMail('비밀번호가 바뀌어서 번호를 지웠어요. 이메일로 한 번 들어와 주세요'); }
+else { ui.bad(/fetch|network/i.test(e.message) ? '인터넷 연결을 확인해 주세요' : e.message); }
+});
+}, function (e) {
+if (e.message === 'wiped') showMail('번호를 5번 틀려서 지웠어요. 이메일로 들어와 주세요');
+else ui.bad('번호가 틀렸어요 (남은 기회 ' + e.left + '번)');
+});
+}, ['이메일로 들어가기', function () { showMail(''); }]);
+}
+function start() { if (window.RQ_PIN && RQ_PIN.has() && window.crypto && crypto.subtle) showPin(); else showMail(''); }
+if (window.RQ_PIN) start();
+else { var sp = document.createElement('script'); sp.src = '/rq-pin.js?v=1'; sp.onload = start; sp.onerror = function () { showMail(''); }; document.head.appendChild(sp); }
 };
 A.logout = function () { keep(null); var p = document.getElementById('rqaPill'); if (p) p.remove(); var q = document.getElementById('rqaPost'); if (q) q.remove(); };
 
