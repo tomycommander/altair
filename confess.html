@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
 <title>confessio</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 #box .sayk{font:11px/1.6 "Galmuri9","Galmuri11",monospace;color:#b8a888}
 #box .f b{font:10px/1 "Galmuri9","Galmuri11",monospace;letter-spacing:.14em;color:#c8a060}
 #box input[type=text],#box input[type=password],#box textarea{border-radius:0;background:#000;border:2px solid;border-color:#4a4058 #d8d0c0 #d8d0c0 #4a4058;box-shadow:none;
- font:13px/1.55 "Galmuri11",monospace;color:#f4ecdf;padding:6px 8px}
+ font:16px/1.4 "Galmuri11",monospace;color:#f4ecdf;padding:5px 8px}   /* 16px: 아이폰에서 칸을 눌러도 화면이 확대되지 않게 */
 #box input:focus,#box textarea:focus{border-color:#806040 #f0d080 #f0d080 #806040;box-shadow:none}
 #box .ck{font:11px "Galmuri11",monospace}
 #box .ck i{border-radius:0;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0;box-shadow:none;background:#000}
@@ -70,6 +70,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 #box .nx{font-family:"Galmuri11",monospace;animation:nx .5s steps(2) infinite alternate}
 #box .msg{font:11px "Galmuri11",monospace}
 @media (max-width:430px){#box .say{font-size:13px}}
+html,body{touch-action:manipulation}
+#box textarea{height:78px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="fade"></div>
@@ -131,9 +133,15 @@ vec2 map(vec3 p){
  /* 격자 너머: 어두운 방 + 신부 그림자 (두건, 어깨, 기울인 고개) */
  {vec3 q=p-vec3(0.,0.,-1.15);
   float back=-box(q-vec3(0.,1.2,-.05),vec3(.7,1.2,.58));r=U(r,vec2(max(back,p.z+.64),13.));
-  vec3 hq=q-vec3(.04,1.38,.1);hq.xy=rot(-.18)*hq.xy;
-  float pr=ell(hq,vec3(.13,.17,.15));pr=min(pr,ell(q-vec3(0.,1.08,.15),vec3(.3,.22,.2)));pr=min(pr,cap(q,vec3(0.,.4,.15),vec3(0.,1.,.15),.25));
-  pr=min(pr,ell(hq-vec3(0.,.03,-.03),vec3(.16,.2,.17))+.0);/* 두건 */
+  /* 옆얼굴(왼쪽을 보고 고개를 살짝 숙임): 뒷머리·이마·코·턱·목·어깨 — 뒤 방의 빛을 등져서 검은 실루엣으로 보여요 */
+  vec3 hq=q-vec3(.02,1.39,.12);hq.xy=rot(.16)*hq.xy;
+  float pr=ell(hq,vec3(.092,.112,.1));
+  pr=min(pr,ell(hq-vec3(-.062,-.03,0.),vec3(.05,.068,.072)));
+  pr=min(pr,ell(hq-vec3(-.1,-.012,0.),vec3(.024,.017,.028)));
+  pr=min(pr,ell(hq-vec3(-.07,-.092,0.),vec3(.038,.03,.05)));
+  pr=min(pr,cap(q,vec3(.035,1.16,.12),vec3(.01,1.3,.12),.043));
+  pr=min(pr,ell(q-vec3(.04,1.03,.13),vec3(.2,.14,.16)));
+  pr=min(pr,cap(q,vec3(.04,.45,.13),vec3(.04,1.,.13),.19));
   r=U(r,vec2(pr,4.));}
  /* 십자가 (격자 위) */
  {vec3 q=p-vec3(0.,1.86,-.47);float c=min(rbox(q,vec3(.02,.13,.015),.004),rbox(q-vec3(0.,.04,0.),vec3(.075,.02,.015),.004));
@@ -192,8 +200,8 @@ void main(){
   if(m>6.5&&m<7.5)col+=alb*vec3(1.,.6,.3)*.35*exp(-ld*14.)*fl;
   if(m>5.5&&m<6.5)col=vec3(1.,.82,.5)*2.2;
   if(m>10.5&&m<11.5)col=vec3(.25,.3,.42)*(.5+.5*smoothstep(-.1,.5,p.y))*smoothstep(.1,.0,abs(p.z-.05)-.04);
-  if(m>12.5){float gq=exp(-length((p.xy-vec2(.05,1.45))*vec2(1.,1.3))*2.2);col=vec3(.13,.055,.02)*gq*gq*(.9+.1*uFl);}
-  if(m>3.5&&m<4.5){col=vec3(.004,.003,.003)+vec3(.25,.02,.03)*uRed*.6;}
+  if(m>12.5){float gq=exp(-length((p.xy-vec2(.05,1.42))*vec2(1.,1.25))*2.);col=vec3(.17,.075,.03)*gq*gq*(.9+.1*uFl)*(1.-uRed)+vec3(.55,.03,.04)*gq*uRed;}   /* 신부 뒤 방의 빛 — 고해를 마치면 붉게 */
+  if(m>3.5&&m<4.5){col=vec3(.004,.003,.003);}   /* 신부는 늘 검은 실루엣 */
   /* 피 (고해를 마치면 격자 틈이 붉게) */
   if(m>2.5&&m<3.5)col+=vec3(.4,.02,.03)*uRed*.6;
   col=mix(vec3(.018,.009,.006),col,exp(-t*.32));
@@ -226,6 +234,9 @@ function frame(now){if(!alive)return;
   if(redT)red=Math.min(1,(now-redT)/(Q.has("absolve")?2600:900));gl.uniform1f(u.uRed,red);gl.drawArrays(gl.TRIANGLES,0,3);}
  if(!Q.has('still'))requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+/* 두 손가락 확대·두 번 눌러 확대 막기 */
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<320&&!e.target.closest('input,textarea'))e.preventDefault();lastT=n;},{passive:false});
 /* 대화창 */
 const say=document.getElementById('say'),sayk=document.getElementById('sayk'),box=document.getElementById('box'),fade=document.getElementById('fade');
 function type(fr,ko,done){say.innerHTML='';sayk.textContent='';let i=0;(function f(){say.textContent=fr.slice(0,i).replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»');if(i++<fr.length)setTimeout(f,Q.has('still')?0:38);else{say.innerHTML+='<span class="nx">▼</span>';sayk.textContent=ko;done&&done();}})();}

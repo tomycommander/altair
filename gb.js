@@ -153,6 +153,9 @@
   /* 도트 글씨(Galmuri) + 방명록 글을 PS1 대화창처럼 */
   if (!document.getElementById('rqGalmuri')) { var gl = document.createElement('link'); gl.id = 'rqGalmuri'; gl.rel = 'stylesheet'; gl.href = 'https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css'; document.head.appendChild(gl); }
   art.classList.add('rqps');
+  /* 방명록 화면은 확대되지 않게 (칸을 눌렀을 때 자동 확대 · 두 손가락 확대) */
+  document.querySelectorAll('meta[name=viewport]').forEach(function (m) { m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'); });
+  ['gesturestart', 'gesturechange'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   (function () {
     var P = 'html body#tt-body-guestbook article.guestbook.rqps.rqps.rqps ', F = '"Galmuri11","DotGothic16",monospace', F9 = '"Galmuri9","Galmuri11",monospace';
     var BV = 'border:3px solid!important;border-color:#d8d0c0 #4a4058 #4a4058 #d8d0c0!important;', IN = 'border:2px solid!important;border-color:#4a4058 #d8d0c0 #d8d0c0 #4a4058!important;border-radius:0!important;';
