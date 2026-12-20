@@ -955,6 +955,8 @@ var MP_LIST = [
 { file: 'somg1.mp3.mp3', title: 'Miserere mei, Deus', artist: '' },
 { file: 'song2.mp3.mp3', title: 'De Profundis', artist: '' },
 { file: 'song3.mp3.mp3', title: 'O vis aeternitatis', artist: '' },
+{ file: '/music/sappho-atthis.mp3', title: 'I loved thee once, Atthis', artist: '' },
+{ file: '/music/david-jonathas.mp3', title: "Qu'on sauve Jonathas", artist: '' },
 { file: 'song4.mp3.mp3', title: "Hymne \u00E0 l'amour", artist: '' },
 { file: 'song5.mp3.mp3', title: 'Hey Man Nice Shot', artist: '' }
 ];
@@ -974,7 +976,7 @@ if (!HOST) on('error', function () {
 var s = MP_LIST[idx];
 if (s && !s.retry) {
 s.retry = 1; s.file += '.mp3';
-audio.src = base() + s.file;
+audio.src = mpU(s.file);
 var p = audio.play(); if (p && p.catch) p.catch(function () {});
 }
 });
@@ -984,6 +986,7 @@ function base() {
 var s = document.querySelector('script[src*="lazysizes.min.js"]');
 return s ? s.src.replace(/lazysizes\.min\.js.*$/, '') : 'https://mqjkgnstfjcbtcjhuthh.supabase.co/storage/v1/object/public/photos/site/';
 }
+function mpU(f) { return /^(\/|https?:)/.test(f) ? f : base() + f; }   /* 깃허브에 올린 곡(/music/...)은 그 주소 그대로 */
 function fmt(t) {
 if (!isFinite(t)) return '0:00';
 t = Math.floor(t);
@@ -1009,7 +1012,7 @@ li.innerHTML =
 ul.appendChild(li);
 var probe = new Audio();
 probe.preload = 'metadata';
-probe.src = base() + s.file;
+probe.src = mpU(s.file);
 probe.addEventListener('loadedmetadata', function () {
 li.querySelector('.mp-dur').textContent = fmt(probe.duration);
 });
@@ -1027,7 +1030,7 @@ li.classList.toggle('on', i === idx);
 }
 function load(i, resume) {
 idx = (i + MP_LIST.length) % MP_LIST.length;
-audio.src = base() + MP_LIST[idx].file;
+audio.src = mpU(MP_LIST[idx].file);
 show();
 if (resume) return;
 seekTo = null;
@@ -4179,7 +4182,7 @@ body.emb-on .rhint{opacity:0}
 <div class="lyr" id="lyr" aria-live="off"></div>
 <div class="pbar" id="pBar" role="slider" aria-label="재생 위치"><i id="pFill"></i><b id="pKnob"></b></div><div class="ptime"><span id="pCur">0:00</span><span id="pDur">0:00</span></div>
 <div class="rub"><button type="button" id="pPrev"><b>‹</b> præcedens</button><button type="button" class="main" id="pPlay"><b>℣.</b> Cantate</button><button type="button" id="pNext">sequens <b>›</b></button></div>
-<p class="note">수녀나 이름을 누르면 그 곡이 나와요. iv · v 자리는 비어 있고, 난간에 도끼와 라이플만 기대 놓았어요. </p>
+<p class="note">수녀나 이름을 누르면 그 곡이 나와요. iv는 베일을 벗은 로잘리, v는 난간에 걸린 그 베일이에요. vi · vii 자리는 비어 있고, 난간에 도끼와 라이플만 기대 놓았어요. </p>
 </div>
 </div>
 <style>
@@ -4194,7 +4197,7 @@ body.emb-on .rhint{opacity:0}
 .choir .nun.on .fl{opacity:1}
 .choir .nun .glow{opacity:0;transition:opacity .5s}
 .choir .nun.on .glow{opacity:1}
-.nm5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:2px 0 0;text-align:center;font:italic 11.5px/1.25 "IM Fell English",serif;color:#7a6a5c}
+.nm5{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 2px;margin:2px 0 0;text-align:center;font:italic 9.5px/1.2 "IM Fell English",serif;color:#7a6a5c;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .nm5 button{border:0;background:none;padding:4px 1px;min-height:40px;color:inherit;font:inherit;cursor:pointer}
 .nm5 button b{display:block;font-weight:400;color:#8e1b1b;font-size:11px}
 .nm5 button.on{color:#221a14}
@@ -4216,19 +4219,21 @@ body.emb-on .rhint{opacity:0}
 ② 네 성부 악보: 소리를 높은~낮은 대역 넷으로 나눠, 대역마다 가장 센 음의 높이를 빨간 네모가 따라가요
 ③ 가사: 음이 하나 울릴 때마다 라틴어 음절이 한 개씩 찍혀요
 미리보기에는 곡 파일이 없어서 오르가눔(평행 5도) 성가를 직접 합성해요. 실제 스킨에서는 <audio> 곡에 같은 분석기를 연결해요. */
-const T=['Miserere mei, Deus','De Profundis','O vis aeternitatis',"Hymne à l'amour",'Hey Man Nice Shot'];
-const R=['i','ii','iii','iv','v'];
+const T=['Miserere mei, Deus','De Profundis','O vis aeternitatis','I loved thee once, Atthis',"Qu'on sauve Jonathas","Hymne à l'amour",'Hey Man Nice Shot'];
+const R=['i','ii','iii','iv','v','vi','vii'];
 const LY=['Mi se re re me i De us se cun dum ma gnam mi se ri cor di am tu am Et se cun dum mul ti tu di nem mi se ra ti o num tu a rum de le in i qui ta tem me am Am pli us la va me ab in i qui ta te me a et a pec ca to me o mun da me',
 'De pro fun dis cla ma vi ad te Do mi ne Do mi ne ex au di vo cem me am Fi ant au res tu ae in ten den tes in vo cem de pre ca ti o nis me ae',
 'O vis ae ter ni ta tis quae om ni a or di nas ti in cor de tu o per Ver bum tu um om ni a cre a ta sunt si cut vo lu is ti',
-'',''].map(s=>s.split(' '));
+'','','',''].map(s=>s.split(' '));
 const MEL=[
 [[0,2],[3,1],[5,1],[7,2],[5,1],[3,1],[5,2],[3,1],[2,1],[0,3],[-2,1],[0,1],[3,1],[2,2],[0,3]],
 [[-5,2],[-2,1],[0,2],[0,1],[3,1],[2,1],[0,2],[-2,1],[-5,3],[0,1],[2,1],[3,2],[2,1],[0,3]],
 [[7,1],[10,1],[12,2],[10,1],[7,1],[5,2],[7,1],[3,1],[5,1],[2,2],[0,3],[7,2],[12,3]],
+[[0,2],[3,1],[2,1],[0,2],[-2,1],[0,3],[3,2],[5,1],[3,1],[2,3]],
+[[0,1],[3,1],[5,2],[3,1],[2,1],[0,2],[-2,1],[0,1],[2,3],[0,3]],
 [[0,1],[2,1],[3,2],[7,2],[5,1],[3,1],[2,2],[0,1],[-2,1],[0,3],[3,1],[5,1],[7,3]],
 [[0,1],[0,1],[3,1],[0,1],[-2,2],[0,1],[5,1],[3,2],[0,1],[-4,1],[-2,2],[0,3]]];
-const BPM=[54,48,58,62,74];
+const BPM=[54,48,58,50,56,62,74];
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const sv=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e};
 let cur=0,playing=false,AC=null,master,an,fbuf,tbuf,sched=null,noteI=0,nextT=0,startT=0,trackLen=1,lastStamp=0,sylQ=[],sylI=0;
@@ -4238,16 +4243,17 @@ const C3=(()=>{
 const cv=$('choir3d');let g=null;try{g=cv.getContext('webgl',{antialias:true,alpha:false})}catch(e){}
 if(!g)return {set(){},level(){},ok:false};
 const VS=`attribute vec3 p;attribute vec3 n;uniform mat4 uPV,uM;varying vec3 vP,vN;void main(){vec4 w=uM*vec4(p,1.);vP=w.xyz;vN=(uM*vec4(n,0.)).xyz;gl_Position=uPV*w;}`;
-const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim;uniform vec2 uRes;
-void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;
+const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim,uBurn;uniform vec2 uRes;
+void main(){float bz=uBurn+.025*sin(vP.x*70.)+.018*sin(vP.x*23.+vP.z*40.);if(vP.y<bz)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;
 vec3 L=normalize(vec3(-.4,.8,.5));float df=max(dot(N,L),0.);vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.),10.+uGl*90.)*uGl;
 vec3 d=uC-vP;float r=length(d);float cd=max(dot(N,d/r),0.)*uCI/(1.+9.*r*r);
 float rim=pow(1.-max(dot(N,V),0.),3.);
 vec3 col=uBase*(.16+.62*df)*uDim+uBase*cd*uCC*2.4+sp*.35*uDim+vec3(.95,.82,.75)*rim*.22*uDim+uEm;
-vec2 q=gl_FragCoord.xy/uRes-.5;col*=1.-dot(q,q)*1.3;col=col/(1.+col*.25);gl_FragColor=vec4(col,1.);}`;
+vec2 q=gl_FragCoord.xy/uRes-.5;if(uBurn>-5.){float ed=vP.y-bz;col*=mix(.25,1.,smoothstep(0.,.07,ed));col+=vec3(1.,.42,.12)*smoothstep(.03,0.,ed)*1.8;}
+col*=1.-dot(q,q)*1.3;col=col/(1.+col*.25);gl_FragColor=vec4(col,1.);}`;
 const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw g.getShaderInfoLog(x);return x};
 const P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,VS));g.attachShader(P,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(P,0,'p');g.bindAttribLocation(P,1,'n');g.linkProgram(P);
-const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes'].forEach(k=>U[k]=g.getUniformLocation(P,k));
+const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes','uBurn'].forEach(k=>U[k]=g.getUniformLocation(P,k));
 /* 회전체(선반으로 깎듯) — a0~a1 각도만 */
 function lathe(pr,seg,a0,a1){a0=a0||0;a1=a1==null?Math.PI*2:a1;const o=[],n=pr.length,N=[];
 for(let i=0;i<n;i++){const a=pr[Math.max(i-1,0)],b=pr[Math.min(i+1,n-1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;N.push([ty/l,-tx/l])}
@@ -4313,6 +4319,28 @@ const AXp=[
 [both(bladeO,.01),'gold'],[both(sc2(bladeO,.86),.0125),'dsteel'],
 [both([[.3,1.05],[.335,.95],[.33,.84],[.3,.75],[.315,.76],[.348,.86],[.35,.96]],.006),'edge'],
 [both([[-.03,1.03],[-.15,1.05],[-.17,.99],[-.12,.95],[-.03,.94]],.011),'gold'],[both(sc2([[-.03,1.03],[-.15,1.05],[-.17,.99],[-.12,.95],[-.03,.94]],.8),.013),'dsteel']];
+/* 새 자리 v: 로잘리가 벗어 둔 베일 — 난간에 걸쳐 있고, 묵주와 군번줄이 서로 감겨 늘어져요 (곡 후반에 촛불이 옮겨붙어 타요) */
+function sheet(path,hw,fold,dz){const o=[],nu=14,nv=path.length;const P=(i,j)=>{const t=i/nu*2-1,[z,y,s]=path[j];const w=hw(s);const x=t*w;const f=fold(s);const ex=Math.max(0,s-VS6-.08);return [x+ex*t*.12,y-ex*(t+1.)*.28,z+dz+ex*.06+f*Math.sin(t*9.+s*3.)*(.6+.4*Math.cos(t*4.))]};
+ const G=[];for(let j=0;j<nv;j++){G.push([]);for(let i=0;i<=nu;i++)G[j].push(P(i,j))}
+ const nrm=(j,i)=>{const a=G[Math.min(j+1,nv-1)][i],b=G[Math.max(j-1,0)][i],c=G[j][Math.min(i+1,nu)],d=G[j][Math.max(i-1,0)];const tv=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],tu=[c[0]-d[0],c[1]-d[1],c[2]-d[2]];const n=[tu[1]*tv[2]-tu[2]*tv[1],tu[2]*tv[0]-tu[0]*tv[2],tu[0]*tv[1]-tu[1]*tv[0]];const l=Math.hypot(...n)||1;return n.map(v=>v/l)};
+ for(let j=0;j<nv-1;j++)for(let i=0;i<nu;i++){[[j,i],[j,i+1],[j+1,i+1],[j,i],[j+1,i+1],[j+1,i]].forEach(([a,b])=>o.push(...G[a][b],...nrm(a,b)))}return o}
+let VS6=0;const VP=(()=>{const pts=[[-.62,.5],[-.61,.62],[-.6,.76],[-.59,.88],[-.57,.97],[-.53,1.015],[-.47,1.03],[-.41,1.015],[-.37,.98],[-.345,.9],[-.33,.8],[-.315,.7],[-.3,.6],[-.285,.5],[-.27,.42]];let s=0;const o=[];for(let k=0;k<pts.length;k++){if(k)s+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);o.push([pts[k][0],pts[k][1],s])}return o})();
+VS6=VP[6][2];
+const veil=sheet(VP,s=>.15+.1*Math.min(1,Math.abs(s-VS6)/.55),s=>.03*Math.min(1,Math.abs(s-VS6)/.4),0);
+const coif=sheet(VP.slice(4,10),s=>.165,s=>0,.0);for(let k=0;k<coif.length;k+=6){coif[k]+=coif[k+3]*-.012;coif[k+1]+=coif[k+4]*-.012;coif[k+2]+=coif[k+5]*-.012}
+const BEADS=[],CHAIN=[];
+for(let k=0;k<34;k++){const t=k/33,y=1.0-t*.5,a=t*Math.PI*5.5;BEADS.push(...sph(k%11===0?.016:.011,.06+Math.cos(a)*.024,y,-.27+Math.sin(a)*.024+t*.04));CHAIN.push(...sph(.006,.06+Math.cos(a+Math.PI)*.024,y-.008,-.27+Math.sin(a+Math.PI)*.024+t*.04))}
+for(let k=0;k<40;k++){const t=k/39,y=1.0-t*.5,a=t*Math.PI*5.5+Math.PI+.08;CHAIN.push(...sph(.0055,.06+Math.cos(a)*.024,y,-.27+Math.sin(a)*.024+t*.04))}
+const crossR=[...boxG(.052,.37,-.235,.068,.47,-.222),...boxG(.03,.425,-.235,.09,.441,-.222)];
+const tags=[...off(rot(boxG(-.022,-.04,-.002,.022,.04,.002),'z',.25),.05,.44,-.215),...off(rot(boxG(-.022,-.04,-.002,.022,.04,.002),'z',-.12),.085,.425,-.205)];
+const VEIL=[...STICK,[veil,'habit'],[coif,'ivory'],[BEADS,'gold'],[CHAIN,'steel'],[crossR,'gold'],[tags,'steel']];
+/* 새 자리 v: 서로 기울어 녹아 붙은 두 초 — 불꽃은 하나, 붉은 리본으로 묶여 있어요 */
+/* 곡선을 따라 감는 가는 관 (밧줄·묵주 줄) */
+function tube(f,r,n,seg){const o=[];const C=[];for(let i=0;i<=n;i++)C.push(f(i/n));
+ for(let i=0;i<n;i++){const a=C[i],b=C[i+1];const t=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const l=Math.hypot(...t);t.forEach((v,k)=>t[k]=v/l);
+  let u=[t[2],0,-t[0]];let ul=Math.hypot(...u)||1;u=u.map(v=>v/ul);const w=[t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0]];
+  const ring=(c,j)=>{const an=j/seg*Math.PI*2,cs=Math.cos(an),sn=Math.sin(an);const nn=[u[0]*cs+w[0]*sn,u[1]*cs+w[1]*sn,u[2]*cs+w[2]*sn];return [c[0]+nn[0]*r,c[1]+nn[1]*r,c[2]+nn[2]*r,...nn]};
+  for(let j=0;j<seg;j++){const A=ring(a,j),B=ring(a,j+1),Cc=ring(b,j+1),D=ring(b,j);[A,B,Cc,A,Cc,D].forEach(v=>o.push(...v))}}return o}
 const AXE=[...STICK,...AXp.map(([a,m])=>[off(lean(a,-.3),.04,0,.04),m])];
 /* 소총: 총열·소염기, 레일 덮개, 수직 손잡이, 도트 조준경, 굽은 탄창, 권총 손잡이, 접이식 개머리 */
 const RFp=[
@@ -4334,10 +4362,25 @@ const parts=[
 [sph(.048,-.035,.62,.235,1),'skin'],[sph(.048,.035,.62,.235,1),'skin'],
 [off(lathe([[.001,0],[.045,0],[.045,.012],[.001,.012]],14),0,.6,.27),'gold'],
 [off(lathe([[.021,0],[.021,.2],[.001,.2]],10),0,.61,.27),'wax']];
+/* 새 자리 iv: 배교한 로잘리 — 베일 없이 은발, 목에 밧줄, 끊어진 묵주와 거꾸로 매달린 십자가 (곡이 끝나면 무릎 꿇고 초를 떨어뜨려요) */
+const BODY=parts[0][0],HANDS=[parts[5],parts[6],parts[7],parts[8]];
+MAT.rope=[.6,.48,.3,.15];
+const ROSN=[[BODY,'habit'],[parts[1][0],'ivory'],[sph(.098,0,1.12,.02,1.12),'skin'],
+[lathe([[.001,1.272],[.08,1.258],[.125,1.195],[.137,1.12]],28),'silver'],
+[lathe([[.137,1.13],[.15,1.0],[.165,.86],[.17,.74],[.15,.7]],28,F+.8,F+Math.PI*2-.8),'silver'],
+[lathe([[.136,1.15],[.139,1.1]],12,F-.75,F+.75),'silver'],
+[lathe([[.15,.74],[.16,.66],[.15,.58]],28,F+.9,F+Math.PI*2-.9),'silver'],
+[lathe([[.1,.99],[.118,.996],[.118,1.024],[.1,1.03]],24),'rope'],
+[tube(t=>[.03+Math.sin(t*5)*.012,.99-t*.36,.2+t*.06+Math.sin(t*3)*.01],.014,20,6),'rope'],[sph(.022,.03,.99,.205,1.1),'rope'],
+[off(rot(boxG(-.012,-.075,-.006,.012,.075,.006),'z',Math.PI+.12),-.11,.6,.25),'gold'],[off(rot(boxG(-.045,-.011,-.006,.045,.011,.006),'z',.12),-.105,.565,.25),'gold'],
+[tube(t=>[-.1+t*.18,.98-Math.sin(t*Math.PI)*.22,.215+Math.sin(t*Math.PI)*.04],.006,18,5),'gold'],
+[tube(t=>[-.1-t*.03,.98-t*.28,.215+t*.01],.006,12,5),'gold'],
+...[0,1,2,3,4,5,6].map(k=>[sph(.011,-.13+k*.015,.66-k*.012-((k*7)%3)*.01,.24,1),'gold']),
+...HANDS];
 const flameG=off(lathe((()=>{const p=[];for(let i=0;i<=10;i++){const t=i/10;p.push([Math.max(.0004,Math.sin(t*Math.PI)*Math.pow(1-t,.6)*.03),t*.1])}return p})(),10),0,.815,.27);
 const mk=a=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array(a),g.STATIC_DRAW);return {b,n:a.length/6}};
-const GP=parts.map(([a,m])=>({...mk(a),m:MAT[m]})),FL=mk(flameG),GR=AXE.map(([a,m])=>({...mk(a),m:MAT[m]})),GA=RIFLE.map(([a,m])=>({...mk(a),m:MAT[m]})),FX=mk(sph(.05,0,0,0,1));
-let flash=0,avg=0,lastB=0,finT=0;const fallT=[0,0,0];const HEAD0=STICK.length;
+const GP=parts.map(([a,m])=>({...mk(a),m:MAT[m]})),GV=ROSN.map(([a,m])=>({...mk(a),m:MAT[m]})),GT=VEIL.map(([a,m])=>({...mk(a),m:MAT[m]})),FL=mk(flameG),GR=AXE.map(([a,m])=>({...mk(a),m:MAT[m]})),GA=RIFLE.map(([a,m])=>({...mk(a),m:MAT[m]})),FX=mk(sph(.05,0,0,0,1));
+let flash=0,avg=0,lastB=0,finT=0,bangT=0,burnP=0;const fallT=[0,0,0,0,0];const HEAD0=STICK.length;
 const floor=mk([-6,0,-3,0,1,0, 6,0,-3,0,1,0, 6,0,3,0,1,0, -6,0,-3,0,1,0, 6,0,3,0,1,0, -6,0,3,0,1,0]);
 const rail=mk((()=>{const o=[];const box=(x0,y0,z0,x1,y1,z1)=>{const f=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]]];f.forEach(q=>[0,1,2,0,2,3].forEach(i=>o.push(...q[i],...q[4])))};
 box(-2.3,0,-.55,2.3,.55,-.42);for(let i=0;i<=8;i++)box(-2.3+i*.575-.035,0,-.5,-2.3+i*.575+.035,.95,-.42);box(-2.35,.95,-.56,2.35,1.0,-.38);return o})());
@@ -4347,31 +4390,40 @@ const nr=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b
 const look=(e,c)=>{const z=nr([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=nr(cr([0,1,0],z)),y=cr(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,e),-dt(y,e),-dt(z,e),1]};
 const mm=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
 const M=(x,y,z,ry,tilt)=>{const c=Math.cos(ry),s=Math.sin(ry),ct=Math.cos(tilt),st=Math.sin(tilt);return mm([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],mm([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1],[1,0,0,0,0,ct,st,0,0,-st,ct,0,0,0,0,1]))};
-const XS=[-1.5,-.75,0,.75,1.5];
+const XS=[-1.74,-1.16,-.58,0,.58,1.16,1.74],SC=.84,SCM=[SC,0,0,0,0,SC,0,0,0,0,SC,0,0,0,0,1];
+const T4=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],RX=a=>{const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]};
 function draw(t){const r=cv.getBoundingClientRect();if(!r.width){requestAnimationFrame(draw);return}const d=Math.min(devicePixelRatio||1,2);W=Math.round(r.width*d);H=Math.round(r.height*d);if(cv.width!==W){cv.width=W;cv.height=H}
-const eye=[0,1.02,3.55],PV=mm(persp(.56,W/H,.1,30),look(eye,[0,.64,0]));
-g.viewport(0,0,W,H);g.clearColor(.075,.055,.048,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.useProgram(P);
+const eye=[0,1.02,3.85],PV=mm(persp(.6,W/H,.1,30),look(eye,[0,.64,0]));
+g.viewport(0,0,W,H);const bf=bangT?Math.max(0,1-(t-bangT)/280):0;g.clearColor(.075+bf*.75,.055+bf*.6,.048+bf*.45,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.useProgram(P);
 g.uniformMatrix4fv(U.uPV,false,PV);g.uniform3fv(U.uCam,eye);g.uniform2f(U.uRes,W,H);
-const fl=on?(.85+.15*Math.sin(t*.011)*Math.sin(t*.007))*(.8+lv*2.2):0,cx=XS[cur];g.uniform3fv(U.uC,[cx,.86,.33]);g.uniform3fv(U.uCC,[1,.66,.32]);g.uniform1f(U.uCI,fl);
+const fl=on?(.85+.15*Math.sin(t*.011)*Math.sin(t*.007))*(.8+lv*2.2):0,cx=XS[cur];g.uniform3fv(U.uC,[cx,.86*SC,.33*SC]);g.uniform1f(U.uBurn,-9);g.uniform3fv(U.uCC,[1,.66,.32]);g.uniform1f(U.uCI,fl);
 const bind=o=>{g.bindBuffer(g.ARRAY_BUFFER,o.b);g.vertexAttribPointer(0,3,g.FLOAT,false,24,0);g.vertexAttribPointer(1,3,g.FLOAT,false,24,12);g.enableVertexAttribArray(0);g.enableVertexAttribArray(1)};
 const mat=(m,em,dim)=>{g.uniform3fv(U.uBase,m.slice(0,3));g.uniform1f(U.uGl,m[3]);g.uniform3fv(U.uEm,em||[0,0,0]);g.uniform1f(U.uDim,dim==null?1:dim)};
 g.uniformMatrix4fv(U.uM,false,M(0,0,0,0,0));mat([.06,.045,.04,.1]);bind(floor);g.drawArrays(g.TRIANGLES,0,floor.n);mat(MAT.wood);bind(rail);g.drawArrays(g.TRIANGLES,0,rail.n);
 const fe=finT?(t-finT)/1000:-1,cl=v=>Math.max(0,Math.min(1,v)),bl=fe<0?0:cl((fe-.3)/1.6);
-XS.forEach((x,i)=>{const act=on&&i===cur&&!(i<3&&fallT[i]),sw=act?Math.sin(t*.0024)*.025:0;
+XS.forEach((x,i)=>{const act=on&&i===cur&&!(i<5&&fallT[i]),sw=act?Math.sin(t*.0024)*.025:0;
 let fall=0;const down=i<3&&fallT[i];if(down){const e=(t-fallT[i])/1000,q=cl(e/.85);fall=q*q*1.52-(q>=1?Math.max(0,Math.sin((e-.85)*14)*.06*Math.exp(-(e-.85)*5)):0)}
-const Mi=M(x,0,0,i>2?-x*.06:-x*.12+sw,i>2?0:(act?.04+Math.sin(t*.0018)*.02:.09)+fall);g.uniformMatrix4fv(U.uM,false,Mi);
-const L=i===3?GR:i===4?GA:GP;L.forEach((p,k)=>{let m=p.m;if(i===3&&bl>0&&k>=HEAD0){const a=bl*.82;m=[m[0]*(1-a)+.32*a,m[1]*(1-a)+.015*a,m[2]*(1-a)+.025*a,Math.max(m[3],.55*bl)]}mat(m,null,act?1:(i<3&&fallT[i]?.5:.72));bind(p);g.drawArrays(g.TRIANGLES,0,p.n)});
-if(i===3&&bl>0){for(let k=0;k<3;k++){const ph=((fe-.5)*.8+k*.33)%1;if(fe>.5&&fe<12){const y=.98-ph*.98,dx=.06-k*.025;g.uniformMatrix4fv(U.uM,false,mm(Mi,[.34,0,0,0,0,.5,0,0,0,0,.34,0,dx+.04,y,.04,1]));mat([.42,.01,.02,.7],[.22,0,.01]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}}
+let kn=0;if(i===3&&fallT[3]){const q=cl((t-fallT[3])/1100);kn=q*q*(3-2*q)}
+const rc=i===6&&bangT?Math.max(0,1-(t-bangT)/260):0;
+const Mi=mm(M(x,-.3*kn*SC,0,i>3?-x*.06:-x*.12+sw+(i===3?.25:0),i>3?-rc*.12:(act?.04+Math.sin(t*.0018)*.02:.09)+fall+kn*.22),SCM);g.uniformMatrix4fv(U.uM,false,Mi);
+const M0=mm(M(x,0,0,-x*.12+.25,0),SCM),bAmt=fallT[4]?1:(on&&cur===4?burnP:0),bY=bAmt>0?(.25+.81*bAmt)*SC:-9;
+const L=i===5?GR:i===6?GA:i===3?GV:i===4?GT:GP;L.forEach((p,k)=>{let m=p.m;
+if(i===3&&kn>0&&k>=ROSN.length-2){const c=cl((t-fallT[3])/700),a=c*c*1.5;g.uniformMatrix4fv(U.uM,false,mm(M0,mm(T4(.03,.6-.57*c*c,.27+.1*c),mm(RX(a),T4(0,-.6,-.27)))))}else g.uniformMatrix4fv(U.uM,false,Mi);
+g.uniform1f(U.uBurn,i===4&&(k===HEAD0||k===HEAD0+1)?bY:-9);
+if(i===5&&bl>0&&k>=HEAD0){const a=bl*.82;m=[m[0]*(1-a)+.32*a,m[1]*(1-a)+.015*a,m[2]*(1-a)+.025*a,Math.max(m[3],.55*bl)]}mat(m,null,act?1:(i<5&&fallT[i]?.5:.72));bind(p);g.drawArrays(g.TRIANGLES,0,p.n)});g.uniform1f(U.uBurn,-9);g.uniformMatrix4fv(U.uM,false,Mi);
+if(i===4&&bAmt>0&&bAmt<1){const ym=.25+.81*bAmt,zm=ym>.97?-.47:-.31;for(let j=0;j<5;j++){const s=.9+.45*Math.sin(t*.017+j*1.7),px=-.14+j*.07;g.uniformMatrix4fv(U.uM,false,mm(Mi,[s,0,0,0,0,s*1.5,0,0,0,0,s,0,px,ym-.815*s*1.5,zm-.27*s,1]));mat([0,0,0,0],[1.7,.85,.3]);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)}}
+if(i===6&&bf>0){g.uniformMatrix4fv(U.uM,false,mm(Mi,[1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,-.16,1.25,-.235,1]));mat([0,0,0,0],[3*bf,2.2*bf,1*bf]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
+if(i===5&&bl>0){for(let k=0;k<3;k++){const ph=((fe-.5)*.8+k*.33)%1;if(fe>.5&&fe<12){const y=.98-ph*.98,dx=.06-k*.025;g.uniformMatrix4fv(U.uM,false,mm(Mi,[.34,0,0,0,0,.5,0,0,0,0,.34,0,dx+.04,y,.04,1]));mat([.42,.01,.02,.7],[.22,0,.01]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}}
 const ps=.08+bl*bl*3.4;g.uniformMatrix4fv(U.uM,false,[ps,0,0,0,0,.05,0,0,0,0,ps*.7,0,x+.05,.014,.1,1]);mat([.4,.01,.02,.9],[.16,0,.01]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
 if(act){const s=1+lv*1.8+Math.sin(t*.02)*.06;g.uniformMatrix4fv(U.uM,false,mm(Mi,[1/s,0,0,0,0,s,0,0,0,0,1/s,0,0,.815*(1-s),.27*(1-1/s),1]));mat([0,0,0,0],[1.6,1.05,.5]);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)}
 });
 requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
-cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),i=Math.max(0,Math.min(4,Math.floor((e.clientX-r.left)/r.width*5)));cur=i;window.__choirPick&&window.__choirPick(i)});
-const clr=()=>{finT=0;fallT[0]=fallT[1]=fallT[2]=0};
-return {down(i){if(i<3&&!fallT[i])fallT[i]=performance.now()},finale(){finT=performance.now();on=false},reset:clr,set(i,p){cur=i;on=p;if(p&&((i<3&&fallT[i])||(finT&&performance.now()-finT>9000)))clr()},level(v){lv+=(v-lv)*.3;avg+=(v-avg)*.05;const n=performance.now();if(on&&cur===4&&v>.04&&v>avg*1.45&&n-lastB>240){flash=1;lastB=n}},flash:()=>flash,ok:true};
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),i=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/r.width*7)));cur=i;window.__choirPick&&window.__choirPick(i)});
+const clr=()=>{finT=0;bangT=0;burnP=0;fallT.fill(0)};
+return {prog(i,p){if(i===4&&on)burnP=Math.max(0,Math.min(1,(p-.6)/.38))},bang(){bangT=performance.now()},down(i){if(i<5&&!fallT[i])fallT[i]=performance.now()},finale(){finT=performance.now();on=false},reset:clr,set(i,p){cur=i;on=p;if(p&&((i<5&&fallT[i])||(finT&&performance.now()-finT>9000)))clr()},level(v){lv+=(v-lv)*.3;avg+=(v-avg)*.05;const n=performance.now();if(on&&cur===6&&v>.04&&v>avg*1.45&&n-lastB>240){flash=1;lastB=n}},flash:()=>flash,ok:true};
 })();
-window.__choirFinale=()=>C3.finale&&C3.finale();window.__choirDown=i=>C3.down&&C3.down(i);window.__choirPick=i=>{cur=i;play(true)};
+window.__choirFinale=()=>C3.finale&&C3.finale();window.__choirProg=(i,p)=>C3.prog&&C3.prog(i,p);window.__choirDown=i=>C3.down&&C3.down(i);window.__choirPick=i=>{cur=i;play(true)};
 $('nm5').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}"><b>${R[i]}.</b></button>`).join('');
 $('nm5').querySelectorAll('button').forEach((b,i)=>{b.appendChild(document.createTextNode(T[i]));b.onclick=()=>{cur=i;play(true)}});
 
@@ -4399,8 +4451,9 @@ function schedule(){const m=MEL[cur],beat=60/BPM[cur];while(nextT<AC.currentTime
 const ly=LY[cur];if(ly[0])sylQ.push({t:nextT,s:ly[sylI%ly.length]});sylI++;nextT+=n[1]*beat;noteI++;if(noteI%m.length===0)nextT+=beat*1.5}}
 function startTrack(){if(sched)clearInterval(sched);noteI=0;sylI=0;sylQ=[];$('lyr').innerHTML='';nextT=AC.currentTime+.08;startT=nextT;trackLen=lenOf(cur)+60/BPM[cur]*1.5;V.forEach(v=>v.st.innerHTML='');schedule();sched=setInterval(schedule,100)}
 function stopTrack(){if(sched)clearInterval(sched);sched=null;sylQ=[];if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(master.gain.value,AC.currentTime);master.gain.linearRampToValueAtTime(0,AC.currentTime+.25);setTimeout(()=>{if(!playing)master.gain.value=.45},400)}}
-const FILES=['somg1.mp3.mp3','song2.mp3.mp3','song3.mp3.mp3','song4.mp3.mp3','song5.mp3.mp3'];
+const FILES=['somg1.mp3.mp3','song2.mp3.mp3','song3.mp3.mp3','/music/sappho-atthis.mp3','/music/david-jonathas.mp3','song4.mp3.mp3','song5.mp3.mp3'];
 function sbase(){let d=document;try{if(parent!==window&&parent.document)d=parent.document}catch(e){}const sc=d.querySelector('script[src*="lazysizes.min.js"]');return sc?sc.src.replace(/lazysizes\.min\.js.*$/,''):'https://mqjkgnstfjcbtcjhuthh.supabase.co/storage/v1/object/public/photos/site/'}
+const sU=f=>/^(\/|https?:)/.test(f)?f:sbase()+f;
 const MA=(function(){try{if(parent.RQ_SHARED_AUDIO)return parent.RQ_SHARED_AUDIO()}catch(e){}return new Audio()})();if(MA.paused&&!MA.src)MA.preload='none';MA.loop=false;let retry=0;
 /* 버전 70: 노래 하나를 플레이어와 같이 써요 — 이 화면이 닫히면 붙여 둔 것들을 떼요 */
 const _ML=[];function maOn(e,f){MA['addEventListener'](e,f);_ML.push([e,f])}
@@ -4408,7 +4461,7 @@ window.__rqCleanup=function(){_ML.forEach(x=>{try{MA.removeEventListener(x[0],x[
 /* 버전 66: 노래 파일이 허락하면(CORS) 소리 크기를 직접 줄일 수 있게 준비해요 — 아이폰은 볼륨을 못 바꿔서 */
 try{fetch(sbase()+FILES[0],{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{if(r.ok&&!MA.src)MA.crossOrigin='anonymous'}).catch(()=>{})}catch(e){}
 maOn('error',()=>{if(SHARED)return;if(MA.crossOrigin&&playing){const s=MA.src;MA.removeAttribute('crossorigin');MA._cors=false;MA.src=s;const p=MA.play();p&&p.catch&&p.catch(()=>{});return}});
-maOn('error',()=>{if(SHARED||MA.crossOrigin)return;if(retry===0&&playing){retry=1;MA.src=sbase()+FILES[cur]+'.mp3';const p=MA.play();p&&p.catch&&p.catch(()=>{})}});
+maOn('error',()=>{if(SHARED||MA.crossOrigin)return;if(retry===0&&playing){retry=1;MA.src=sU(FILES[cur])+'.mp3';const p=MA.play();p&&p.catch&&p.catch(()=>{})}});
 /* 버전 53: 블로그 어디든 처음 누르면 저절로 나오고, 다른 화면과 이어서 틀어요 (플레이어와 같은 기록을 써요) */
 const KEY='mp-resume',OFF='mp-off';let seek=null,lastSave=0;
 const isOff=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
@@ -4424,12 +4477,17 @@ const srcI=()=>{let s='';try{s=decodeURIComponent(MA.currentSrc||MA.src||'')}cat
 function follow(){const i=srcI();if(i>-1)cur=i;if(!playing){playing=true;try{initAudio();startTrack()}catch(e){}}try{show()}catch(e){}}
 if(SHARED&&!MA.paused)setTimeout(follow,0);
 if(SHARED){maOn('play',()=>{if(!playing)follow()});maOn('pause',()=>{setTimeout(()=>{if(MA.paused&&playing&&!MA.ended){playing=false;try{stopTrack()}catch(e){}try{show()}catch(e){}}},350)})}
-maOn('ended',()=>{try{if(cur<3)C3.down&&C3.down(cur);if(cur===FILES.length-1)C3.finale&&C3.finale()}catch(e){}});
+/* 곡이 끝나면: 수녀는 쓰러지고, 로잘리는 무릎 꿇고, 베일은 다 타고, 도끼엔 피가 묻고, 라이플은 탕! */
+function gunshot(){try{initAudio();AC.resume&&AC.resume();const t=AC.currentTime,len=AC.sampleRate*.7|0,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,7);
+ const out=AC.createGain();out.gain.value=1;out.connect(AC.destination);const dl=AC.createDelay(1);dl.delayTime.value=.33;const fb=AC.createGain();fb.gain.value=.28;out.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(AC.destination);
+ const s=AC.createBufferSource();s.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(6000,t);lp.frequency.exponentialRampToValueAtTime(350,t+.45);const g2=AC.createGain();g2.gain.setValueAtTime(1.3,t);s.connect(lp);lp.connect(g2);g2.connect(out);s.start(t);
+ const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(32,t+.3);og.gain.setValueAtTime(1.1,t);og.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(og);og.connect(out);o.start(t);o.stop(t+.45)}catch(e){}}
+maOn('ended',()=>{try{if(cur<5)C3.down&&C3.down(cur);if(cur===5)C3.finale&&C3.finale();if(cur===6){C3.bang&&C3.bang();gunshot()}}catch(e){}});
 if(!SHARED)maOn('ended',()=>{if(cur===FILES.length-1){playing=false;try{stopTrack()}catch(e){}try{show()}catch(e){}cur=0;try{localStorage.setItem(KEY,JSON.stringify({i:0,t:0,at:Date.now()}))}catch(e){}return}cur=(cur+1)%FILES.length;try{localStorage.setItem(KEY,JSON.stringify({i:cur,t:0,at:Date.now()}))}catch(e){}play(true)});
 /* 같이 쓰는 노래가 다음 곡으로 넘어가면 성가대 표시도 따라가요 */
 maOn('loadedmetadata',()=>{const i=FILES.findIndex(f=>decodeURIComponent(MA.src||'').indexOf(f)>-1);if(i>-1&&i!==cur){cur=i;try{show()}catch(e){}}});
 addEventListener('pagehide',()=>{if(playing)savePos()});
-function realPlay(on){if(on){if(srcI()===cur&&MA.readyState>0){const p=MA.play();p&&p.catch&&p.catch(()=>{});return}retry=0;MA._cors=MA.crossOrigin==='anonymous';MA.src=sbase()+FILES[cur];const p=MA.play();p&&p.catch&&p.catch(()=>{})}else{if(seek===null)savePos();MA.pause()}}
+function realPlay(on){if(on){if(srcI()===cur&&MA.readyState>0){const p=MA.play();p&&p.catch&&p.catch(()=>{});return}retry=0;MA._cors=MA.crossOrigin==='anonymous';MA.src=sU(FILES[cur]);const p=MA.play();p&&p.catch&&p.catch(()=>{})}else{if(seek===null)savePos();MA.pause()}}
 /* 버전 66: 성당으로 들어갈 때 플레이리스트가 점점 작아지다 멈춰요 */
 let FG=null,FS=null;
 window.__rqFadeChoir=function(sec){if(!playing)return;sec=sec||3;
@@ -4524,15 +4582,15 @@ if(true)V.forEach(v=>{const f=peak(v.lo,v.hi);if(f>0){const m=69+12*Math.log2(f/
 v.hd.setAttribute('x',x.toFixed(1));v.hd.setAttribute('y',(v.y-3).toFixed(1));
 if(f>0&&stamp){sv('rect',{x:(x-1).toFixed(1),y:(v.y-2).toFixed(1),width:4,height:4},v.st);if(v.st.childNodes.length>80)v.st.removeChild(v.st.firstChild)}});
 $('bq').setAttribute('data-y',V[0].y.toFixed(1));
-C3.level(rms);
+C3.level(rms);try{C3.prog&&C3.prog(cur,MA.src&&MA.duration?MA.currentTime/MA.duration:0)}catch(e){}
 /* 버전 68: 가사는 한 칸씩 왼쪽으로 흘러가요 (겹치지 않게) */
 if(lyrAt())sylQ.length=0;else{let due=[];while(sylQ.length&&sylQ[0].t<=AC.currentTime)due.push(sylQ.shift());if(due.length>3)due=due.slice(-3);due.forEach(q=>lyrPush(q.s))}
 
 })();
 show();
-const LYL=[["Miserere mei, Deus,", "secundum magnam misericordiam tuam.", "Et secundum multitudinem miserationum tuarum,", "dele iniquitatem meam.", "Amplius lava me ab iniquitate mea,", "et a peccato meo munda me.", "Quoniam iniquitatem meam ego cognosco,", "et peccatum meum contra me est semper.", "Tibi soli peccavi, et malum coram te feci:", "ut justificeris in sermonibus tuis,", "et vincas cum judicaris.", "Ecce enim in iniquitatibus conceptus sum,", "et in peccatis concepit me mater mea.", "Ecce enim veritatem dilexisti:", "incerta et occulta sapientiae tuae manifestasti mihi.", "Asperges me hyssopo, et mundabor:", "lavabis me, et super nivem dealbabor.", "Auditui meo dabis gaudium et laetitiam:", "et exsultabunt ossa humiliata.", "Averte faciem tuam a peccatis meis,", "et omnes iniquitates meas dele.", "Cor mundum crea in me, Deus,", "et spiritum rectum innova in visceribus meis.", "Ne projicias me a facie tua,", "et spiritum sanctum tuum ne auferas a me.", "Redde mihi laetitiam salutaris tui,", "et spiritu principali confirma me.", "Docebo iniquos vias tuas,", "et impii ad te convertentur.", "Libera me de sanguinibus, Deus, Deus salutis meae,", "et exsultabit lingua mea justitiam tuam.", "Domine, labia mea aperies,", "et os meum annuntiabit laudem tuam.", "Quoniam si voluisses sacrificium, dedissem utique:", "holocaustis non delectaberis.", "Sacrificium Deo spiritus contribulatus:", "cor contritum et humiliatum, Deus, non despicies.", "Benigne fac, Domine, in bona voluntate tua Sion,", "ut aedificentur muri Jerusalem.", "Tunc acceptabis sacrificium justitiae,", "oblationes et holocausta:", "tunc imponent super altare tuum vitulos."], ["De profundis clamavi ad te, Domine;", "Domine, exaudi vocem meam.", "Fiant aures tuae intendentes", "in vocem deprecationis meae.", "Si iniquitates observaveris, Domine,", "Domine, quis sustinebit?", "Quia apud te propitiatio est;", "et propter legem tuam sustinui te, Domine.", "Sustinuit anima mea in verbo ejus:", "speravit anima mea in Domino.", "A custodia matutina usque ad noctem,", "speret Israel in Domino.", "Quia apud Dominum misericordia,", "et copiosa apud eum redemptio.", "Et ipse redimet Israel", "ex omnibus iniquitatibus ejus."], ["O vis aeternitatis,", "quae omnia ordinasti in corde tuo,", "per Verbum tuum omnia creata sunt", "sicut voluisti,", "et ipsum Verbum tuum", "induit carnem", "in formatione illa", "quae educta est de Adam.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "O quam magna est benignitas Salvatoris,", "qui omnia liberavit per incarnationem suam,", "quam divinitas exspiravit", "sine vinculo peccati.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "Gloria Patri et Filio", "et Spiritui Sancto.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt."], [], []];
+const LYL=[["Miserere mei, Deus,", "secundum magnam misericordiam tuam.", "Et secundum multitudinem miserationum tuarum,", "dele iniquitatem meam.", "Amplius lava me ab iniquitate mea,", "et a peccato meo munda me.", "Quoniam iniquitatem meam ego cognosco,", "et peccatum meum contra me est semper.", "Tibi soli peccavi, et malum coram te feci:", "ut justificeris in sermonibus tuis,", "et vincas cum judicaris.", "Ecce enim in iniquitatibus conceptus sum,", "et in peccatis concepit me mater mea.", "Ecce enim veritatem dilexisti:", "incerta et occulta sapientiae tuae manifestasti mihi.", "Asperges me hyssopo, et mundabor:", "lavabis me, et super nivem dealbabor.", "Auditui meo dabis gaudium et laetitiam:", "et exsultabunt ossa humiliata.", "Averte faciem tuam a peccatis meis,", "et omnes iniquitates meas dele.", "Cor mundum crea in me, Deus,", "et spiritum rectum innova in visceribus meis.", "Ne projicias me a facie tua,", "et spiritum sanctum tuum ne auferas a me.", "Redde mihi laetitiam salutaris tui,", "et spiritu principali confirma me.", "Docebo iniquos vias tuas,", "et impii ad te convertentur.", "Libera me de sanguinibus, Deus, Deus salutis meae,", "et exsultabit lingua mea justitiam tuam.", "Domine, labia mea aperies,", "et os meum annuntiabit laudem tuam.", "Quoniam si voluisses sacrificium, dedissem utique:", "holocaustis non delectaberis.", "Sacrificium Deo spiritus contribulatus:", "cor contritum et humiliatum, Deus, non despicies.", "Benigne fac, Domine, in bona voluntate tua Sion,", "ut aedificentur muri Jerusalem.", "Tunc acceptabis sacrificium justitiae,", "oblationes et holocausta:", "tunc imponent super altare tuum vitulos."], ["De profundis clamavi ad te, Domine;", "Domine, exaudi vocem meam.", "Fiant aures tuae intendentes", "in vocem deprecationis meae.", "Si iniquitates observaveris, Domine,", "Domine, quis sustinebit?", "Quia apud te propitiatio est;", "et propter legem tuam sustinui te, Domine.", "Sustinuit anima mea in verbo ejus:", "speravit anima mea in Domino.", "A custodia matutina usque ad noctem,", "speret Israel in Domino.", "Quia apud Dominum misericordia,", "et copiosa apud eum redemptio.", "Et ipse redimet Israel", "ex omnibus iniquitatibus ejus."], ["O vis aeternitatis,", "quae omnia ordinasti in corde tuo,", "per Verbum tuum omnia creata sunt", "sicut voluisti,", "et ipsum Verbum tuum", "induit carnem", "in formatione illa", "quae educta est de Adam.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "O quam magna est benignitas Salvatoris,", "qui omnia liberavit per incarnationem suam,", "quam divinitas exspiravit", "sine vinculo peccati.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt.", "Gloria Patri et Filio", "et Spiritui Sancto.", "Et sic indumenta ipsius", "a maximo dolore abstersa sunt."], ["I loved thee once, Atthis, long ago.", "Thou loved'st another more than me,", "Scornful wert thou, none like to thee.", "Me thou forgettest — as thou wilt —", "Thou art nought to me.", "I loved thee once, Atthis, long ago.", "In the hereafter shall I be remembered,", "But thou shalt die, nor live in memory,", "For thou didst not gather the roses of Pieria;", "Alone and obscure thou shalt wander,", "Even in the house of Hades,", "Flitting among the shadowy dead.", "I loved thee once, Atthis, long ago."], ["David — Qu'on sauve Jonathas… allez… soins superflus !", "David — Je vois couler son sang ! Jonathas ne vit plus !", "Jonathas — Quelle triste voix me rappelle ?", "David — Quoi, je vous perds !", "Jonathas — Le jour que je revoi, si je ne retrouvois un Ami si fidelle,", "Jonathas — seroit encor plus funeste pour moi.", "David — Ah ! vivez.", "Jonathas — Je ne puis.", "David — David, David lui-même va céder aux transports d'une douleur extrême.", "Jonathas — Malgré la rigueur de mon sort, du moins je puis vous dire encor que je vous aime.", "David — Ciel ! Ciel ! Il est mort !", "Jamais Amour plus fidèle et plus tendre eut-il un sort plus malheureux ?", "D'une cruelle mort mes soins n'ont pû défendre l'objet le plus doux de mes yeux.", "Le Ciel avoit pû seul former de si beaux nœuds :", "Hélas ! le Ciel sans moi devoit-il le reprendre ?", "Jamais Amour plus fidèle et plus tendre eut-il un sort plus malheureux ?", "Hélas ! le Ciel sans moi devoit-il le reprendre ?"], [], []];
 /* 가사는 실제 노래 위치(재생 바)에 맞춰요. /lyrics/1.lrc ~ 5.lrc 가 있으면 그 시간표대로, 없으면 곡 길이에 맞춰 고르게 */
-const LRC=[null,null,null,null,null],LRCtry=[0,0,0,0,0];let lyrKey='';
+const LRC=[null,null,null,null,null,null,null],LRCtry=[0,0,0,0,0,0,0];let lyrKey='';
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function loadLrc(i){if(LRCtry[i])return;LRCtry[i]=1;fetch('/lyrics/'+(i+1)+'.lrc',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const out=[];
  String(t||'').split(/\r?\n/).forEach(l=>{const tx=l.replace(/\[[^\]]*\]/g,'').trim();l.replace(/\[(\d+):(\d+(?:\.\d+)?)\]/g,(m,a,b)=>{out.push([(+a)*60+(+b),tx]);return m})});
