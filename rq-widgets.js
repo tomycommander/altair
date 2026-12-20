@@ -17,16 +17,17 @@
     '.rqw-bd{display:none;border-top:1.5px solid #2e2e2e;padding:6px 18px 18px}.rqw-sw.open .rqw-bd{display:block}' +
     '.rqw-sh{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font:500 12px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;color:#e6e6e6}.rqw-sh small{font-size:12px;letter-spacing:0;color:#7c7c7c}.rqw-sh:after{content:"";flex:1;height:1px;background:#333}' +
     '.rqw-sh:before{content:"↘";letter-spacing:0;color:#bdbdbd}' +
-    '.rqw-tb{border:1.5px solid #3b3b3b}.rqw-r{display:flex}.rqw-r+.rqw-r{border-top:1.5px solid #3b3b3b}' +
-    '.rqw-c{flex:1 1 0;min-width:0;padding:14px 14px 15px}.rqw-c+.rqw-c{border-left:1.5px solid #3b3b3b}.rqw-c.w2{flex:2 1 0}' +
+    '.rqw-tb{border:1.5px solid #3b3b3b}.rqw-r{display:grid;grid-template-columns:1fr;align-items:stretch}.rqw-r.two{grid-template-columns:1fr 1fr}.rqw-r.wrap{grid-template-columns:1fr 1fr 2fr}.rqw-r+.rqw-r{border-top:1.5px solid #3b3b3b}' +
+    '.rqw-c{min-width:0;padding:14px 14px 15px;height:auto}.rqw-c+.rqw-c{border-left:1.5px solid #3b3b3b}' +
     '.rqw-l{display:block;font:500 10.5px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#8f8f8f;margin-bottom:10px}.rqw-v{display:block;font:400 15px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#f2f2f2}' +
     '.rqw-ob{margin:14px 14px 15px;padding-left:14px;border-left:3px solid #d62a2a}.rqw-ob .rqw-l{color:#e03b3b}' +
     '.rqw-qa{border:1.5px solid #3b3b3b;padding:16px 14px}.rqw-qi{display:flex;gap:14px}.rqw-qi+.rqw-qi{margin-top:16px;padding-top:16px;border-top:1.5px dashed #3e3e3e}' +
     '.rqw-mk{flex:none;width:26px;height:26px;display:grid;place-items:center;font:700 13px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-mk.q{background:#d32727}.rqw-mk.a{border:1.5px solid #cfcfcf}' +
-    '.rqw-qq{font:700 15.5px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-aa{font:400 15px/1.65 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#e2e2e2}' +
-    '@media (max-width:420px){.rqw-hd{padding:14px 12px 14px 14px;gap:10px}.rqw-ti{font-size:15.5px}.rqw-on{font-size:10px;letter-spacing:.14em}.rqw-bd{padding:4px 12px 14px}.rqw-c{padding:12px 11px 13px}.rqw-v{font-size:14px}.rqw-r.wrap{flex-wrap:wrap}.rqw-r.wrap .rqw-c.w2{flex-basis:100%;border-left:0;border-top:1.5px solid #3b3b3b}}' +
+    '.rqw-ak{display:block;margin-top:6px;font-size:12.5px;line-height:1.6;color:#9a9a9a}.rqw-qq{font:700 15.5px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff}.rqw-aa{font:400 15px/1.65 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#e2e2e2}' +
+    '@media (max-width:420px){.rqw-hd{padding:14px 12px 14px 14px;gap:10px}.rqw-ti{font-size:15.5px}.rqw-on{font-size:10px;letter-spacing:.14em}.rqw-bd{padding:4px 12px 14px}.rqw-c{padding:12px 11px 13px}.rqw-v{font-size:14px}.rqw-r.wrap{grid-template-columns:1fr 1fr}.rqw-r.wrap .rqw-c.w2{grid-column:1/-1;border-left:0;border-top:1.5px solid #3b3b3b}}' +
     /* *지문* — 별표로 감싼 글은 별표만 지우고 본문과 같은 검정 글씨로 */
-    '.article-content .rq-nar{color:inherit!important;font-style:normal}';
+    '.article-content .rq-nar{color:inherit!important;font-style:normal}' +
+    '.article-content .rq-tr{display:block;font-size:12.5px;line-height:1.6;margin-top:1px;color:#6a5a44;text-indent:0}html:not(.bp-on) .article-content .rq-tr{color:inherit;opacity:.62}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(v) { return String(v || '').replace(/^\{+|\}+$/g, '').trim(); }
   function draw(w) {
@@ -39,10 +40,10 @@
     var h = '<div class="rqw-box"><div class="rqw-hd"><span class="rqw-ic"></span><span class="rqw-tt"><span class="rqw-ep">EPISODE ' + esc(ep || '—') + '</span><span class="rqw-ti">' + esc(A('episodetitle')) + '</span></span><span class="rqw-on">ONLINE</span><span class="rqw-tg" role="button" aria-label="열기"><i></i><i></i></span></div><div class="rqw-bd">';
     if (st || A('objective')) h += '<div class="rqw-sh">STATUS <small>현재 상황</small></div><div class="rqw-tb">' + (st ? '<div class="rqw-r wrap">' + st + '</div>' : '') +
       (A('objective') ? '<div class="rqw-r"><div class="rqw-ob"><span class="rqw-l">OBJECTIVE</span><span class="rqw-v">' + esc(A('objective')) + '</span></div></div>' : '') + '</div>';
-    if (A('npcoutfit') || A('pcoutfit')) h += '<div class="rqw-sh">OUTFIT <small>의상착의</small></div><div class="rqw-tb"><div class="rqw-r">' + cell('NPC', A('npcoutfit') || '—') + cell('PC', A('pcoutfit') || '—') + '</div></div>';
+    if (A('npcoutfit') || A('pcoutfit')) h += '<div class="rqw-sh">OUTFIT <small>의상착의</small></div><div class="rqw-tb"><div class="rqw-r two">' + cell('NPC', A('npcoutfit') || '—') + cell('PC', A('pcoutfit') || '—') + '</div></div>';
     if (A('anonq') || A('npca')) h += '<div class="rqw-sh">Q&amp;A <small>랜덤 Q&amp;A</small></div><div class="rqw-qa">' +
       (A('anonq') ? '<div class="rqw-qi"><span class="rqw-mk q">Q</span><div><span class="rqw-l">RANDOM</span><div class="rqw-qq">' + esc(A('anonq')) + '</div></div></div>' : '') +
-      (A('npca') ? '<div class="rqw-qi"><span class="rqw-mk a">A</span><div><span class="rqw-l">' + esc(npc || 'NPC') + '</span><div class="rqw-aa">' + esc(A('npca')) + '</div></div></div>' : '') + '</div>';
+      (A('npca') ? '<div class="rqw-qi"><span class="rqw-mk a">A</span><div><span class="rqw-l">' + esc(npc || 'NPC') + '</span><div class="rqw-aa">' + (function (v) { var m = v.match(/^([\s\S]*?)\s*\(([^()]*[가-힣][^()]*)\)\s*$/); return m ? esc(m[1]) + '<span class="rqw-ak">' + esc(m[2]) + '</span>' : esc(v); })(A('npca')) + '</div></div></div>' : '') + '</div>';
     h += '</div></div>';
     w.className = (w.className ? w.className + ' ' : '') + 'rqw-sw';
     w.innerHTML = h;
@@ -51,11 +52,20 @@
     w.querySelector('.rqw-hd').style.cursor = 'pointer';
   }
   /* *지문*: 별표 사이 글을 지문 모양으로 (HTML 칸·인용·표 안은 건드리지 않아요) */
+  /* "대사"(번역) → 괄호를 지우고 번역은 아래 줄에 작게 */
+  function trans(p) {
+    if (p.__rqTr) return; p.__rqTr = 1;
+    if (!/["“”]/.test(p.textContent)) return;
+    var h = p.innerHTML, m = h.match(/^([\s\S]*?)\s*\(([^()<>]*[가-힣][^()<>]*)\)((?:\s|<br\s*\/?>|<\/span>)*)$/);
+    if (!m) return;
+    p.innerHTML = m[1] + '<span class="rq-tr" data-rqc="1">' + m[2] + '</span>' + m[3];
+  }
   function narr(root) {
     [].slice.call(root.querySelectorAll('p, li, div')).forEach(function (p) {
       if (p.__rqNar || p.closest('.rq-html, .rqw-sw, blockquote, table, pre, code, .rqa-ed')) return;
       if (p.querySelector('p, div, li, img, iframe')) return;
       p.__rqNar = 1;
+      try { trans(p); } catch (e) {}
       var tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), ns = [], t; while ((t = tw.nextNode())) if (t.nodeValue.indexOf('*') >= 0) ns.push(t);
       /* 한 글자 노드 안에서 *…* 짝이 맞는 것 */
       ns.forEach(function (n) {

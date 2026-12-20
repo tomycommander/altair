@@ -82,6 +82,7 @@
 
 - 글 HTML 칸의 <statuswidget episodeno episodetitle date time location objective npcname npcoutfit pcoutfit anonq npca> → rq-widgets.js가 글 화면에서 티팟(teapotchat) 상태창과 같은 검정 패널로 그림: 접힌 머리줄(빨간 십자 · EPISODE n · 제목 · ● ONLINE · [+]) → 누르면 STATUS 현재 상황(DATE|TIME|LOCATION, 빨간 줄 OBJECTIVE) · OUTFIT 의상착의(NPC|PC) · Q&A 랜덤 Q&A(빨간 Q RANDOM / 테두리 A npcname). 책장 잉크색 고정은 data-rqc로 빠져나감. 글쓰기 창 안에선 안 그림. HTML 칸 안 <script>도 글 화면에서 실행.
 - *지문*: 글 화면에서 별표로 감싼 글은 별표만 지우고 본문과 같은 검정 글씨(.rq-nar, color:inherit)로. HTML 칸·인용·표 안은 안 건드림. 글 원문(DB)은 그대로.
+- "대사"(번역): 글 화면에서 따옴표 대사 뒤 괄호 속 한국어는 괄호를 지우고 아래 줄에 작게(.rq-tr). 상태창 A 답도 같은 방식. 상태창 표는 grid(아이폰 사파리에서 flex로 칸이 길게 늘어나던 버그 고침).
 - 글 아래 댓글 없앰(댓글 칸·댓글 단추·목록 불러오기 모두). rq-content.css에도 숨김.
 
 ## 보류·안 하기로 한 것
