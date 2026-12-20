@@ -10,9 +10,10 @@
     '.rqw-tt{flex:1;min-width:0}.rqw-ep{display:block;font:500 11px/1.2 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.22em;color:#bdbdbd;margin-bottom:5px}' +
     '.rqw-ti{display:block;font:700 17px/1.35 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:#fff;letter-spacing:-.01em}' +
     '.rqw-on{flex:none;font:500 11px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#cfcfcf;display:flex;align-items:center;gap:7px}.rqw-on:before{content:"";width:7px;height:7px;border-radius:50%;background:#d62a2a;box-shadow:0 0 6px rgba(214,42,42,.6)}' +
-    '.rqw-tg{flex:none;width:36px;height:36px;border:1.5px solid #6a6a6a;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;margin-left:4px;-webkit-tap-highlight-color:transparent}' +
-    '.rqw-tg:before,.rqw-tg:after{content:"";grid-area:1/1;width:16px;height:1.5px;background:#d62a2a;transition:transform .25s}.rqw-tg:after{transform:rotate(90deg)}' +
-    '.rqw-sw.open .rqw-tg:before{transform:rotate(45deg)}.rqw-sw.open .rqw-tg:after{transform:rotate(135deg)}' +
+    '.rqw-tg{flex:none;position:relative;display:block;width:36px;height:36px;border:1.5px solid #6a6a6a;margin-left:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.rqw-tg i{position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:#d62a2a;transition:transform .25s;-webkit-transition:-webkit-transform .25s}' +
+    '.rqw-tg i+i{transform:rotate(90deg);-webkit-transform:rotate(90deg)}' +
+    '.rqw-sw.open .rqw-tg i{transform:rotate(45deg);-webkit-transform:rotate(45deg)}.rqw-sw.open .rqw-tg i+i{transform:rotate(-45deg);-webkit-transform:rotate(-45deg)}' +
     '.rqw-bd{display:none;border-top:1.5px solid #2e2e2e;padding:6px 18px 18px}.rqw-sw.open .rqw-bd{display:block}' +
     '.rqw-sh{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font:500 12px/1 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;color:#e6e6e6}.rqw-sh small{font-size:12px;letter-spacing:0;color:#7c7c7c}.rqw-sh:after{content:"";flex:1;height:1px;background:#333}' +
     '.rqw-sh:before{content:"↘";letter-spacing:0;color:#bdbdbd}' +
@@ -35,7 +36,7 @@
     var A = function (k) { return clean(w.getAttribute(k)); }, ep = A('episodeno'), npc = A('npcname');
     var cell = function (l, v, c) { return v ? '<div class="rqw-c' + (c ? ' ' + c : '') + '"><span class="rqw-l">' + l + '</span><span class="rqw-v">' + esc(v) + '</span></div>' : ''; };
     var st = cell('DATE', A('date')) + cell('TIME', A('time')) + cell('LOCATION', A('location'), 'w2');
-    var h = '<div class="rqw-box"><div class="rqw-hd"><span class="rqw-ic"></span><span class="rqw-tt"><span class="rqw-ep">EPISODE ' + esc(ep || '—') + '</span><span class="rqw-ti">' + esc(A('episodetitle')) + '</span></span><span class="rqw-on">ONLINE</span><button type="button" class="rqw-tg" aria-label="열기"></button></div><div class="rqw-bd">';
+    var h = '<div class="rqw-box"><div class="rqw-hd"><span class="rqw-ic"></span><span class="rqw-tt"><span class="rqw-ep">EPISODE ' + esc(ep || '—') + '</span><span class="rqw-ti">' + esc(A('episodetitle')) + '</span></span><span class="rqw-on">ONLINE</span><span class="rqw-tg" role="button" aria-label="열기"><i></i><i></i></span></div><div class="rqw-bd">';
     if (st || A('objective')) h += '<div class="rqw-sh">STATUS <small>현재 상황</small></div><div class="rqw-tb">' + (st ? '<div class="rqw-r wrap">' + st + '</div>' : '') +
       (A('objective') ? '<div class="rqw-r"><div class="rqw-ob"><span class="rqw-l">OBJECTIVE</span><span class="rqw-v">' + esc(A('objective')) + '</span></div></div>' : '') + '</div>';
     if (A('npcoutfit') || A('pcoutfit')) h += '<div class="rqw-sh">OUTFIT <small>의상착의</small></div><div class="rqw-tb"><div class="rqw-r">' + cell('NPC', A('npcoutfit') || '—') + cell('PC', A('pcoutfit') || '—') + '</div></div>';
@@ -47,9 +48,7 @@
     w.innerHTML = h;
     /* 책장(양피지) 글은 모든 글씨를 잉크색으로 고정하는데, data-rqc가 붙은 것은 빼 줘요 → 상태창 색 그대로 */
     w.setAttribute('data-rqc', '1'); [].slice.call(w.querySelectorAll('*')).forEach(function (e) { e.setAttribute('data-rqc', '1'); });
-    var tg = w.querySelector('.rqw-tg'), hd = w.querySelector('.rqw-hd');
-    hd.style.cursor = 'pointer';
-    hd.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var o = w.classList.toggle('open'); tg.setAttribute('aria-label', o ? '닫기' : '열기'); });
+    w.querySelector('.rqw-hd').style.cursor = 'pointer';
   }
   /* *지문*: 별표 사이 글을 지문 모양으로 (HTML 칸·인용·표 안은 건드리지 않아요) */
   function narr(root) {
@@ -87,6 +86,11 @@
     for (var i = 0; i < c.length; i++) { [].slice.call(c[i].querySelectorAll('statuswidget')).forEach(draw); runScripts(c[i]); if (!(c[i].closest && c[i].closest('.rqa-ed'))) narr(c[i]); }
   }
   function css() { if (document.getElementById('rqwCss') || !document.head) return; var st = document.createElement('style'); st.id = 'rqwCss'; st.textContent = CSS; document.head.appendChild(st); }
+  /* [+] 열고 닫기: 문서 전체에서 한 번만 받아요 (책장 꾸밈이 칸을 옮기거나 복사해도 계속 작동) */
+  function tog(e) { var hd = e.target && e.target.closest && e.target.closest('.rqw-hd'); if (!hd) return; var w = hd.closest('.rqw-sw'); if (!w) return;
+    e.preventDefault(); e.stopPropagation(); if (e.type === 'touchend') w.__rqT = Date.now(); else if (w.__rqT && Date.now() - w.__rqT < 600) return;
+    var o = w.classList.toggle('open'); var b = w.querySelector('.rqw-tg'); if (b) b.setAttribute('aria-label', o ? '닫기' : '열기'); }
+  document.addEventListener('click', tog, true); document.addEventListener('touchend', tog, { capture: true, passive: false });
   css(); scan();
   var t = 0; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { css(); scan(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { css(); scan(); });
