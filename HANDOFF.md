@@ -64,6 +64,10 @@
 - 악보 위치는 노래 재생 바(MA.currentTime)를 따라감 — 바를 옮기면 그 구간 음을 성가 가락(MEL)대로 미리 채워 그림(staffFill).
 - 새로고침 빨라지게: index/404가 첫 화면(home)은 localStorage 'rq-boot-home'에 받아 둔 글 목록으로 바로 그리고 새 목록은 뒤에서 받아 둠. 십자가 화면(stage)은 스킨 스크립트·글꼴을 안 기다리고 바로 시작.
 
+- 방명록(/guestbook): 맨 위에 PS1 고해실(confess.html?inline)이 바로 박혀 뜸(고해하기 단추 없음). confiteor → 숨긴 글쓰기 칸으로 등록(MEA CULPA 효과 그대로) → 고해실에 confess-ok/err 알림, 화면은 안 꺼지고 다음 고해 대기. sortir 자리는 lire(아래 글로 내려감).
+- 방명록 글 칸 = '자막 띠'(C안): 검은 띠 위아래 금줄, 이름 빨강 "Sœur 이름 :", 냥이 답글은 붉은 띠·금색 이름. 도트 글씨 Galmuri. CSS는 gb.js 안(rqps-css)에 있음.
+- ✎ scriptorium 단추가 rosarium 목록 단추와 겹치던 것: 목록 단추 옆에 붙고, 자리가 없으면 retour 아래 줄로(5개 템플릿 공통).
+
 ## 보류·안 하기로 한 것
 - 공지 페이지 새 디자인: 시안 6개 만들었지만 고르지 않음.
 - 사이트 전체 PS1 스타일, 플레이리스트 PS2·캠코더·중세 시안: 사용자가 별로라고 해서 안 함.

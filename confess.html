@@ -230,14 +230,20 @@ setTimeout(()=>{fade.style.opacity=0;box.classList.add('on');type('« Parle, mon
 if(Q.has('still'))fade.style.transition='none',fade.style.opacity=0;
 let ADMIN=false;
 const mns=[...document.querySelectorAll('#box .mn')];mns.forEach(b=>{const on=()=>{mns.forEach(x=>x.classList.toggle('sel',x===b))};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('touchstart',on,{passive:true});});
+const INL=Q.has('inline'),goB=document.getElementById('go'),outB=document.getElementById('out');
+/* 방명록 맨 위에 박혀 있을 때: sortir 대신 lire(아래 고해 읽기), 보내도 화면이 꺼지지 않고 다음 고해를 기다려요 */
+if(INL){outB.textContent='lire';outB.title='고해 읽기';}
+let wait=false;
+function again(){wait=false;goB.disabled=false;redT=0;red=0;}
 addEventListener('message',e=>{const d=e.data||{};if(d.rq==='confess-init'){ADMIN=!!d.admin;box.classList.toggle('admin',ADMIN);}
- if(d.rq==='confess-err'){document.getElementById('msg').textContent=d.msg||'등록이 안 됐어요';}});
+ if(d.rq==='confess-ok'&&INL){document.getElementById('tx').value='';document.getElementById('sc').checked=false;setTimeout(()=>{again();type('« Va en paix, mon enfant. »','평안히 가거라, 아이야.');},1200);}
+ if(d.rq==='confess-err'){document.getElementById('msg').textContent=d.msg||'등록이 안 됐어요';if(INL){again();type('« Parle, mon enfant. Je t\'écoute. »','말하거라, 아이야. 듣고 있다.');}}});
 try{parent.postMessage({rq:'confess-ready'},'*')}catch(e){}
 function out(){alive=false;try{parent.postMessage({rq:'confess-close'},'*')}catch(e){}}
-document.getElementById('out').onclick=()=>{fade.style.opacity=1;setTimeout(out,700)};
-document.getElementById('go').onclick=()=>{
+outB.onclick=()=>{if(INL){try{parent.postMessage({rq:'confess-down'},'*')}catch(e){}return;}fade.style.opacity=1;setTimeout(out,700)};
+goB.onclick=()=>{if(wait)return;
  const nm=document.getElementById('nm').value.trim(),pw=document.getElementById('pw').value,tx=document.getElementById('tx').value.trim(),sc=document.getElementById('sc').checked,msg=document.getElementById('msg');
  if(!tx||(!ADMIN&&(!nm||!pw))){msg.textContent=ADMIN?'고해 내용을 써 주세요':'이름·비밀번호·고해 내용을 모두 써 주세요';return;}
- msg.textContent='';redT=performance.now();type('« Ego te absolvo… »','내가 너를 사하노라…',()=>{setTimeout(()=>{fade.style.opacity=1;setTimeout(()=>{alive=false;try{parent.postMessage({rq:'confess-send',name:nm,pw:pw,body:tx,secret:sc},'*')}catch(e){}},900)},700)});};
+ msg.textContent='';redT=performance.now();wait=true;goB.disabled=true;type('« Ego te absolvo… »','내가 너를 사하노라…',()=>{if(INL){setTimeout(()=>{try{parent.postMessage({rq:'confess-send',name:nm,pw:pw,body:tx,secret:sc},'*')}catch(e){}},500);return;}setTimeout(()=>{fade.style.opacity=1;setTimeout(()=>{alive=false;try{parent.postMessage({rq:'confess-send',name:nm,pw:pw,body:tx,secret:sc},'*')}catch(e){}},900)},700)});};
 })();
 </script></body></html>

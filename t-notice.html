@@ -6195,8 +6195,14 @@ if (!document.getElementById('rqaPill')) {
 var b = document.createElement('button'); b.id = 'rqaPill'; b.type = 'button'; b.innerHTML = '<b>✎</b>scriptorium';
 b.onclick = function () { A.list(); };
 document.body.appendChild(b);
-(function place() { var r = document.getElementById('rqBack'); b.style.left = r ? (r.getBoundingClientRect().right + 8) + 'px' : 'calc(12px + env(safe-area-inset-left))'; })();
-setTimeout(function () { var r = document.getElementById('rqBack'); if (r) b.style.left = (r.getBoundingClientRect().right + 8) + 'px'; }, 800);
+/* 자리: retour 옆, 'rosarium 목록' 단추가 있으면 그 옆. 화면이 좁아 넘치면 retour 아래 줄로 */
+var place = function () { var r = document.getElementById('rqBack'), n = document.getElementById('rqNavBtn'), a = n && n.getBoundingClientRect().width ? n : r;
+if (!a || !a.getBoundingClientRect().width) { b.style.left = 'calc(12px + env(safe-area-inset-left))'; b.style.top = ''; return; }
+var q = a.getBoundingClientRect(), L = Math.round(q.right + 8);
+if (L + b.offsetWidth > (document.documentElement.clientWidth || window.innerWidth) - 8) { var s = (r || a).getBoundingClientRect(); b.style.left = Math.round(s.left) + 'px'; b.style.top = Math.round(s.bottom + 8) + 'px'; }
+else { b.style.left = L + 'px'; b.style.top = ''; } };
+place(); var pn = 0, pi = setInterval(function () { place(); if (++pn > 30) clearInterval(pi); }, 400);
+window.addEventListener('load', place); window.addEventListener('resize', place); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 }
 var m = location.search.match(/[?&]rqp=(\d+)/);
 if (m && !document.getElementById('rqaPost')) {
