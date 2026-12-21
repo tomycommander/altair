@@ -122,15 +122,19 @@ window.RQ_EDX = function (o, ed) {
   /* ---------- 도구줄 묶어서 화면 위에 붙이기 + 올리기·임시저장·꾸미기 접기 ---------- */
   var dock = D.createElement('div'); dock.className = 'rqx-dock'; $('.rqa-tb').before(dock);
   var act = D.createElement('div'); act.className = 'rqx-act';
-  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
+  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="이 글에 성경 책장 꾸밈을 씌울지">📖 책장 켬</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
   dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act);
   try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 꾸미기'; } } catch (e) {}
   act.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   act.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 꾸미기' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
     if (b.classList.contains('cl')) { if ((ed.textContent.trim() || (ttl && ttl.value.trim())) && !confirm('쓰던 글 창을 닫을까요?\n임시저장하지 않은 내용은 사라져요.')) return; var xb = o.querySelector('.rqa-x'); xb && xb.click(); return; }
+    if (b.classList.contains('sk')) { var mkk = ed.querySelector('[data-rq-noskin]'); if (mkk) mkk.remove(); else { var z = D.createElement('span'); z.setAttribute('data-rq-noskin', '1'); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); } skLab(); return; }
     if (b.classList.contains('dr2')) { var d0 = $('.rqa-btn.dr'); d0 && d0.click(); return; }
     if (b.classList.contains('up')) { var g = $('.rqa-btn.go'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); } } });
+  /* 글 스킨(성경 책장) 켜고 끄기 — 끄면 글 맨 앞에 보이지 않는 표시를 넣어 두고, 글 화면이 그걸 보고 꾸밈을 안 씌워요 */
+  function skLab() { var off = !!ed.querySelector('[data-rq-noskin]'), k = act.querySelector('.sk'); if (k) { k.textContent = off ? '📖 책장 끔' : '📖 책장 켬'; k.style.opacity = off ? '.55' : '1'; } }
+  skLab(); try { new MutationObserver(skLab).observe(ed, { childList: true }); } catch (e) {}
   /* 원래 단추(B·I·빨강…)도 폰에서 누를 때 고른 글자가 풀리지 않게 */
   $('.rqa-tb').addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   $('.rqa-tb').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;

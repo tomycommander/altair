@@ -3070,6 +3070,7 @@ var c = document.querySelector('.article-content');
 if (!c || document.querySelector('.protected-title') || c.dataset.bp) return;
 (function (root) { if (!root || root.querySelector('.qsw')) return; var s = root.querySelector('.qs-site'); if (!s) return; var w = document.createElement('div'); w.className = 'qsw'; s.parentNode.insertBefore(w, s); var n = s; while (n) { var nx = n.nextSibling; w.appendChild(n); if (n.nodeType === 1 && n.classList.contains('qs-stack')) break; n = nx; } })(c);
 if (c.querySelector('.qsw')) return;
+if (c.querySelector('[data-rq-noskin]')) return;   /* 글쓰기에서 '📖 책장 끔'으로 둔 글은 성경 책장 꾸밈을 안 씌워요 */
 if (document.documentElement.classList.contains('rq-prompt')) return;   /* 버전 56: 프롬프트 글은 공지처럼 심플 */   /* 버전 51: Q's sekai 프로필 글은 성경 책장 꾸밈을 안 해요 */
 var ce = document.querySelector('.article-cate');   /* 버전 49: 사진 백업 카테고리(하위 포함)는 성경 책장 꾸밈을 안 해요 */
 if (ce && window.RQ_INCAT && window.RQ_INCAT(ce.textContent)) return;
@@ -6406,7 +6407,7 @@ else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelec
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
 };
 /* 발췌 사이트에서 가져온 글쓰기 기능 (글꼴·크기·색·형광펜·가리기·정렬·인용·되돌리기·바꾸기) */
-(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=5'; sx.onload = go; document.head.appendChild(sx); } })();
+(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=7'; sx.onload = go; document.head.appendChild(sx); } })();
 o.querySelector('.f').onchange = function () {
 var fs = [].slice.call(this.files); this.value = '';
 fs.reduce(function (p, f) {
@@ -6610,5 +6611,6 @@ function run(){var c=document.querySelector('.article-content');if(!c||c.querySe
   b.onclick=function(e){e.preventDefault();e.stopPropagation();var x=el.cloneNode(true);var bb=x.querySelector('.rq-cpb');if(bb)bb.remove();copy((x.innerText||x.textContent||'').trim(),b)};el.appendChild(b)})}
 run();document.addEventListener('DOMContentLoaded',run);var tt=0;new MutationObserver(function(){clearTimeout(tt);tt=setTimeout(run,150)}).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
+<script src="/rq-chatlog.js?v=1"></script>
 </body>
 </html>
