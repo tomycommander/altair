@@ -3267,11 +3267,16 @@ body.lv-busy .bookLbl{opacity:0!important;pointer-events:none}
 #liber{position:fixed;inset:0;z-index:40;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 0,#211a18,#0a0908 70%) fixed;padding:calc(56px + env(safe-area-inset-top)) 14px calc(60px + env(safe-area-inset-bottom));visibility:hidden;opacity:0;clip-path:inset(30% 30% 30% 30%);transition:clip-path .7s cubic-bezier(.6,.05,.3,1),opacity .5s,visibility 0s .7s}
 #liber.on{visibility:visible;opacity:1;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.6,.05,.3,1),opacity .4s}
 .lv-x{position:fixed;z-index:41;top:calc(8px + env(safe-area-inset-top));right:8px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(10,9,8,.55);color:#e7ddd0;font:18px serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
-#liber.on~.lv-x{opacity:1;pointer-events:auto}
+#liber.on~.lv-x,html.lv-open .lv-x{opacity:1;pointer-events:auto}
+/* 아이패드에서 닫기(✕)가 책 화면 밑에 깔려 안 보이던 것 — 맨 위 층으로 올리고, 책 안쪽 위에도 닫기를 하나 더 둬요 */
+.lv-x{z-index:2147483000!important;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.lv-x2{position:-webkit-sticky;position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;height:0;margin:0 -6px 0 0;overflow:visible}
+.lv-x2 button{margin-top:-46px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(10,9,8,.55);color:#e7ddd0;font:18px serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#lvBook .bk,#lvBook .cv,#liber{transition-duration:.01s!important}}
 </style>
 <div id="lvBook" aria-hidden="true"><div class="bk"><canvas id="lvPx"></canvas><i class="lv-cap">liber vitae</i></div></div>
 <div id="liber" role="dialog" aria-modal="true" aria-label="Q's sekai">
+<div class="lv-x2"><button type="button" onclick="document.querySelector('.lv-x').click()" aria-label="닫기">✕</button></div>
 <div id="lvBody"><p class="lv-load">liber vitae …</p></div>
 </div>
 <button type="button" class="lv-x" onclick="closeLiber()" aria-label="닫기">✕</button>
@@ -3337,11 +3342,12 @@ const PB=PixelBook(document.getElementById('lvPx'));
 const at=(x,y,s)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;
 function from(){const m=(lbl.style.transform||'').match(/[-\d.]+/g)||[innerWidth/2,innerHeight/2];return [m[0]-innerWidth/2,m[1]-innerHeight/2]}
 const OX=()=>K.getBoundingClientRect().width*.25;
+try{new MutationObserver(()=>{if(!L.classList.contains('on'))document.documentElement.classList.remove('lv-open')}).observe(L,{attributes:true,attributeFilter:['class']})}catch(e){}
 window.openLiber=function(){if(busy||L.classList.contains('on'))return;busy=true;window.__lvLoad&&window.__lvLoad();document.body.classList.add('lv-busy');
 const [x,y]=from();PB.set(0);K.style.transition='none';K.style.transform=at(x,y,.16);B.classList.add('on');window.__bookOut=true;K.offsetWidth;const ox=OX()/.16;
 K.style.transition='';requestAnimationFrame(()=>{K.style.transform=at(-OX(),0,1)});
 setTimeout(()=>{B.classList.add('open');K.style.transform=at(0,0,1);PB.anim(0,1,1000)},780);
-setTimeout(()=>{L.scrollTop=0;L.classList.add('on');document.documentElement.style.overflow='hidden'},1900);
+setTimeout(()=>{L.scrollTop=0;L.classList.add('on');document.documentElement.classList.add('lv-open');document.documentElement.style.overflow='hidden'},1900);
 setTimeout(()=>{B.classList.remove('on','open');busy=false},2550)};
 window.closeLiber=function(){if(busy||!L.classList.contains('on'))return;busy=true;
 B.classList.add('on','open');PB.set(1);K.style.transition='none';K.style.transform=at(0,0,1);K.offsetWidth;K.style.transition='';
