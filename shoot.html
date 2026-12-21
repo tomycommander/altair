@@ -34,7 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;i
 .box button::before{content:"\25B6";position:absolute;left:28%;top:50%;margin-top:-7px;font-size:11px;color:#f0d080;animation:hh .4s steps(2) infinite alternate}
 @keyframes hh{to{transform:translateX(-4px)}}
 .box button.sub{color:#8a7a68;font-size:12px}.box button.sub::before{display:none}
-</style>
+#say{display:none!important}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -145,7 +145,7 @@ function draw(t){
 }
 /* ---------- 쏘기 ---------- */
 function pop(px,py,txt,cls){const e=document.createElement('div');e.className='pop'+(cls?' '+cls:'');e.textContent=txt;e.style.left=px*SC+'px';e.style.top=py*(innerHeight/H)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),820);}
-let sayT=0;function say(t){const s=$('say');s.innerHTML='<em>3</em>'+t;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),1800);}
+let sayT=0;function say(){return;/* 대사 안 띄워요 */}function sayOld(t){const s=$('say');s.innerHTML='<em>3</em>'+t;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),1800);}
 function ammoUI(){$('am').innerHTML=Array.from({length:MAG},(_,i)=>'<i class="'+(i<ammo?'':'e')+'"></i>').join('');}
 function fire(){
  if(!run||reloading)return;

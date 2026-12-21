@@ -32,7 +32,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;i
 .box button:hover::before,.box button:active::before,.box button:focus::before{opacity:1;animation:hh .4s steps(2) infinite alternate}
 @keyframes hh{to{transform:translateX(-4px)}}
 .box button.sub{color:#8a7a68;font-size:12px;text-align:center;padding-left:10px}.box button.sub::before{display:none}
-</style>
+#say{display:none!important}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -152,7 +152,7 @@ function render(now){
 }
 /* ---------- 쏘기 ---------- */
 function pop(px,py,txt,cls){const e=document.createElement('div');e.className='pop'+(cls?' '+cls:'');e.textContent=txt;e.style.left=(px/W*innerWidth)+'px';e.style.top=(py/H*innerHeight)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),820);}
-let sayT=0;function say(who,t){const s=$('say');s.innerHTML='<em class="'+(who==='12'?'r':'')+'">'+who+'</em>'+t;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),2000);}
+let sayT=0;function say(){return;/* 대사 안 띄워요 */}function sayOld(t){const s=$('say');s.innerHTML='<em class="'+(who==='12'?'r':'')+'">'+who+'</em>'+t;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),2000);}
 function fire(){
  if(!run||boltT>0)return;
  shots++;boom(.85);flash=1;boltT=.75;$('bolt').classList.add('on');tick(320,.1,.35);tick(520,.1,.55);
