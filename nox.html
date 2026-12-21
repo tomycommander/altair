@@ -736,8 +736,8 @@ void main(){
  vec3 ww=normalize(uTgt-uCam),uu=normalize(cross(ww,vec3(0,1,0))),vv=cross(uu,ww);
  vec3 rd=normalize(uv.x*2.*uTanV*uu+uv.y*2.*uTanV*vv+ww),ro=uCam;
  float t=.02;vec2 h=vec2(0.);
- if(uPortal>0.&&ro.z>2.4){if(rd.z>-.001){gl_FragColor=vec4(0.,0.,0.,1.);return;}t=(ro.z-2.4)/(-rd.z);}
- for(int i=0;i<140;i++){h=map(ro+rd*t);if(h.x<.0012*t)break;t+=h.x*.9;if(t>45.)break;}
+ if(uPortal>0.&&ro.z>2.4){if(rd.z>-.001){gl_FragColor=vec4(0.,0.,0.,1.);return;}t=(ro.z-2.4)/(-rd.z);vec3 hp=ro+rd*t;if(abs(hp.x)>1.4||hp.y<-.3||hp.y>5.7){gl_FragColor=vec4(0.,0.,0.,1.);return;}}   /* 문 밖 픽셀은 안 그려요 (컴퓨터 그래픽카드 부담 줄이기) */
+ for(int i=0;i<110;i++){h=map(ro+rd*t);if(h.x<.0015*t)break;t+=h.x*.92;if(t>45.)break;}
  float fk=.85+.15*sin(uT*17.)*sin(uT*7.3+1.);
  vec3 col=vec3(0.);vec3 p=ro+rd*t,n=nor(p);float m=h.y;
  vec3 alb=vec3(.3);float spec=.0,emis=0.;
@@ -770,7 +770,7 @@ void main(){
   lv=L2-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.58,.26)*1.3*fk*max(dot(n,lv),0.)/(1.+ld*ld*.9);
   lv=L3-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.6,.28)*.9*fk*max(dot(n,lv),0.)/(1.+ld*ld*1.2);
   float mw=moonAt(p);float ms=0.;
-  if(mw>0.&&p.x>-5.4){float s=(-5.5-p.x)/LM.x;float sh=1.;float tt=.08;for(int i=0;i<18;i++){float d=map(p+n*.01+LM*tt).x;if(d<.004){sh=0.;break;}tt+=max(d,.05);if(tt>s-.1)break;}
+  if(mw>0.&&p.x>-5.4){float s=(-5.5-p.x)/LM.x;float sh=1.;float tt=.08;for(int i=0;i<12;i++){float d=map(p+n*.01+LM*tt).x;if(d<.004){sh=0.;break;}tt+=max(d,.05);if(tt>s-.1)break;}
    ms=mw*sh*max(dot(n,LM),0.);}
   Lt+=vec3(.45,.56,.95)*1.25*ms;
   Lt+=vec3(.022,.024,.034)*o*(.6+.4*n.y);
@@ -789,8 +789,8 @@ void main(){
  }
  /* 달빛 기둥 + 촛불 번짐 */
  float tm=min(t,40.);float ac=0.;float dj=h1(vec3(gl_FragCoord.xy,uT))*.9;
- for(int i=0;i<22;i++){float tt=(float(i)+dj)/22.*tm;vec3 x=ro+rd*tt;if(x.x>-5.4&&x.y<9.9)ac+=moonAt(x)*(.6+.4*vn(x*1.3+vec3(0.,uT*.1,0.)));}
- col+=vec3(.42,.52,.9)*ac*tm/22.*.028;
+ for(int i=0;i<14;i++){float tt=(float(i)+dj)/14.*tm;vec3 x=ro+rd*tt;if(x.x>-5.4&&x.y<9.9)ac+=moonAt(x)*(.6+.4*vn(x*1.3+vec3(0.,uT*.1,0.)));}
+ col+=vec3(.42,.52,.9)*ac*tm/14.*.028;
  vec3 v=L1-ro;float tp=max(dot(v,rd),0.);float dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.05/(dl*dl+.05)*.18+.06*exp(-dl*.9))*fk;
  v=L2-ro;tp=max(dot(v,rd),0.);dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.02/(dl*dl+.02)*.15+.03*exp(-dl*1.3))*fk;
  v=L3-ro;tp=max(dot(v,rd),0.);dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.01/(dl*dl+.01)*.12)*fk;
@@ -832,7 +832,7 @@ function inside(){const q=inProg();const done=()=>{try{parent.postMessage({rq:'m
 /* 성당 문을 누르면 블로그 음악이 시작돼요 (이미 듣고 있으면 그대로 둬요) */
 function chant(){try{const P=window.parent;if(P===window||!P.RQ_SHARED_AUDIO)return;const au=P.RQ_SHARED_AUDIO();if(au&&!au.paused&&!au.ended&&au.src)return;
  const b=P.document.getElementById('mpPlay')||P.document.getElementById('mpPlay2');if(b)b.click();}catch(e){}}
-function enter(){if(busy)return;busy=true;chant();place();ui.style.opacity=0;cv.style.animation='none';size(.85,52000);inProg();const t0=performance.now();
+function enter(){if(busy)return;busy=true;chant();place();ui.style.opacity=0;cv.style.animation='none';size(.85,40000);inProg();const t0=performance.now();
  (function f(){A=Math.min(1,(performance.now()-t0)/5200);drawPortal();
   if(A<1)requestAnimationFrame(f);else inside()})();}
 
