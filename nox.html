@@ -829,7 +829,10 @@ function inside(){const q=inProg();const done=()=>{try{parent.postMessage({rq:'m
   gl.viewport(0,0,cv.width,cv.height);navU(q,ro,tg,tv0+(tv-tv0)*e,0);gl.drawArrays(gl.TRIANGLES,0,3);
   let fo=b>.84?(b-.84)/.16:0;if(skip)fo=Math.max(fo,Math.min(1,(now-skip)/350));fade.style.opacity=fo;
   if(b<1&&!(skip&&now-skip>380))requestAnimationFrame(f);else{fade.style.opacity=1;removeEventListener('pointerdown',tap);done()}})();}
-function enter(){if(busy)return;busy=true;place();ui.style.opacity=0;cv.style.animation='none';size(.85,52000);inProg();const t0=performance.now();
+/* 성당 문을 누르면 블로그 음악이 시작돼요 (이미 듣고 있으면 그대로 둬요) */
+function chant(){try{const P=window.parent;if(P===window||!P.RQ_SHARED_AUDIO)return;const au=P.RQ_SHARED_AUDIO();if(au&&!au.paused&&!au.ended&&au.src)return;
+ const b=P.document.getElementById('mpPlay')||P.document.getElementById('mpPlay2');if(b)b.click();}catch(e){}}
+function enter(){if(busy)return;busy=true;chant();place();ui.style.opacity=0;cv.style.animation='none';size(.85,52000);inProg();const t0=performance.now();
  (function f(){A=Math.min(1,(performance.now()-t0)/5200);drawPortal();
   if(A<1)requestAnimationFrame(f);else inside()})();}
 
