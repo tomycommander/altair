@@ -92,6 +92,8 @@
 
 - 성가대 플레이리스트 7곡: i~iii 수녀, iv 'I loved thee once, Atthis'(Bantock, Sappho II) = 배교한 로잘리(은발·목에 밧줄·끊어진 묵주·거꾸로 된 십자가), v 'Qu'on sauve Jonathas'(Charpentier, David et Jonathas V-4) = 난간에 걸린 베일+묵주·군번줄, vi 도끼, vii 라이플. 새 곡 파일은 깃허브 /music/ (sappho-atthis.mp3, david-jonathas.mp3), 가사 시간표는 /lyrics/4.lrc·5.lrc(대략 맞춘 것, 어긋나면 시간만 고치면 됨). 곡이 끝나면: 수녀 쓰러짐, 로잘리 무릎 꿇고 초 떨어뜨림, 베일은 곡 60%부터 불붙어 끝나면 다 탐, 도끼 피, 라이플 탕!(합성음+섬광). 다섯 템플릿에 같은 코드.
 
+- 플레이리스트 1번 = 쿠프랭 Leçons de ténèbres(베르사유 왕실 예배당 공연 녹음, 앞 인트로 36초·끝 박수 잘라 64분, 모노 80k로 줄임, /music/lecons-tenebres.mp3, 가사 없음). De Profundis는 뺐어요. 순서: Leçons · Miserere · O vis · Sappho · David · Hymne · Nice Shot. 섬에서 성당 문을 누르면 노래가 멈춰 있을 때만 이 곡이 시작돼요(nox.html chant()).
+
 ## 보류·안 하기로 한 것
 - 공지 페이지 새 디자인: 시안 6개 만들었지만 고르지 않음.
 - 사이트 전체 PS1 스타일, 플레이리스트 PS2·캠코더·중세 시안: 사용자가 별로라고 해서 안 함.
