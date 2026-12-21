@@ -5490,7 +5490,10 @@ requestAnimationFrame(rain)})();
 /* 잠깐 스치는 그림자 */
 [700,2300,3400].forEach(ms=>setTimeout(()=>{SHF=1;setTimeout(()=>SHF=0,90)},ms));
 /* 버전 75: 마지막 '하느님, 어찌하여…' 화면은 없앴어요 — 기도가 끝나면 바로 메인으로 */
-setTimeout(()=>{try{bgm.pause();window.__bs&&window.__bs.stop()}catch(e){}try{parent.location.href=HOME}catch(e){location.href=HOME}},4000)}
+setTimeout(()=>{try{bgm.pause();window.__bs&&window.__bs.stop()}catch(e){}
+/* 새로고침하지 않고 십자가(베일) 화면으로 바로 돌아가요 */
+try{const P=parent;if(P!==window&&P.__RQ_CHAPEL){try{P.__RQ_LBS&&P.__RQ_LBS.stop();P.__RQ_LBS=null}catch(e){}P.location.hash='veil';setTimeout(()=>{try{P.history.replaceState(null,'','/')}catch(e){}},80);return}}catch(e){}
+try{parent.location.href=HOME}catch(e){location.href=HOME}},4000)}
 const t0=performance.now();let band=-1,bandT=0;
 const tcEl=document.getElementById('tc');setTimeout(()=>document.getElementById('cap').classList.add('on'),1200);setTimeout(()=>document.getElementById('cap').classList.remove('on'),7500);
 const TOFF=+(new URLSearchParams(location.search).get('t')||0);
