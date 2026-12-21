@@ -965,7 +965,7 @@ on('pause', playing);
 on('timeupdate', tick);
 on('loadedmetadata', tick);
 on('loadstart', function () { var i = srcIdx(); if (i > -1 && i !== idx) { idx = i; try { show(); } catch (e) {} } });   /* 버전 70: 다른 곳에서 곡이 바뀌어도 따라가요 */
-if (!HOST) on('ended', function () { var i = srcIdx(); if (i > -1) idx = i; load(idx + 1); audio.play(); });
+if (!HOST) on('ended', function () { if (audio.__rqAdv && Date.now() - audio.__rqAdv < 2500) return; audio.__rqAdv = Date.now(); var i = srcIdx(); if (i > -1) idx = i; load(idx + 1); audio.play(); });   /* 다음 곡으로 한 번만 넘어가요 (두 번 넘어가 한 곡씩 건너뛰던 것 고침) */
 
 /* 버전 28: 다른 화면으로 넘어가도 끊긴 곳부터 이어서 틀어요 (30분 안에 다시 들어오면) */
 var KEY = 'mp-resume', seekTo = null, lastSave = 0;
@@ -4156,17 +4156,18 @@ const C3=(()=>{
 const cv=$('choir3d');let g=null;try{g=cv.getContext('webgl',{antialias:true,alpha:false})}catch(e){}
 if(!g)return {set(){},level(){},ok:false};
 const VS=`attribute vec3 p;attribute vec3 n;uniform mat4 uPV,uM;varying vec3 vP,vN;void main(){vec4 w=uM*vec4(p,1.);vP=w.xyz;vN=(uM*vec4(n,0.)).xyz;gl_Position=uPV*w;}`;
-const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim,uBurn;uniform vec2 uRes;
+const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim,uBurn,uBlood,uBStr;uniform vec2 uRes;
 void main(){float bz=uBurn+.025*sin(vP.x*70.)+.018*sin(vP.x*23.+vP.z*40.);if(vP.y<bz)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;
 vec3 L=normalize(vec3(-.4,.8,.5));float df=max(dot(N,L),0.);vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.),10.+uGl*90.)*uGl;
 vec3 d=uC-vP;float r=length(d);float cd=max(dot(N,d/r),0.)*uCI/(1.+9.*r*r);
 float rim=pow(1.-max(dot(N,V),0.),3.);
 vec3 col=uBase*(.16+.62*df)*uDim+uBase*cd*uCC*2.4+sp*.35*uDim+vec3(.95,.82,.75)*rim*.22*uDim+uEm;
-vec2 q=gl_FragCoord.xy/uRes-.5;if(uBurn>-5.){float ed=vP.y-bz;col*=mix(.25,1.,smoothstep(0.,.07,ed));col+=vec3(1.,.42,.12)*smoothstep(.03,0.,ed)*1.8;}
+vec2 q=gl_FragCoord.xy/uRes-.5;if(uBStr>0.){float ci=floor(uBStr>1.5?vP.x*150.+vP.z*90.:vP.x*85.+vP.z*55.),rn=fract(sin(ci*12.9898)*43758.5453),rn2=fract(sin(ci*78.233)*24634.63);float ln=uBStr>1.5?(rn>.5?.3+.8*rn2:0.):.12+.3*rn+.12*rn2;float fr=.87-uBlood*ln*1.1;float bm=smoothstep(fr-.012,fr+.004,vP.y)*step(.001,uBlood)*step(vP.y,.9);if(uBStr<1.5)bm=max(bm,smoothstep(.05,.0,abs(vP.y-fr))*.0);float ws=pow(max(dot(N,H),0.),110.)*1.4,cw=pow(max(dot(N,normalize(normalize(uC-vP)+V)),0.),70.)*uCI*1.6;vec3 bc=vec3(.19,.003,.012)*(.25+.75*df)*uDim+vec3(.45,.0,.02)*cd*uCC*1.6+vec3(1.,.72,.7)*(ws*.9*uDim+cw*.9);bc+=vec3(.25,.0,.01)*smoothstep(.02,.0,abs(vP.y-fr))*step(.001,uBlood);col=mix(col,bc,bm*.96);}
+if(uBurn>-5.){float ed=vP.y-bz;col*=mix(.25,1.,smoothstep(0.,.07,ed));col+=vec3(1.,.42,.12)*smoothstep(.03,0.,ed)*1.8;}
 col*=1.-dot(q,q)*1.3;col=col/(1.+col*.25);gl_FragColor=vec4(col,1.);}`;
 const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw g.getShaderInfoLog(x);return x};
 const P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,VS));g.attachShader(P,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(P,0,'p');g.bindAttribLocation(P,1,'n');g.linkProgram(P);
-const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes','uBurn'].forEach(k=>U[k]=g.getUniformLocation(P,k));
+const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes','uBurn','uBlood','uBStr'].forEach(k=>U[k]=g.getUniformLocation(P,k));
 /* 회전체(선반으로 깎듯) — a0~a1 각도만 */
 function lathe(pr,seg,a0,a1){a0=a0||0;a1=a1==null?Math.PI*2:a1;const o=[],n=pr.length,N=[];
 for(let i=0;i<n;i++){const a=pr[Math.max(i-1,0)],b=pr[Math.min(i+1,n-1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;N.push([ty/l,-tx/l])}
@@ -4323,18 +4324,25 @@ const M0=mm(M(x,0,0,-x*.12+.25,0),SCM),bAmt=fallT[4]?1:(on&&cur===4?burnP:0),bY=
 const L=i===5?GR:i===6?GA:i===3?GV:i===4?GT:GP;L.forEach((p,k)=>{let m=p.m;
 if(i===3&&kn>0&&k>=ROSN.length-2){const c=cl((t-fallT[3])/700),a=c*c*1.5;g.uniformMatrix4fv(U.uM,false,mm(M0,mm(T4(.03,.6-.57*c*c,.27+.1*c),mm(RX(a),T4(0,-.6,-.27)))))}else g.uniformMatrix4fv(U.uM,false,Mi);
 g.uniform1f(U.uBurn,i===4&&(k===HEAD0||k===HEAD0+1)?bY:-9);
-if(i===5&&bl>0&&k>=HEAD0){const a=bl*.82;m=[m[0]*(1-a)+.32*a,m[1]*(1-a)+.015*a,m[2]*(1-a)+.025*a,Math.max(m[3],.55*bl)]}mat(m,null,act?1:(i<5&&fallT[i]?.5:.72));bind(p);g.drawArrays(g.TRIANGLES,0,p.n)});g.uniform1f(U.uBurn,-9);g.uniformMatrix4fv(U.uM,false,Mi);
+if(i===5&&k>=HEAD0){const q=k-HEAD0;g.uniform1f(U.uBStr,bl>0?(q>=6?1:2):0);g.uniform1f(U.uBlood,bl>0?cl((fe-.2)/12):0)}else g.uniform1f(U.uBStr,0);mat(m,null,act?1:(i<5&&fallT[i]?.5:.72));bind(p);g.drawArrays(g.TRIANGLES,0,p.n)});g.uniform1f(U.uBurn,-9);g.uniform1f(U.uBStr,0);g.uniformMatrix4fv(U.uM,false,Mi);
 if(i===4&&bAmt>0&&bAmt<1){const ym=.25+.81*bAmt,zm=ym>.97?-.47:-.31;for(let j=0;j<5;j++){const s=.9+.45*Math.sin(t*.017+j*1.7),px=-.14+j*.07;g.uniformMatrix4fv(U.uM,false,mm(Mi,[s,0,0,0,0,s*1.5,0,0,0,0,s,0,px,ym-.815*s*1.5,zm-.27*s,1]));mat([0,0,0,0],[1.7,.85,.3]);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)}}
 if(i===6&&bf>0){g.uniformMatrix4fv(U.uM,false,mm(Mi,[1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,-.16,1.25,-.235,1]));mat([0,0,0,0],[3*bf,2.2*bf,1*bf]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
-if(i===5&&bl>0){for(let k=0;k<3;k++){const ph=((fe-.5)*.8+k*.33)%1;if(fe>.5&&fe<12){const y=.98-ph*.98,dx=.06-k*.025;g.uniformMatrix4fv(U.uM,false,mm(Mi,[.34,0,0,0,0,.5,0,0,0,0,.34,0,dx+.04,y,.04,1]));mat([.42,.01,.02,.7],[.22,0,.01]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}}
-const ps=.08+bl*bl*3.4;g.uniformMatrix4fv(U.uM,false,[ps,0,0,0,0,.05,0,0,0,0,ps*.7,0,x+.05,.014,.1,1]);mat([.4,.01,.02,.9],[.16,0,.01]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
+if(i===5&&bl>0){/* 날 끝에 핏방울이 맺혔다가 떨어지고, 바닥에 고인 피가 천천히 번져요 */
+const TX=.23,TY=.615,TZ=-.158,dp=(o,sx,sy,sz)=>{g.uniformMatrix4fv(U.uM,false,mm(Mi,[sx,0,0,0,0,sy,0,0,0,0,sz,0,o[0],o[1],o[2],1]));bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)};
+const wet=[.2,.004,.012,.97],gr=cl((fe-1.2)/16);
+if(gr>0){const R=.035+.3*Math.pow(gr,.55);[[0,0,1,1],[.05,.03,.7,.8],[-.04,.05,.6,.55],[.03,-.05,.55,.7],[.1,.06,.35,.4]].forEach(([ox,oz,a,b],j)=>{const r=R*(j?Math.min(1,gr*1.4+.1):1);mat(wet,[.03,0,.004]);dp([TX+ox*Math.min(1,gr*2.2),.002+j*.0004,TZ+oz*Math.min(1,gr*2.2)],r/.05*a,.012,r/.05*b)})}
+if(fe>1.4&&fe<40){const P=fe>12?1.6:.95,ph=((fe-1.4)%P)/P,hang=.55,ft=(ph-hang)/(1-hang)*P;
+ if(ph<hang){const gq=ph/hang,s=.12+.2*gq;mat(wet,[.05,0,.006]);dp([TX,TY-.012*gq,TZ],s,s*(1+.7*gq),s)}
+ else{const y=TY-4.9*ft*ft;if(y>.01){const v=Math.min(2.2,1+9.8*ft*.35);mat(wet,[.05,0,.006]);dp([TX,y,TZ],.2/Math.sqrt(v),.2*v,.2/Math.sqrt(v))}
+  else{const sp=cl((y-.01)/-.25);mat([.26,.01,.02,.9],[.06,0,.008]);dp([TX,.006,TZ],.25+1.4*sp,.03,.25+1.4*sp);for(let n=0;n<4;n++){const a=n*1.57+fe,r2=.03+.06*sp;dp([TX+Math.cos(a)*r2,.012+.05*sp*(1-sp),TZ+Math.sin(a)*r2],.09,.09,.09)}}}}
+}
 if(act){const s=1+lv*1.8+Math.sin(t*.02)*.06;g.uniformMatrix4fv(U.uM,false,mm(Mi,[1/s,0,0,0,0,s,0,0,0,0,1/s,0,0,.815*(1-s),.27*(1-1/s),1]));mat([0,0,0,0],[1.6,1.05,.5]);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)}
 });
 requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),i=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/r.width*7)));cur=i;window.__choirPick&&window.__choirPick(i)});
 const clr=()=>{finT=0;bangT=0;burnP=0;fallT.fill(0)};
-return {prog(i,p){if(i===4&&on)burnP=Math.max(0,Math.min(1,(p-.6)/.38))},bang(){bangT=performance.now()},down(i){if(i<5&&!fallT[i])fallT[i]=performance.now()},finale(){finT=performance.now();on=false},reset:clr,set(i,p){cur=i;on=p;if(p&&((i<5&&fallT[i])||(finT&&performance.now()-finT>9000)))clr()},level(v){lv+=(v-lv)*.3;avg+=(v-avg)*.05;const n=performance.now();if(on&&cur===6&&v>.04&&v>avg*1.45&&n-lastB>240){flash=1;lastB=n}},flash:()=>flash,ok:true};
+return {prog(i,p){if(i===4&&on)burnP=Math.max(0,Math.min(1,(p-.6)/.38))},bang(){bangT=performance.now()},down(i){if(i<5&&!fallT[i])fallT[i]=performance.now()},finale(){finT=performance.now();on=false},reset:clr,revive(i){if(i<5)fallT[i]=0;if(i===4)burnP=0;if(i===5)finT=0;if(i===6)bangT=0},set(i,p){cur=i;on=p;if(p)this.revive(i)},level(v){lv+=(v-lv)*.3;avg+=(v-avg)*.05;const n=performance.now();if(on&&cur===6&&v>.04&&v>avg*1.45&&n-lastB>240){flash=1;lastB=n}},flash:()=>flash,ok:true};
 })();
 window.__choirFinale=()=>C3.finale&&C3.finale();window.__choirProg=(i,p)=>C3.prog&&C3.prog(i,p);window.__choirDown=i=>C3.down&&C3.down(i);window.__choirPick=i=>{cur=i;play(true)};
 $('nm5').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}"><b>${R[i]}.</b></button>`).join('');
@@ -4396,7 +4404,7 @@ function gunshot(){try{initAudio();AC.resume&&AC.resume();const t=AC.currentTime
  const s=AC.createBufferSource();s.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(6000,t);lp.frequency.exponentialRampToValueAtTime(350,t+.45);const g2=AC.createGain();g2.gain.setValueAtTime(1.3,t);s.connect(lp);lp.connect(g2);g2.connect(out);s.start(t);
  const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(32,t+.3);og.gain.setValueAtTime(1.1,t);og.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(og);og.connect(out);o.start(t);o.stop(t+.45)}catch(e){}}
 maOn('ended',()=>{try{if(cur<5)C3.down&&C3.down(cur);if(cur===5)C3.finale&&C3.finale();if(cur===6){C3.bang&&C3.bang();gunshot()}}catch(e){}});
-if(!SHARED)maOn('ended',()=>{if(cur===FILES.length-1){playing=false;try{stopTrack()}catch(e){}try{show()}catch(e){}cur=0;try{localStorage.setItem(KEY,JSON.stringify({i:0,t:0,at:Date.now()}))}catch(e){}return}cur=(cur+1)%FILES.length;try{localStorage.setItem(KEY,JSON.stringify({i:cur,t:0,at:Date.now()}))}catch(e){}play(true)});
+if(!SHARED)maOn('ended',()=>{if(MA.__rqAdv&&Date.now()-MA.__rqAdv<2500)return;MA.__rqAdv=Date.now();if(cur===FILES.length-1){playing=false;try{stopTrack()}catch(e){}try{show()}catch(e){}cur=0;try{localStorage.setItem(KEY,JSON.stringify({i:0,t:0,at:Date.now()}))}catch(e){}return}cur=(cur+1)%FILES.length;try{localStorage.setItem(KEY,JSON.stringify({i:cur,t:0,at:Date.now()}))}catch(e){}play(true,true)});
 /* 같이 쓰는 노래가 다음 곡으로 넘어가면 성가대 표시도 따라가요 */
 maOn('loadedmetadata',()=>{const i=FILES.findIndex(f=>decodeURIComponent(MA.src||'').indexOf(f)>-1);if(i>-1&&i!==cur){cur=i;try{show()}catch(e){}}});
 addEventListener('pagehide',()=>{if(playing)savePos()});
@@ -4416,7 +4424,7 @@ if(t&&t.closest&&t.closest('#pPlay,#pPrev,#pNext,#nm5,#choir3d,#chant,#mp2'))ret
 if(playing)return;const v=savedPos();if(v){cur=v.i;seek=v.t>1?v.t:null}play(true,true)}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,autoKick,true));
 
-function play(on,auto){if(on&&!auto){try{C3.reset&&C3.reset()}catch(e){}}playing=on;if(on){initAudio();AC.resume&&AC.resume();master.gain.value=.45;startTrack()}else stopTrack();realPlay(on);show()}
+function play(on,auto){if(on&&!auto){try{C3.revive&&C3.revive(cur)}catch(e){}}playing=on;if(on){initAudio();AC.resume&&AC.resume();master.gain.value=.45;startTrack()}else stopTrack();realPlay(on);show()}
 function show(){const t=T[cur];$('antT').innerHTML='';const b=document.createElement('b');b.textContent=t[0];$('antT').append(b,document.createTextNode(t.slice(1)));
 $('antS').textContent='Ant. '+R[cur]+' — '+(playing?'les sœurs chantent…':'en silence');$('lyr').hidden=cur>=3;
 C3.set(cur,playing);$('nm5').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===cur));
