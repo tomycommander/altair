@@ -43,7 +43,7 @@ function RQ_UNLOCK_SRC(SB, KEY, BLOG) {
 }
 RQ_UNLOCK_SRC(SB, KEY, BLOG);
 var POSTS = null;
-function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG, p_token: TOKEN }).catch(function () { return []; }); return POSTS; }
+function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG, p_token: TOKEN }).then(function (a) { return (a || []).filter(function (p) { return p.category !== '__banners'; }); }).catch(function () { return []; }); return POSTS; }   /* '__banners' = 배너칸 숨은 글, 목록엔 안 보여요 */
 
 /* ---- 카테고리 칸 (티스토리 모양 그대로) ---- */
 function catHtml(all) {

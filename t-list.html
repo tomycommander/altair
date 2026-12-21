@@ -6017,7 +6017,7 @@ if (!/^\/category(\/|$)/.test(location.pathname) || PID) return;
 var pg = +(Q.get('page') || 1); if (pg !== 1) return;   /* 새 글은 첫 쪽에 */
 var catName = ''; try { catName = decodeURIComponent(location.pathname.replace(/^\/category\/?/, '')).replace(/\+/g, ' ').split('/').pop(); } catch (e) {}
 api('rpc/list_posts_blog', { method: 'POST', body: { p_blog: BLOG } }).then(function (all) {
-var posts = (all || []).filter(function (p) { return !p.is_notice && (!catName || (p.category || '') === catName); });
+var posts = (all || []).filter(function (p) { return !p.is_notice && p.category !== '__banners' && (!catName || (p.category || '') === catName); });
 if (!posts.length) return;
 var box = document.querySelector('.search-list .list-container'); if (!box) return;
 /* 글을 띄울 티스토리 글 화면: 설정의 viewer 번호, 없으면 목록의 티스토리 글 하나를 빌려요 */
@@ -6196,6 +6196,7 @@ o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };
 rpc('admin_list_posts', { p_blog: BLOG }).then(function (rows) {
+rows = (rows || []).filter(function (r) { return r.category !== '__banners'; });   /* 배너칸 숨은 글은 방명록 아래 [✎ 배너 고치기]에서 고쳐요 */
 var L = o.querySelector('.rqa-list');
 if (!rows || !rows.length) { L.innerHTML = '<p style="color:#8a7f78">아직 쓴 글이 없어요</p>'; return; }
 L.innerHTML = rows.map(function (r) {
