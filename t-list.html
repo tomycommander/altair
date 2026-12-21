@@ -4608,36 +4608,16 @@ if(NG&&AC){NG.gain.setTargetAtTime(big?.22:.07+Math.random()*.05,AC.currentTime,
 requestAnimationFrame(f)})(0)}
 function vhsOff(){vRun=false;vc.style.display='none';sc.style.display='none';vc.classList.remove('on');if(NG&&AC){NG.gain.setTargetAtTime(0,AC.currentTime,.1);const s2=NG._src;setTimeout(()=>{try{s2.stop()}catch(e){}},500);NG=null}}
 function go(x0,y0){if(busy)return;crackle();busy=true;const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.display='block';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
-/* 버전 83: 들어가기 — 피는 화면 위에서만 흘러내려 화면 전체를 덮어요 */
-if(x0==null||!(x0>0))x0=W/2;if(y0==null||!(y0>0))y0=H*.55;
-const S=1.6,fw=Math.ceil(W/S),fh=Math.ceil(H/S),fc=document.createElement('canvas');fc.width=fw;fc.height=fh;const fx=fc.getContext('2d',{willReadFrequently:true});
-const oc=document.createElement('canvas');oc.width=fw;oc.height=fh;const ox=oc.getContext('2d');const out=ox.createImageData(fw,fh),od=out.data,hA=new Float32Array(fw*fh);
-const sp=document.createElement('canvas');sp.width=sp.height=64;{const s=sp.getContext('2d'),g=s.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');s.fillStyle=g;s.fillRect(0,0,64,64)}
-const rnd=Math.random,RV=[];
-for(let i=0;i<34;i++)RV.push({x:(i+.15+rnd()*.7)/34*fw,y0:-4,w:1.6+rnd()*3.6,sp:.55+rnd()*.7,dl:rnd()*.55,ph:rnd()*6,fq:2+Math.floor(rnd()*3)});
-
+/* 들어가기 — 피 대신, 낡은 브라운관이 꺼지듯 화면이 가로 한 줄로 접히고 → 점 하나로 사라져요 */
 const t0=performance.now();try{navigator.vibrate&&navigator.vibrate([30,60,40])}catch(e){}
-const blob=(cx,cy,r)=>fx.drawImage(sp,cx-r,cy-r,r*2,r*2);
-(function f(){const t=(performance.now()-t0)/1000;
-fx.globalCompositeOperation='source-over';fx.clearRect(0,0,fw,fh);fx.globalCompositeOperation='lighter';
-/* 위쪽 가장자리에서 배어 나오는 피 */
-const sb=Math.min(1,t/.5);for(let xx=-4;xx<fw+6;xx+=5){const r=(4+3*Math.sin(xx*.13+1)+2*Math.sin(xx*.37))*sb+t*7;blob(xx,-2,Math.max(1,r))}
-/* 핏줄기: 멈칫멈칫 내려오고, 꼬리는 가늘고 끝에 핏방울 */
-RV.forEach(q=>{const p=Math.max(0,t-q.dl)*q.sp;if(p<=0)return;const fq=6.283*q.fq,pp=p-.55*Math.sin(p*fq)/fq,len=pp*fh*.85*(1+p*.7);
-const yh=q.y0+len;for(let yy=q.y0;yy<yh;yy+=2.2){const rel=(yy-q.y0)/Math.max(1,len),cx=q.x+3*Math.sin(yy*.045+q.ph)+1.4*Math.sin(yy*.13+q.ph*2);blob(cx,yy,q.w*(1.3-.55*rel)*(1+.12*Math.sin(yy*.3+q.ph)))}
-blob(q.x+3*Math.sin(yh*.045+q.ph)+1.4*Math.sin(yh*.13+q.ph*2),yh,q.w*1.9)});
-const id=fx.getImageData(0,0,fw,fh).data;
-/* 버전 83: 위에서 내려오는 피의 막 — 아래 가장자리가 울퉁불퉁하게 흘러내려 화면을 덮어요 */
-const lk=Math.min(1,Math.max(0,(t-.2)/2.1)),lv=fh*(-.08+1.2*lk*lk*(3-2*lk));
-for(let yy=0,i=0;yy<fh;yy++)for(let xx=0;xx<fw;xx++,i++){let h=id[i*4+3]/255;const L=lv+fh*.06*Math.sin(xx*.031+1.3)+fh*.035*Math.sin(xx*.083+t*.8)+fh*.02*Math.sin(xx*.19);let pl=Math.min(1,Math.max(0,.3+(L-yy)/9));pl=pl*pl*(3-2*pl);if(pl>=1)pl+=.07*Math.sin(xx*.045+yy*.03-t*2)+.05*Math.sin(xx*.1-yy*.06-t*3);if(pl>h)h=Math.max(h,pl);if(h>1.2)h=1.2;hA[i]=h}
-/* 젖은 광택 칠하기 */
-for(let yy=0,i=0;yy<fh;yy++)for(let xx=0;xx<fw;xx++,i++){const h=hA[i],o=i*4;if(h<.3){od[o+3]=0;continue}
-const hl=hA[xx>0?i-1:i],hr=hA[xx<fw-1?i+1:i],hu=hA[yy>0?i-fw:i],hd=hA[yy<fh-1?i+fw:i];let nx=(hl-hr)*2.2,ny=(hu-hd)*2.2,nz=1;const nl=1/Math.sqrt(nx*nx+ny*ny+1);nx*=nl;ny*=nl;nz*=nl;
-const th=Math.min(1,Math.max(0,(h-.42)/.5));let a=Math.min(1,(h-.3)/.2);a=a*a*(3-2*a);
-const df=.62+.38*Math.max(0,-.42*nx-.55*ny+.72*nz);const hv=Math.max(0,-.24*nx-.31*ny+.92*nz),spc=Math.pow(hv,60)*1.6+Math.pow(hv,9)*.06;
-const ed=a<1?.75:1;
-od[o]=Math.min(255,((128-88*th)*df*ed+255*spc));od[o+1]=Math.min(255,((10-9*th)*df+215*spc));od[o+2]=Math.min(255,((16-12*th)*df+205*spc));od[o+3]=255*a}
-ox.putImageData(out,0,0);x.clearRect(0,0,W,H);x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}x.drawImage(oc,0,0,W,H);
+(function f(){const t=(performance.now()-t0)/1000;x.clearRect(0,0,W,H);
+if(t<.22){x.fillStyle=`rgba(255,248,236,${t/.22*.6})`;x.fillRect(0,0,W,H)}
+else{x.fillStyle='#050202';x.fillRect(0,0,W,H);
+ const a=Math.min(1,(t-.22)/.38),bh=Math.max(2,H*(1-a)*(1-a)*(1-a)),c=t<.6?1:Math.max(0,1-(t-.6)/.4),bw=Math.max(4,W*c*c),al=t<1.05?1:Math.max(0,1-(t-1.05)/.7);
+ if(al>0){x.save();x.shadowColor='rgba(210,228,255,.95)';x.shadowBlur=18+30*(1-c);x.fillStyle=`rgba(246,249,255,${al})`;
+  if(bw>8){x.fillRect(W/2-bw/2,H/2-bh/2,bw,bh)}else{x.beginPath();x.arc(W/2,H/2,3+2*al,0,6.283);x.fill()}
+  x.restore();
+  if(bh>6){x.fillStyle='rgba(0,0,0,.25)';for(let yy=H/2-bh/2;yy<H/2+bh/2;yy+=3)x.fillRect(W/2-bw/2,yy,bw,1)}}}
 if(t>2.15){x.fillStyle=`rgba(5,2,2,${Math.min(1,(t-2.15)/.8)})`;x.fillRect(0,0,W,H)}
 if(t>2.7&&!gt.classList.contains('on')){gt.classList.add('on');vhsOn()}
 if(t<4.8)requestAnimationFrame(f);else{try{vhsOff()}catch(e){}try{if(parent.__RQ_CHAPEL){parent.__RQ_CHAPEL();return}}catch(e){}if(CHAPEL)location.href=CHAPEL;else{nt.style.display='flex'}}})()}
@@ -4934,7 +4914,7 @@ body.shake #cv{animation:shk .11s infinite}
 <div class="osd" id="near">— touche-le —</div><div id="mark"><b>✠</b><i></i><u></u></div><div id="end"><div class="red"></div><div class="wh"></div></div>
 <div class="osd" id="cap">Après les Complies.<small>끝기도가 끝난 뒤</small></div>
 <div class="osd" id="tc">SP 00:00:00</div>
-<div class="osd" id="dt">DEC. 6 1997</div>
+<div class="osd" id="dt">DEC. 6 2077</div>
 <script>
 (function(){
 const cv=document.getElementById('cv');
