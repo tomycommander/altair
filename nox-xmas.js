@@ -49,11 +49,11 @@
 ' r=U(r,vec2(box(p-vec3(0.,.44,-.19),vec3(.025,.035,.03)),26.));',
 ' return r;}',
 'vec2 xmasMap(vec3 p){vec2 r=vec2(1e3,0.);',
-' {vec3 c=p-vec3(.62,0.,-1.5);float b=length(c-vec3(0.,.8,0.))-.95;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xTree(c,1.08));}',
-' {vec3 c=p-vec3(1.45,0.,-2.35);float b=length(c-vec3(0.,.4,0.))-.5;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,1.));}',
-' {vec3 c=p-vec3(-.05,0.,-2.65);float b=length(c-vec3(0.,.3,0.))-.38;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,.75));}',
-' {vec3 c=p-vec3(-1.6,0.,1.7);c.xz=rot(-.35)*c.xz;float b=length(c-vec3(0.,.45,0.))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xSnowman(c));}',
-' {vec3 c=p-vec3(-.35,0.,2.85);c.xz=rot(-.7)*c.xz;float b=length(c-vec3(0.,.45,.05))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xDeer(c));}',
+' {vec3 c=p-vec3(-3.15,0.,-2.1);float b=length(c-vec3(0.,.8,0.))-.95;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xTree(c,1.08));}',
+' {vec3 c=p-vec3(-3.85,0.,-3.05);float b=length(c-vec3(0.,.4,0.))-.5;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,1.));}',
+' {vec3 c=p-vec3(-3.75,0.,-1.35);float b=length(c-vec3(0.,.3,0.))-.38;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,.75));}',
+' {vec3 c=p-vec3(-1.95,0.,.5);c.xz=rot(-.4)*c.xz;float b=length(c-vec3(0.,.45,0.))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xSnowman(c));}',
+' {vec3 c=p-vec3(-2.62,0.,-1.3);c.xz=rot(-.9)*c.xz;float b=length(c-vec3(0.,.45,.05))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xDeer(c));}',
 ' return r;}'
   ].join('\n');
 
