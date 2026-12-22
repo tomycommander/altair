@@ -107,3 +107,14 @@
 - rq-widgets.js 를 템플릿 5개에서 `?v=숫자` 로 불러옴 → rq-widgets.js 고치면 이 숫자도 바꿔야 아이폰 캐시가 안 남음.
 - 상태창 칸: height/min-height/flex 강제 초기화(!important) 추가.
 - 십자가 화면 눈: FS_WOOD·FS_LACE 에 vn()(부드러운 잡음) 추가. 나무 위 눈은 군데군데 뭉치고 가장자리 부드럽게+아래 살짝 그늘, 천 위 눈은 위 향한 주름에만 얇게 얼룩지게.
+
+## 2026-12-22 (다른 방에서 한 것 정리 — 커밋 기록 기준)
+- 섬 비석 두 개 → COUVERTURE(cover.html, 엄호 사격)·NICE SHOT(shoot.html, 사격장). 누르면 비석으로 확대되며 들어감. 두 게임 대사 말풍선은 없앰.
+- 섬 성당 문: 누르기 쉽게(범위 넓힘), 누르면 플레이리스트 음악 시작. 문 너머 성당 내부 보이고 통로로 걸어 들어감. 그래픽 부담 줄임(문 밖 픽셀 안 그림·해상도 낮춤).
+- 성당 장면: 날짜 2077, 들어갈 때 피 대신 브라운관 꺼지는 연출. 요원(사체) 누른 뒤엔 새로고침 없이 십자가 화면으로.
+- 성가대 7곡(iv Sappho II·v David et Jonathas 추가, /music/, /lyrics/4·5.lrc). 다음 곡 두 번 넘어가던 것 고침. 악보는 곡 가락 따라 성부별 선.
+- 쿠프랭 Leçons de ténèbres 넣었다가 되돌림(Revert).
+- 책(liber vitae): 아이패드에서 ✕ 안 보이던 것 고침(맨 위 층 + 책 안쪽 닫기 하나 더).
+- 방명록 맨 아래 배너칸(rq-banner.js) 올림 — 심플, 이웃 배너 세로 한 줄. (위 "보류" 메모는 옛날 것)
+- 글 안 `<chatlogwidget …>` → 폰 메신저 화면(rq-chatlog.js?v=1). 속성: devicetime, title, npcname, livename/livestatus/livelog, roomN…(chat|radio). 대화 줄 "me|23:14|영어(한국어)"·"you|…"·"date|…". ‹ 누르면 대화방 목록. 이것도 고치면 ?v= 숫자 올리기.
+- 글쓰기에 성경 책장 스킨 켜기/끄기.
