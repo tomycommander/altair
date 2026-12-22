@@ -93,19 +93,19 @@
     function ui() {
       if (box) return box;
       var st = document.createElement('style');
-      st.textContent = '#mbox{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translate(-50%,-8px);z-index:60;width:min(300px,86vw);padding:8px 8px 10px;border-radius:14px;background:rgba(12,10,10,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#efe4d2;font:15px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
+      st.textContent = '#mbox{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translate(-50%,8px);z-index:60;width:min(250px,80vw);padding:4px 4px 6px;border-radius:14px;background:rgba(12,10,10,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#efe4d2;font:italic 14px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
         '#mbox.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}' +
-        '#mbox .h{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px;font:italic 12px/1 inherit;font-family:inherit;color:#a99a86;letter-spacing:.06em}' +
-        '#mbox .h button{appearance:none;border:0;background:none;color:#a99a86;font:16px/1 serif;width:32px;height:28px;cursor:pointer}' +
+        '#mbox .h{display:flex;justify-content:flex-end;height:0}' +
+        '#mbox .h button{position:relative;z-index:1;appearance:none;border:0;background:none;color:#8d7f6e;font:13px/1 serif;width:30px;height:30px;cursor:pointer}' +
         '#mbox ol{list-style:none;margin:0;padding:0}' +
-        '#mbox li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:9px;cursor:pointer}' +
+        '#mbox li{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 30px 0 10px;border-radius:9px;cursor:pointer}' +
         '#mbox li i{width:14px;font-style:normal;color:#8d7f6e;font-size:12px;text-align:center}' +
         '#mbox li.on{background:rgba(239,228,210,.1);color:#f3c36a}#mbox li.on i{color:#f3c36a}' +
-        '#mbox .st{display:block;width:100%;margin-top:6px;appearance:none;border:1px solid rgba(239,228,210,.25);border-radius:9px;background:none;color:#efe4d2;font:14px/1 inherit;font-family:inherit;padding:10px 0;cursor:pointer}' +
+        '#mbox .st{display:block;margin:4px auto 0;appearance:none;border:0;border-radius:12px;background:rgba(239,228,210,.1);color:#efe4d2;font:13px/1 "IM Fell English",Georgia,serif;padding:7px 16px;cursor:pointer}' +
         '#mbox .st:disabled{opacity:.35}';
       document.head.appendChild(st);
       box = document.createElement('div'); box.id = 'mbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '오르골');
-      box.innerHTML = '<div class="h"><span>♪ 오르골</span><button type="button" class="x" aria-label="닫기">✕</button></div><ol>' +
+      box.innerHTML = '<div class="h"><button type="button" class="x" aria-label="닫기">✕</button></div><ol>' +
         SONGS.map(function (s, i) { return '<li data-i="' + i + '"><i>' + (i + 1) + '</i><span>' + s[1] + '</span></li>' }).join('') +
         '</ol><button type="button" class="st">■ 멈추기</button>';
       box.addEventListener('click', function (e) {

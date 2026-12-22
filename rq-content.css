@@ -59,3 +59,7 @@ html.bp-on .cz.cz.cz[data-cz=stars]{filter:none}
 
 /* 글 아래 댓글 칸·댓글 단추 숨김 */
 .article-comment,.article-rp,.rp-btn{display:none!important}
+
+/* 사진 백업 글 썸네일(글쓰기 썸네일 칸)은 목록에서만 쓰고 글에서는 안 보여요 */
+.article-content img.rq-thumb{display:none!important}
+.article-content p:has(>img.rq-thumb:only-child){display:none!important}

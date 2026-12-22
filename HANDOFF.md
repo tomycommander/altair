@@ -148,3 +148,9 @@
 ## 2026-12-23 크리스마스 노래 → 트리 오르골 (플리 화면 없앰)
 - nat-pl.js 와 템플릿의 script 태그 지움(크리스마스 플리 화면 안 씀). 템플릿 안 RQ_NAT 걸쇠 코드는 남아 있지만 RQ_NAT 가 없으면 아무 일도 안 함.
 - nox-xmas.js 에 트리 오르골: 섬 트리 위 투명 버튼(nox.html 이 내보낸 window.__noxProj/__noxBusy 로 위치). 누르면 위에 작은 오르골 창(#mbox: 곡 3개 목록·■ 멈추기·✕)이 열리고 닫힘. 곡을 누르면 재생, 곡 끝나면 다음 곡. 그동안 개인홈 노래(공유 오디오)는 멈춤.
+- 오르골 창은 화면 아래(nox illa 글씨 바로 위)에 작게: 곡 3줄 + ■ 멈추기 + 작은 ✕. nox.html 은 `/nox-xmas.js?v=3` 로 읽음(아이폰 캐시 방지, 고치면 숫자 올리기).
+
+## 2026-12-23 사진 백업(Le Reliquaire) 썸네일
+- 글쓰기 창(템플릿 5개)에 "썸네일" 칸: 카테고리가 Le Reliquaire(하위 Vitraux·Ex-voto 포함)일 때만 보임. 고른 사진은 올린 뒤 본문 맨 앞 `<p><img class="rq-thumb" src=…></p>` 로 저장(save_post 에 썸네일 칸이 없어서). 고칠 때 열면 그 img 를 빼서 썸네일 칸으로 되돌림.
+- 글에서는 rq-content.css 가 img.rq-thumb(와 그 문단)을 숨김.
+- 사진 백업 목록(buildReliquary): 목록 썸네일(p.thumb, 옛 글은 있음)이 없으면 get_post_blog 로 본문을 받아 img.rq-thumb → 없으면 첫 사진을 씀.
