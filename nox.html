@@ -68,6 +68,7 @@ font:12px/1.6 "Nanum Myeongjo",serif;color:#8d857b;margin-top:4px;letter-spacing
 <div id="tmsg"><div class="dev"><div class="top"><span>W.W TERM-12</span><span style="color:#aaa48c">R. BEAUMONT</span></div>
 <div class="scr"><div class="bar"><span>◂</span><b>✠ Altair</b><small>CH 3</small></div><div class="log" id="tlog"></div><div class="inp">메시지를 입력할 수 없는 채널입니다.</div><div class="fp"></div></div></div>
 <button class="tx" id="tmX" type="button" aria-label="닫기">✕</button></div>
+<script src="/nox-xmas.js"></script>
 <script>
 (function(){
 const cv=document.getElementById('c');const gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
@@ -75,7 +76,7 @@ const Q=new URLSearchParams(location.search);
 let SNOW=Q.has('snow')?+Q.get('snow'):1;
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;
-uniform vec2 uRes;uniform vec3 uCam,uTgt;uniform float uTanV,uGate,uSnow,uT,uPortal;
+uniform vec2 uRes;uniform vec3 uCam,uTgt;uniform float uTanV,uGate,uSnow,uT,uPortal,uMass;
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
@@ -503,7 +504,20 @@ void main(){
   vec3 lv=LP-p;float ld=length(lv);lv/=ld;float lamp=max(dot(n,lv),0.)/(1.+ld*ld*1.1);
   vec3 dv=DP-p;float dd=length(dv);dv/=dd;float door=max(dot(n,dv),0.)/(1.+dd*dd*3.);
   vec3 H=normalize(L-rd);float sp=pow(max(dot(n,H),0.),rough)*spec*s;
-  col=alb*(vec3(.62,.68,.85)*dif*1.45+vec3(.1,.11,.135)*o*(.55+.45*n.y)+vec3(1.,.62,.28)*lamp*2.4+vec3(1.,.5,.2)*door*(1.8+2.5*uGate))+sp*vec3(.6,.65,.75);
+  float mfk=.82+.18*sin(uT*13.)*sin(uT*5.7+1.3);
+  col=alb*(vec3(.62,.68,.85)*dif*1.45+vec3(.1,.11,.135)*o*(.55+.45*n.y)+vec3(1.,.62,.28)*lamp*2.4+vec3(1.,.5,.2)*door*(1.8+2.5*uGate+4.5*uMass*mfk))+sp*vec3(.6,.65,.75);
+  if(uMass>0.){/* 자정 미사: 옆벽 창문 불빛이 눈 위로 번짐 + 문 안쪽이 따뜻하게 */
+   vec3 MW=vec3(0.);for(int k=0;k<4;k++){float sx=k<2?1.:-1.;float wz=mod(float(k),2.)<.5?-.75:-2.25;vec3 wp=MP+vec3(sx*1.55,1.7,wz)*MS;vec3 wv=wp-p;float wd=length(wv);wv/=wd;MW+=vec3(1.,.55,.2)*max(dot(n,wv),0.)/(1.+wd*wd*5.);}
+   col+=alb*MW*2.2*uMass*mfk;
+   vec3 mq=(p-MP)/MS;
+   if(mq.z<-.06&&abs(mq.x)<.5&&mq.y>.3&&mq.y<2.5&&mq.z>-1.4)col+=vec3(1.,.55,.22)*(.55+.35*mfk)*uMass*smoothstep(-1.4,-.2,mq.z)*.9;
+   float side=abs(abs(mq.x)-1.3);if(side<.02&&abs(n.x)>.7&&mq.y>1.25&&mq.y<2.6){
+    for(int k=0;k<2;k++){float wz=k==0?-.75:-2.25;vec2 w=vec2(mq.z-wz,mq.y-1.75);
+     float arch=w.y<.42?abs(w.x)-.15:length(vec2(abs(w.x)+.12,w.y-.42))-.27;float win=step(arch,0.)*step(-.55,w.y);
+     float fr=smoothstep(.0,-.02,arch)*step(-.53,w.y);
+     float lead=max(step(abs(fract(w.x*14.+.5)-.5),.06),step(abs(fract(w.y*9.)-.5),.06));
+     vec3 gl=mix(vec3(1.,.6,.22),vec3(.95,.25,.12),step(.5,fract(sin(dot(floor(w*vec2(14.,9.)),vec2(12.9,78.2)))*43758.5)))*(1.25+.5*mfk);
+     col=mix(col,mix(gl,vec3(.05,.03,.02),lead*.85)*uMass,win*fr);}}}
   col+=alb*vec3(.25,.3,.42)*pow(clamp(1.+dot(n,rd),0.,1.),3.)*.8*o;
   if(BWET>0.){vec3 rf=reflect(rd,n);float fr=.05+.95*pow(1.-max(dot(n,-rd),0.),5.);vec3 env=sky(rf)*2.2+vec3(.05,.055,.07)*smoothstep(-.1,.5,rf.y);fr=max(fr,.12*BDEP);
    float lh=pow(max(dot(rf,lv),0.),260.)*14./(1.+ld*ld*.4);float mh=pow(max(dot(rf,L),0.),500.)*4.*s;float dh=pow(max(dot(rf,dv),0.),120.)*3.*(1.+uGate)/(1.+dd*dd);
@@ -522,9 +536,12 @@ void main(){
  float b4=(mod(fq.x,2.)*2.+mod(fq.y,2.)*3.-mod(fq.x,2.)*mod(fq.y,2.)*4.)/4.;col=floor(col*28.+b4)/28.;
  gl_FragColor=vec4(col,am);}`;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
-const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
+let FSX=FS;if(window.RQ_XMAS&&RQ_XMAS.on){try{const t=RQ_XMAS.patch(FS);const o=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(o,t);gl.compileShader(o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))FSX=t;else console.warn('xmas',gl.getShaderInfoLog(o));gl.deleteShader(o)}catch(e){}}
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FSX));gl.linkProgram(P);gl.useProgram(P);
 const B=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const u={};['uRes','uCam','uTgt','uTanV','uGate','uSnow','uT','uPortal'].forEach(k=>u[k]=gl.getUniformLocation(P,k));let PORTAL=0;
+const u={};['uRes','uCam','uTgt','uTanV','uGate','uSnow','uT','uPortal','uMass'].forEach(k=>u[k]=gl.getUniformLocation(P,k));let PORTAL=0;
+/* 자정 미사: 한국 시간 12/24 18시 ~ 12/25 끝, 또는 주소에 ?mass */
+const MASS=(()=>{let q=location.search;try{q+=top.location.search}catch(e){}if(/[?&]mass\b/.test(q))return 1;const k=new Date(Date.now()+9*3600e3),mo=k.getUTCMonth(),d=k.getUTCDate(),h=k.getUTCHours();return mo===11&&((d===24&&h>=18)||d===25)?1:0})();window.__rqMass=MASS;
 let TA=+(Q.get('ta')||0),A=+(Q.get('a')||0),busy=false,OY=+(Q.get('oy')||0),OP=+(Q.get('op')||0),OZ=+(Q.get('oz')||1);
 const MP=[-1.15,0,-1.35],MS=.72;
 function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
@@ -550,7 +567,7 @@ function proj(P3){const c=cam();const f=c.tg.map((v,i)=>v-c.ro[i]);const fl=Math
  const H=innerHeight;return [innerWidth/2+x/z/(2*c.tanV)*H, H/2-y/z/(2*c.tanV)*H];}
 let tileJob=0;
 function setU(tm){const c=cam();gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform3fv(u.uCam,c.ro);gl.uniform3fv(u.uTgt,c.tg);
- gl.uniform1f(u.uTanV,c.tanV);gl.uniform1f(u.uGate,ease(c.g));gl.uniform1f(u.uSnow,SNOW);gl.uniform1f(u.uPortal,PORTAL);gl.uniform1f(u.uT,tm==null?performance.now()/1000%100:tm);}
+ gl.uniform1f(u.uTanV,c.tanV);gl.uniform1f(u.uGate,ease(c.g));gl.uniform1f(u.uSnow,SNOW);gl.uniform1f(u.uPortal,PORTAL);gl.uniform1f(u.uMass,MASS);gl.uniform1f(u.uT,tm==null?performance.now()/1000%100:tm);}
 /* 컴퓨터(큰 화면)에서 한 번에 너무 많이 그리면 그래픽카드가 멈춰 창이 꺼져요 → 띠로 나눠 여러 번에 그려요 */
 const TILE=24000;
 function draw(){tileJob++;const tm=performance.now()/1000%100;setU(tm);const W=cv.width,H=cv.height;
@@ -640,7 +657,7 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function openMsg(){tmsg.classList.add('on');tui.classList.remove('on');document.getElementById('tlog').scrollTop=0}
 /* 문 안쪽: 성당 내부 (장의자·쓰러진 수녀·제단·촛불·달빛 창) — 따로 그리는 셰이더 */
 const FS2=`precision highp float;
-uniform vec2 uRes;uniform vec3 uCam,uTgt;uniform float uTanV,uT,uPortal;
+uniform vec2 uRes;uniform vec3 uCam,uTgt;uniform float uTanV,uT,uPortal,uMass;
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
@@ -737,6 +754,11 @@ vec2 map(vec3 p){
   r=U(r,sitAt(p,vec3(-1.65,0.,-11.0),-.5));
   r=U(r,sitAt(p,vec3(2.3,0.,-15.05),-.32));
   r=U(r,sitAt(p,vec3(-2.1,0.,-16.4),-.36));}
+ /* 자정 미사: 장의자 통로 끝마다 초 + 무릎 꿇은 수녀 앞 초 */
+ if(uMass>0.&&abs(abs(p.x)-.95)<.12&&p.y<.8&&p.z<-3.6&&p.z>-18.4){float zp=p.z+4.2;float ri=clamp(floor(-zp/1.35+.5),0.,10.);vec3 c=vec3(abs(p.x)-.95,p.y,zp+ri*1.35+.12);
+  r=U(r,vec2(box(c-vec3(0.,.56,0.),vec3(.022,.075,.022)),5.));r=U(r,vec2(length((c-vec3(0.,.665,0.))*vec3(1.,.55,1.))-.016,8.));}
+ if(uMass>0.&&p.z<-22.&&p.z>-23.5&&p.y<1.){vec3 c=vec3(abs(p.x-.2)-1.35,p.y,p.z+22.95);
+  r=U(r,vec2(min(box(c-vec3(0.,.02,0.),vec3(.07,.02,.07)),box(c-vec3(0.,.2,0.),vec3(.012,.2,.012))),7.));r=U(r,vec2(box(c-vec3(0.,.47,0.),vec3(.025,.07,.025)),5.));r=U(r,vec2(length((c-vec3(0.,.575,0.))*vec3(1.,.55,1.))-.016,8.));}
  /* 제단 앞에 무릎 꿇은 수녀 둘 */
  if(p.y<1.9&&p.z<-20.8&&p.z>-24.){
   r=U(r,kneelAt(p,vec3(-1.15,0.,-22.4),-.25,-.3));
@@ -810,6 +832,9 @@ void main(){
   vec3 lv=L1-p;float ld=length(lv);lv/=ld;Lt+=vec3(1.,.55,.24)*2.6*fk*max(dot(n,lv),0.)/(1.+ld*ld*.45);
   lv=L2-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.58,.26)*1.3*fk*max(dot(n,lv),0.)/(1.+ld*ld*.9);
   lv=L3-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.6,.28)*.9*fk*max(dot(n,lv),0.)/(1.+ld*ld*1.2);
+  if(uMass>0.){float zp=p.z+4.2;float ri=clamp(floor(-zp/1.35+.5),0.,10.);for(int k=0;k<2;k++){float sx=k==0?.95:-.95;vec3 cp=vec3(sx,.67,-4.2-ri*1.35-.12);lv=cp-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.58,.25)*.55*fk*uMass*max(dot(n,lv),0.)/(1.+ld*ld*6.);}
+   for(int k=0;k<2;k++){vec3 cp=k==0?vec3(-1.15,.58,-22.95):vec3(1.55,.58,-22.95);lv=cp-p;ld=length(lv);lv/=ld;Lt+=vec3(1.,.58,.25)*.7*fk*uMass*max(dot(n,lv),0.)/(1.+ld*ld*4.);}
+   Lt*=1.+.35*uMass;}
   float mw=moonAt(p);float ms=0.;
   if(mw>0.&&p.x>-5.4){float s=(-5.5-p.x)/LM.x;float sh=1.;float tt=.08;for(int i=0;i<12;i++){float d=map(p+n*.01+LM*tt).x;if(d<.004){sh=0.;break;}tt+=max(d,.05);if(tt>s-.1)break;}
    ms=mw*sh*max(dot(n,LM),0.);}
@@ -835,6 +860,8 @@ void main(){
  vec3 v=L1-ro;float tp=max(dot(v,rd),0.);float dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.05/(dl*dl+.05)*.18+.06*exp(-dl*.9))*fk;
  v=L2-ro;tp=max(dot(v,rd),0.);dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.02/(dl*dl+.02)*.15+.03*exp(-dl*1.3))*fk;
  v=L3-ro;tp=max(dot(v,rd),0.);dl=length(v-rd*tp);if(tp<t+.3)col+=vec3(1.,.55,.22)*(.01/(dl*dl+.01)*.12)*fk;
+ if(uMass>0.){/* 미사 초들의 빛무리 */for(int k=0;k<24;k++){float ri=float(k/2);vec3 c=k<22?vec3(mod(float(k),2.)<.5?.95:-.95,.665,-4.2-ri*1.35-.12):(k==22?vec3(-1.15,.575,-22.95):vec3(1.55,.575,-22.95));
+  v=c-ro;tp=dot(v,rd);if(tp>0.&&tp<t+.1){dl=length(v-rd*tp);col+=vec3(1.,.58,.24)*(.0009/(dl*dl+.00025)+.012*exp(-dl*6.))*fk*uMass;}}}
  col*=1.-.6*pow(length(uv*vec2(.9,.8)),1.6);
  col*=1.45;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
  col=pow(clamp(col,0.,1.),vec3(.4545));col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.85);
@@ -842,10 +869,10 @@ void main(){
  gl_FragColor=vec4(col,1.);}`;
 let IN=null;
 function inProg(){if(IN)return IN;try{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS2));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
- if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw 0;const q={p};['uRes','uCam','uTgt','uTanV','uT','uPortal'].forEach(k=>q[k]=gl.getUniformLocation(p,k));IN=q}catch(e){IN=false}return IN}
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw 0;const q={p};['uRes','uCam','uTgt','uTanV','uT','uPortal','uMass'].forEach(k=>q[k]=gl.getUniformLocation(p,k));IN=q}catch(e){IN=false}return IN}
 /* 문 안쪽 좌표 → 성당 내부 좌표 (문 = 성당 입구, 안이 더 넓어요) */
 const NS=2.3;function toNave(w){return [(w[0]-MP[0])/MS*NS,((w[1]-MP[1])/MS-.3)*NS,((w[2]-MP[2])/MS+.45)*NS+2.4]}
-function navU(q,ro,tg,tv,portal){gl.uniform2f(q.uRes,cv.width,cv.height);gl.uniform3fv(q.uCam,ro);gl.uniform3fv(q.uTgt,tg);gl.uniform1f(q.uTanV,tv);gl.uniform1f(q.uT,performance.now()/1000%100);gl.uniform1f(q.uPortal,portal)}
+function navU(q,ro,tg,tv,portal){gl.uniform1f(q.uMass,MASS);gl.uniform2f(q.uRes,cv.width,cv.height);gl.uniform3fv(q.uCam,ro);gl.uniform3fv(q.uTgt,tg);gl.uniform1f(q.uTanV,tv);gl.uniform1f(q.uT,performance.now()/1000%100);gl.uniform1f(q.uPortal,portal)}
 let INSIDE=false;
 function goIn(){if(INSIDE)return;INSIDE=true;['dg','snowfx','cap','skipm','ui'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'})}
 /* 문으로 다가가는 동안: 바깥을 그리고, 문 너머로 보이는 곳에만 성당 안을 겹쳐 그려요 */
