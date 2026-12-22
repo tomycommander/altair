@@ -154,3 +154,7 @@
 - 글쓰기 창(템플릿 5개)에 "썸네일" 칸: 카테고리가 Le Reliquaire(하위 Vitraux·Ex-voto 포함)일 때만 보임. 고른 사진은 올린 뒤 본문 맨 앞 `<p><img class="rq-thumb" src=…></p>` 로 저장(save_post 에 썸네일 칸이 없어서). 고칠 때 열면 그 img 를 빼서 썸네일 칸으로 되돌림.
 - 글에서는 rq-content.css 가 img.rq-thumb(와 그 문단)을 숨김.
 - 사진 백업 목록(buildReliquary): 목록 썸네일(p.thumb, 옛 글은 있음)이 없으면 get_post_blog 로 본문을 받아 img.rq-thumb → 없으면 첫 사진을 씀.
+
+## 2026-12-23 글쓰기: 영상·유튜브
+- 템플릿 5개 글쓰기 도구줄에 "영상"(input.vf, 50MB까지, 줄이지 않고 storage photos/ 에 그대로 올려 `<p><video controls playsinline preload=metadata>` 넣음)·"유튜브"(링크 → `<div class="rq-yt" data-yt=ID><iframe youtube-nocookie embed>`) 단추. 보이는 모양은 rq-content.css.
+- 예약 발행은 save_post 에 날짜 칸이 없어 Supabase 쪽(SQL)을 바꿔야 함 — 아직 안 함.
