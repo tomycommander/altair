@@ -99,10 +99,7 @@
     var PL = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>', PA = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', NX = '<svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM12 5v14l9-7z"/></svg>';
     var w = doc.createElement('div'); w.id = 'natAM';
     w.innerHTML = '<div class="hd"><button type="button" data-a="x">닫기</button><button type="button" data-a="ordo">기존 플리</button></div>' +
-      '<div class="cv">' + star + '<b>Nativitas</b><i>in nocte Nativitatis</i></div>' +
-      '<h2>성탄 주간</h2><div class="by">RELIQUARY</div><div class="meta">3곡 · 13분 · 12월 31일까지</div>' +
-      '<div class="bt"><button type="button" data-a="play">▶ 재생</button><button type="button" data-a="shuf">⤮ 임의 재생</button></div>' +
-      '<ol>' + T.map(function (t, i) { return '<li data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="eq"><i></i><i></i><i></i><i></i></span><span class="t"><b>' + t + '</b><span>' + ['대림 성가', 'Tomás Luis de Victoria', '16세기 영국 캐럴'][i] + '</span></span><span class="d">' + DUR[i] + '</span></li>' }).join('') + '</ol>' +
+      '<ol>' + T.map(function (t, i) { return '<li data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="eq"><i></i><i></i><i></i><i></i></span><span class="t"><b>' + t + '</b></span></li>' }).join('') + '</ol>' +
       '<div class="mini"><div class="row"><b class="mt">재생할 곡을 고르세요</b><button type="button" data-a="pp" aria-label="재생/일시정지">' + PL + '</button><button type="button" data-a="nx" aria-label="다음 곡">' + NX + '</button></div><div class="bar"><i></i></div><div class="tm"><span class="c">0:00</span><span class="r">-0:00</span></div></div>';
     pg.appendChild(w);
     var A = function () { try { return window.RQ_SHARED_AUDIO ? RQ_SHARED_AUDIO() : window.RQ_MP_AUDIO } catch (e) { return null } };
