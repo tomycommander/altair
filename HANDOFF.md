@@ -134,3 +134,8 @@
   - nox.html 이 `<script src="/nox-xmas.js">` 를 읽고 RQ_XMAS.patch(FS) 로 셰이더를 바꿈(컴파일 실패하면 원래 셰이더). 파일이 없으면 그냥 넘어감.
   - 2027-01-01 에 예약 작업이 nox-xmas.js 와 그 script 줄을 지우고 올림.
 - 자정 미사(nox.html, uMass): 한국 시간 12/24 18시 ~ 12/25 끝, 미리보기 ?mass. 섬 성당 옆벽 스테인드글라스 창 불빛·문 안 촛불빛, 성당 안 장의자 끝 초 22개 + 무릎 꿇은 수녀 앞 초 2개와 빛무리. (자정 종소리·라틴어 한 줄은 아직 안 넣음)
+
+## 2026-12-23 크리스마스 플리 (NATIVITAS)
+- `nat-pl.js` + `/music/xmas/` (1-veni-emmanuel, 2-o-magnum-mysterium, 3-coventry-carol). 한국 시간 2026-12-18 ~ 12-31 에만 성가대 화면 곡 목록 위에 ORDO / NATIVITAS 버튼. 고르면 localStorage 'rq-pl'='nat' 저장 후 새로고침, 성가대 다시 열림.
+- 템플릿 5개에 걸쇠: `<script src="/nat-pl.js?v=1">`, T/FILES/LYL 배열을 RQ_NAT 것으로 바꿈(십자가 화면 안쪽 틀은 parent.RQ_NAT), MP_LIST 바꿈, 크리스마스 플리일 땐 C3.down/finale/bang/prog 꺼서 수녀 쓰러짐·베일 불타기 없음, play() 에서 cur 를 곡 수 안으로.
+- 1월 1일 예약 작업이 nat-pl.js·music/xmas·script 줄을 지움. 걸쇠 코드는 RQ_NAT 가 없으면 아무 일도 안 하니 그대로 둬도 됨.
