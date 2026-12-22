@@ -158,3 +158,7 @@
 ## 2026-12-23 글쓰기: 영상·유튜브
 - 템플릿 5개 글쓰기 도구줄에 "영상"(input.vf, 50MB까지, 줄이지 않고 storage photos/ 에 그대로 올려 `<p><video controls playsinline preload=metadata>` 넣음)·"유튜브"(링크 → `<div class="rq-yt" data-yt=ID><iframe youtube-nocookie embed>`) 단추. 보이는 모양은 rq-content.css.
 - 예약 발행은 save_post 에 날짜 칸이 없어 Supabase 쪽(SQL)을 바꿔야 함 — 아직 안 함.
+
+## 2026-12-23 예약 발행 (Supabase 바꿈)
+- Supabase 마이그레이션 `scheduled_publish`: save_post 에 `p_publish_at timestamptz default null` 추가(옛 9칸 함수는 지우고 새로 만듦, 권한은 그대로 authenticated 만). 주면 created_at 을 그 시간으로. get_post_blog·get_post·list_posts·list_posts_blog·list_posts_home 에 `p.created_at <= now()` 조건 → 미래 시간 글은 그때까지 안 보임.
+- 글쓰기 창(템플릿 5개): 공개 범위 아래 "예약 발행"(datetime-local, 한국 시간)+비우기. 예약 저장하면 창은 그대로 두고 "예약했어요 ✠ 날짜 에 올라가요". 예약된 글을 고칠 때 칸이 채워져 있고, 비우고 올리면 바로 발행. 관리자 글 목록에 "예약 · 날짜" 표시.
