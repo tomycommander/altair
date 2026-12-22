@@ -139,3 +139,7 @@
 - `nat-pl.js` + `/music/xmas/` (1-veni-emmanuel, 2-o-magnum-mysterium, 3-coventry-carol). 한국 시간 2026-12-18 ~ 12-31 에만 성가대 화면 곡 목록 위에 ORDO / NATIVITAS 버튼. 고르면 localStorage 'rq-pl'='nat' 저장 후 새로고침, 성가대 다시 열림.
 - 템플릿 5개에 걸쇠: `<script src="/nat-pl.js?v=1">`, T/FILES/LYL 배열을 RQ_NAT 것으로 바꿈(십자가 화면 안쪽 틀은 parent.RQ_NAT), MP_LIST 바꿈, 크리스마스 플리일 땐 C3.down/finale/bang/prog 꺼서 수녀 쓰러짐·베일 불타기 없음, play() 에서 cur 를 곡 수 안으로.
 - 1월 1일 예약 작업이 nat-pl.js·music/xmas·script 줄을 지움. 걸쇠 코드는 RQ_NAT 가 없으면 아무 일도 안 하니 그대로 둬도 됨.
+
+## 2026-12-23 성가대 화면 디자인 (낡은 성가집)
+- 템플릿 5개 `<style id="rqHymnal">` (#ant 접두로 기존 규칙 덮어씀) + .pg2 안 장식 묵주 svg(.hy-ros) + 캔버스 앞 .hy-card(장미 넝쿨 모서리).
+- 성가집 종이(얼룩·가장자리 그늘), 제목 첫 글자 UnifrakturMaguntia, 수녀 화면은 끼워 둔 성화 카드(둥근 모서리·분홍 이중 테두리·세피아·살짝 기울임), 곡 목록은 성화 카드 뒷면(분홍 카드·금 십자가·Pinyon Script·밑줄, 2칸), 악보 세피아 잉크, 재생 바는 나무 묵주(지난 알 진하게·손잡이 나무 십자가), 버튼 나무색.
