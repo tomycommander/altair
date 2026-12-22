@@ -118,3 +118,8 @@
 - 방명록 맨 아래 배너칸(rq-banner.js) 올림 — 심플, 이웃 배너 세로 한 줄. (위 "보류" 메모는 옛날 것)
 - 글 안 `<chatlogwidget …>` → 폰 메신저 화면(rq-chatlog.js?v=1). 속성: devicetime, title, npcname, livename/livestatus/livelog, roomN…(chat|radio). 대화 줄 "me|23:14|영어(한국어)"·"you|…"·"date|…". ‹ 누르면 대화방 목록. 이것도 고치면 ?v= 숫자 올리기.
 - 글쓰기에 성경 책장 스킨 켜기/끄기.
+
+## 2026-12-22 성당 안 수녀
+- nox.html FS2: 기도하는 수녀 추가 — 의자에 앉아 고개 숙인 수녀 6(sitAt), 제단 앞 무릎 꿇은 수녀 2(kneelAt). nunUp/nunSit/nunKneel = 둥근 모서리 없는 상자만(PS1), 감은 눈·입 조각, 손 모음+금 십자가.
+- PS1 느낌: 수녀 재질(4·5·6)은 법선을 각지게 맞춰(면이 딱딱 끊김) + 굵은 텍셀 얼룩. 쓰러진 수녀도 rbox0(모서리 안 둥글게).
+- 수녀마다 경계 구(반지름 1.05)로 거리 계산을 건너뜀 → 그래픽 부담 적게.

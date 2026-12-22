@@ -648,6 +648,7 @@ mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3
 float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
 float box(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
 float rbox(vec3 p,vec3 b,float r){return box(p,b-r)-r;}
+float rbox0(vec3 p,vec3 b,float r){return box(p,b);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}
 float ell(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -655,14 +656,40 @@ vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
 /* 재질: 1 바닥 2 돌 3 나무 4 수도복 5 흰 천·초 6 피부 7 금 9 불꽃 10 대리석 11 붉은 천 */
 /* 수녀 (서 있는 자세 기준 좌표 s) */
 vec2 nun(vec3 s,vec3 hand){
- float bk=rbox(s-vec3(0.,.46,0.),vec3(.27,.46,.17),.06);bk=min(bk,rbox(s-vec3(0.,1.15,0.),vec3(.21,.3,.13),.05));
- bk=min(bk,rbox(s-vec3(0.,1.63,-.07),vec3(.155,.17,.07),.04));bk=min(bk,rbox(s-vec3(0.,1.32,-.15),vec3(.17,.3,.03),.02));
+ float bk=rbox0(s-vec3(0.,.46,0.),vec3(.27,.46,.17),.06);bk=min(bk,rbox0(s-vec3(0.,1.15,0.),vec3(.21,.3,.13),.05));
+ bk=min(bk,rbox0(s-vec3(0.,1.63,-.07),vec3(.155,.17,.07),.04));bk=min(bk,rbox0(s-vec3(0.,1.32,-.15),vec3(.17,.3,.03),.02));
  bk=min(bk,cap(s,vec3(.27,1.4,0.),vec3(.28,.95,.03),.055));bk=min(bk,cap(s,vec3(-.27,1.4,0.),hand,.055));
  vec2 r=vec2(bk,4.);
- float wh=rbox(s-vec3(0.,1.32,.13),vec3(.15,.12,.012),.01);wh=min(wh,rbox(s-vec3(0.,1.68,.01),vec3(.125,.05,.12),.02));wh=min(wh,rbox(s-vec3(0.,1.58,.1),vec3(.115,.03,.015),.01));
+ float wh=rbox0(s-vec3(0.,1.32,.13),vec3(.15,.12,.012),.01);wh=min(wh,rbox0(s-vec3(0.,1.68,.01),vec3(.125,.05,.12),.02));wh=min(wh,rbox0(s-vec3(0.,1.58,.1),vec3(.115,.03,.015),.01));
  r=U(r,vec2(wh,5.));
  float sk=ell(s-vec3(0.,1.56,.02),vec3(.09,.11,.1));sk=min(sk,length(s-vec3(.28,.9,.05))-.045);sk=min(sk,length(s-hand)-.045);
  return U(r,vec2(sk,6.));}
+/* 기도하는 수녀 윗몸 (엉덩이가 원점, 앞이 +z) — PS1처럼 각진 상자만 */
+vec2 nunUp(vec3 s,float bow){
+ vec3 t=s;t.yz=rot(-bow)*t.yz;
+ float bk=box(t-vec3(0.,.33,0.),vec3(.19,.33,.12));bk=min(bk,box(t-vec3(0.,.6,-.01),vec3(.23,.07,.15)));
+ bk=min(bk,box(t-vec3(0.,.9,-.03),vec3(.125,.13,.1)));bk=min(bk,box(t-vec3(0.,.74,-.05),vec3(.15,.12,.09)));bk=min(bk,box(t-vec3(0.,.55,-.13),vec3(.19,.3,.035)));
+ bk=min(bk,box(t-vec3(0.,.1,0.),vec3(.23,.1,.15)));
+ vec3 ta=t;ta.x=abs(ta.x);bk=min(bk,cap(ta,vec3(.2,.58,0.),vec3(.045,.47,.22),.05));
+ vec2 r=vec2(bk,4.);
+ float wh=box(t-vec3(0.,.95,.05),vec3(.1,.025,.065));wh=min(wh,box(vec3(abs(t.x)-.09,t.y-.84,t.z-.06),vec3(.018,.11,.05)));wh=min(wh,box(t-vec3(0.,.7,.07),vec3(.13,.06,.05)));
+ r=U(r,vec2(wh,5.));
+ r=U(r,vec2(box(t-vec3(0.,.83,.045),vec3(.08,.1,.085)),6.));
+ /* 감은 눈·입 (PS1 얼굴 픽셀처럼 납작한 조각) */
+ vec3 tf=vec3(abs(t.x)-.034,t.y-.85,t.z-.131);r=U(r,vec2(min(box(tf,vec3(.02,.006,.004)),box(t-vec3(0.,.785,.131),vec3(.016,.005,.004))),4.));
+ r=U(r,vec2(box(t-vec3(0.,.53,.25),vec3(.042,.075,.032)),6.));
+ r=U(r,vec2(min(box(t-vec3(0.,.36,.23),vec3(.012,.07,.008)),box(t-vec3(0.,.38,.23),vec3(.035,.012,.008))),7.));
+ return r;}
+/* 의자에 앉아 기도 (발밑이 원점, 제단 쪽이 +z) */
+vec2 nunSit(vec3 s,float bow){
+ float lg=min(box(s-vec3(0.,.56,.17),vec3(.2,.075,.2)),box(s-vec3(0.,.25,.34),vec3(.18,.25,.08)));
+ return U(vec2(lg,4.),nunUp(s-vec3(0.,.57,-.02),bow));}
+/* 무릎 꿇고 기도 */
+vec2 nunKneel(vec3 s,float bow){
+ float lg=min(box(s-vec3(0.,.33,0.),vec3(.2,.27,.11)),box(s-vec3(0.,.07,-.24),vec3(.18,.07,.25)));
+ return U(vec2(lg,4.),nunUp(s-vec3(0.,.6,0.),bow));}
+vec2 sitAt(vec3 p,vec3 o,float bow){vec3 c=p-o;float bd=length(c-vec3(0.,.8,0.))-1.05;if(bd>.15)return vec2(bd,4.);return nunSit(vec3(-c.x,c.y,-c.z),bow);}
+vec2 kneelAt(vec3 p,vec3 o,float a,float bow){vec3 c=p-o;float bd=length(c-vec3(0.,.8,0.))-1.05;if(bd>.15)return vec2(bd,4.);c.xz=rot(a)*c.xz;return nunKneel(vec3(-c.x,c.y,-c.z),bow);}
 vec2 map(vec3 p){
  vec2 r=vec2(p.y,1.);
  float wall=min(min(5.5-abs(p.x),p.z+29.95),min(2.45-p.z,10.-p.y));
@@ -702,6 +729,18 @@ vec2 map(vec3 p){
  vec3 fq=p-vec3(0.,1.99,-27.55);fq.x=abs(fq.x);fl=min(fl,ell(fq-vec3(.21,0.,0.),vec3(.025,.06,.025)));fl=min(fl,ell(fq-vec3(1.05,0.,0.),vec3(.025,.06,.025)));
  fl=min(fl,ell(p-vec3(.82,.1,-12.66),vec3(.025,.05,.025)));
  r=U(r,vec2(fl,9.));
+ /* 앉아서 기도하는 수녀들 */
+ if(p.y<1.9&&abs(p.x)>.4&&abs(p.x)<3.6){
+  r=U(r,sitAt(p,vec3(-2.45,0.,-5.6),-.28));
+  r=U(r,sitAt(p,vec3(1.55,0.,-6.95),-.42));
+  r=U(r,sitAt(p,vec3(2.5,0.,-6.95),-.2));
+  r=U(r,sitAt(p,vec3(-1.65,0.,-11.0),-.5));
+  r=U(r,sitAt(p,vec3(2.3,0.,-15.05),-.32));
+  r=U(r,sitAt(p,vec3(-2.1,0.,-16.4),-.36));}
+ /* 제단 앞에 무릎 꿇은 수녀 둘 */
+ if(p.y<1.9&&p.z<-20.8&&p.z>-24.){
+  r=U(r,kneelAt(p,vec3(-1.15,0.,-22.4),-.25,-.3));
+  r=U(r,kneelAt(p,vec3(1.55,0.,-22.1),.3,-.55));}
  /* 쓰러진 수녀들 */
  if(p.y<.6){
   vec3 n1=p-vec3(-.55,.18,-14.6);n1.xz=rot(.4)*n1.xz;r=U(r,nun(vec3(n1.x,n1.z+.9,n1.y),vec3(-.32,1.98,.06)));
@@ -741,6 +780,8 @@ void main(){
  float fk=.85+.15*sin(uT*17.)*sin(uT*7.3+1.);
  vec3 col=vec3(0.);vec3 p=ro+rd*t,n=nor(p);float m=h.y;
  vec3 alb=vec3(.3);float spec=.0,emis=0.;
+ float ps1=(m>3.5&&m<6.5||m>6.5&&m<7.5&&p.y<1.2&&p.z>-25.)?1.:0.;
+ if(ps1>0.){n=normalize(floor(n*1.6+.5)+n*.05);}
  if(m<1.5){vec2 c=floor(p.xz/.9);float ck=mod(c.x+c.y,2.);float vein=smoothstep(.55,.62,fbm(p*vec3(3.,1.,3.)+ck*5.));
   alb=mix(vec3(.5,.48,.45),vec3(.055,.052,.06),ck);alb=mix(alb,alb*(ck>.5?2.2:.55),vein*.5);spec=.6;
   vec2 g=abs(fract(p.xz/.9)-.5);alb*=1.-.4*smoothstep(.47,.5,max(g.x,g.y));}
@@ -748,9 +789,9 @@ void main(){
   if(abs(n.x)>.5||abs(n.z)>.5){float ry=p.y/.5;float ri=floor(ry);float uq=(abs(n.x)>.5?p.z:p.x)/1.1+.5*mod(ri,2.);
    alb*=1.-.55*max(smoothstep(.06,.0,min(fract(ry),1.-fract(ry))),smoothstep(.03,.0,.5-abs(fract(uq)-.5)))*step(abs(p.x),5.4)*(1.-step(7.6,p.y)*0.);}}
  else if(m<3.5){alb=vec3(.2,.11,.06)*(.7+.5*vn(p*vec3(30.,3.,3.)));spec=.15;}
- else if(m<4.5){alb=vec3(.04,.038,.045);spec=.05;}
+ else if(m<4.5){alb=vec3(.05,.046,.056)*(.75+.5*h1(floor(p*22.)));spec=.05;}
  else if(m<5.5){alb=vec3(.7,.68,.62)*(.85+.15*fbm(p*8.));}
- else if(m<6.5){alb=vec3(.72,.6,.53);}
+ else if(m<6.5){alb=vec3(.72,.6,.53)*(.85+.25*h1(floor(p*30.)));}
  else if(m<7.5){alb=vec3(.7,.52,.24);spec=.9;}
  else if(m<9.5){emis=1.;}
  else if(m<10.5){alb=vec3(.5,.48,.45)*(.8+.3*fbm(p*4.));spec=.3;}
