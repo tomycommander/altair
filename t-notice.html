@@ -4152,18 +4152,25 @@ const C3=(()=>{
 const cv=$('choir3d');let g=null;try{g=cv.getContext('webgl',{antialias:true,alpha:false})}catch(e){}
 if(!g)return {set(){},level(){},ok:false};
 const VS=`attribute vec3 p;attribute vec3 n;uniform mat4 uPV,uM;varying vec3 vP,vN;void main(){vec4 w=uM*vec4(p,1.);vP=w.xyz;vN=(uM*vec4(n,0.)).xyz;gl_Position=uPV*w;}`;
-const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim,uBurn,uBlood,uBStr;uniform vec2 uRes;
-void main(){float bz=uBurn+.025*sin(vP.x*70.)+.018*sin(vP.x*23.+vP.z*40.);if(vP.y<bz)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;
+const FS=`precision mediump float;varying vec3 vP,vN;uniform vec3 uBase,uEm,uCam,uC,uCC;uniform float uGl,uCI,uDim,uBurn,uBlood,uBStr,uTm;uniform vec2 uRes;
+float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1.,0.)),f.x),mix(bh(i+vec2(0.,1.)),bh(i+vec2(1.,1.)),f.x),f.y);}
+float bf(vec2 p){return .5*bn(p)+.25*bn(p*2.1+3.7)+.125*bn(p*4.3+9.1)+.0625*bn(p*8.7+1.3);}
+void main(){vec2 bq=vec2(vP.x*7.+vP.z*4.,vP.z*6.-vP.x*3.);float bz=uBurn+(bf(bq)-.47)*.16+(bn(bq*3.+vec2(0.,uTm*1.3))-.5)*.012;if(vP.y<bz)discard;vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;
 vec3 L=normalize(vec3(-.4,.8,.5));float df=max(dot(N,L),0.);vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.),10.+uGl*90.)*uGl;
 vec3 d=uC-vP;float r=length(d);float cd=max(dot(N,d/r),0.)*uCI/(1.+9.*r*r);
 float rim=pow(1.-max(dot(N,V),0.),3.);
 vec3 col=uBase*(.16+.62*df)*uDim+uBase*cd*uCC*2.4+sp*.35*uDim+vec3(.95,.82,.75)*rim*.22*uDim+uEm;
 vec2 q=gl_FragCoord.xy/uRes-.5;if(uBStr>0.){float ci=floor(uBStr>1.5?vP.x*150.+vP.z*90.:vP.x*85.+vP.z*55.),rn=fract(sin(ci*12.9898)*43758.5453),rn2=fract(sin(ci*78.233)*24634.63);float ln=uBStr>1.5?(rn>.5?.3+.8*rn2:0.):.12+.3*rn+.12*rn2;float fr=.87-uBlood*ln*1.1;float bm=smoothstep(fr-.012,fr+.004,vP.y)*step(.001,uBlood)*step(vP.y,.9);if(uBStr<1.5)bm=max(bm,smoothstep(.05,.0,abs(vP.y-fr))*.0);float ws=pow(max(dot(N,H),0.),110.)*1.4,cw=pow(max(dot(N,normalize(normalize(uC-vP)+V)),0.),70.)*uCI*1.6;vec3 bc=vec3(.19,.003,.012)*(.25+.75*df)*uDim+vec3(.45,.0,.02)*cd*uCC*1.6+vec3(1.,.72,.7)*(ws*.9*uDim+cw*.9);bc+=vec3(.25,.0,.01)*smoothstep(.02,.0,abs(vP.y-fr))*step(.001,uBlood);col=mix(col,bc,bm*.96);}
-if(uBurn>-5.){float ed=vP.y-bz;col*=mix(.25,1.,smoothstep(0.,.07,ed));col+=vec3(1.,.42,.12)*smoothstep(.03,0.,ed)*1.8;}
+if(uBurn>-5.){float ed=vP.y-bz,cw=.035+.04*bf(bq*1.7+5.);
+/* 타 들어가는 가장자리: 그을린 갈색 → 숯 검정 → 깜박이는 불씨 줄 → 구멍 */
+float sc=1.-smoothstep(cw,cw+.13,ed),ch=1.-smoothstep(cw*.4,cw,ed);col=mix(col,col*vec3(.55,.36,.2),sc*.85);col=mix(col,vec3(.018,.011,.008),ch);
+float fk=.55+.45*bn(vec2(vP.x*30.,uTm*7.));float em=smoothstep(.016,0.,ed)*fk;col+=vec3(1.,.32,.05)*em*2.6+vec3(1.,.78,.4)*smoothstep(.005,0.,ed)*fk*1.8;
+float sp2=step(.955,bh(floor(vec2(vP.x*140.+vP.z*90.,vP.y*140.))+floor(uTm*5.)))*ch*smoothstep(.07,.0,ed);col+=vec3(1.,.4,.08)*sp2*2.2;}
 col*=1.-dot(q,q)*1.3;col=col/(1.+col*.25);gl_FragColor=vec4(col,1.);}`;
 const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw g.getShaderInfoLog(x);return x};
 const P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,VS));g.attachShader(P,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(P,0,'p');g.bindAttribLocation(P,1,'n');g.linkProgram(P);
-const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes','uBurn','uBlood','uBStr'].forEach(k=>U[k]=g.getUniformLocation(P,k));
+const U={};['uPV','uM','uBase','uEm','uCam','uC','uCC','uGl','uCI','uDim','uRes','uTm','uBurn','uBlood','uBStr'].forEach(k=>U[k]=g.getUniformLocation(P,k));
 /* 회전체(선반으로 깎듯) — a0~a1 각도만 */
 function lathe(pr,seg,a0,a1){a0=a0||0;a1=a1==null?Math.PI*2:a1;const o=[],n=pr.length,N=[];
 for(let i=0;i<n;i++){const a=pr[Math.max(i-1,0)],b=pr[Math.min(i+1,n-1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;N.push([ty/l,-tx/l])}
@@ -4305,8 +4312,8 @@ const T4=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],RX=a=>{const c=Math.cos(a),s
 function draw(t){const r=cv.getBoundingClientRect();if(!r.width){requestAnimationFrame(draw);return}const d=Math.min(devicePixelRatio||1,2);W=Math.round(r.width*d);H=Math.round(r.height*d);if(cv.width!==W){cv.width=W;cv.height=H}
 const eye=[0,1.02,3.85],PV=mm(persp(.6,W/H,.1,30),look(eye,[0,.64,0]));
 g.viewport(0,0,W,H);const bf=bangT?Math.max(0,1-(t-bangT)/280):0;g.clearColor(.075+bf*.75,.055+bf*.6,.048+bf*.45,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.useProgram(P);
-g.uniformMatrix4fv(U.uPV,false,PV);g.uniform3fv(U.uCam,eye);g.uniform2f(U.uRes,W,H);
-const fl=on?(.85+.15*Math.sin(t*.011)*Math.sin(t*.007))*(.8+lv*2.2):0,cx=XS[cur];g.uniform3fv(U.uC,[cx,.86*SC,.33*SC]);g.uniform1f(U.uBurn,-9);g.uniform3fv(U.uCC,[1,.66,.32]);g.uniform1f(U.uCI,fl);
+g.uniformMatrix4fv(U.uPV,false,PV);g.uniform1f(U.uTm,t*.001%100);g.uniform3fv(U.uCam,eye);g.uniform2f(U.uRes,W,H);
+const fl=(on?(.85+.15*Math.sin(t*.011)*Math.sin(t*.007))*(.8+lv*2.2):0)+(on&&cur===4&&burnP>0&&burnP<1?(1.1+.5*Math.sin(t*.031)*Math.sin(t*.017))*Math.min(1,burnP*5):0),cx=XS[cur];g.uniform3fv(U.uC,[cx,.86*SC,.33*SC]);g.uniform1f(U.uBurn,-9);g.uniform3fv(U.uCC,[1,.66,.32]);g.uniform1f(U.uCI,fl);
 const bind=o=>{g.bindBuffer(g.ARRAY_BUFFER,o.b);g.vertexAttribPointer(0,3,g.FLOAT,false,24,0);g.vertexAttribPointer(1,3,g.FLOAT,false,24,12);g.enableVertexAttribArray(0);g.enableVertexAttribArray(1)};
 const mat=(m,em,dim)=>{g.uniform3fv(U.uBase,m.slice(0,3));g.uniform1f(U.uGl,m[3]);g.uniform3fv(U.uEm,em||[0,0,0]);g.uniform1f(U.uDim,dim==null?1:dim)};
 g.uniformMatrix4fv(U.uM,false,M(0,0,0,0,0));mat([.06,.045,.04,.1]);bind(floor);g.drawArrays(g.TRIANGLES,0,floor.n);mat(MAT.wood);bind(rail);g.drawArrays(g.TRIANGLES,0,rail.n);
@@ -4321,7 +4328,14 @@ const L=i===5?GR:i===6?GA:i===3?GV:i===4?GT:GP;L.forEach((p,k)=>{let m=p.m;
 if(i===3&&kn>0&&k>=ROSN.length-2){const c=cl((t-fallT[3])/700),a=c*c*1.5;g.uniformMatrix4fv(U.uM,false,mm(M0,mm(T4(.03,.6-.57*c*c,.27+.1*c),mm(RX(a),T4(0,-.6,-.27)))))}else g.uniformMatrix4fv(U.uM,false,Mi);
 g.uniform1f(U.uBurn,i===4&&(k===HEAD0||k===HEAD0+1)?bY:-9);
 if(i===5&&k>=HEAD0){const q=k-HEAD0;g.uniform1f(U.uBStr,bl>0?(q>=6?1:2):0);g.uniform1f(U.uBlood,bl>0?cl((fe-.2)/12):0)}else g.uniform1f(U.uBStr,0);mat(m,null,act?1:(i<5&&fallT[i]?.5:.72));bind(p);g.drawArrays(g.TRIANGLES,0,p.n)});g.uniform1f(U.uBurn,-9);g.uniform1f(U.uBStr,0);g.uniformMatrix4fv(U.uM,false,Mi);
-if(i===4&&bAmt>0&&bAmt<1){const ym=.25+.81*bAmt,zm=ym>.97?-.47:-.31;for(let j=0;j<5;j++){const s=.9+.45*Math.sin(t*.017+j*1.7),px=-.14+j*.07;g.uniformMatrix4fv(U.uM,false,mm(Mi,[s,0,0,0,0,s*1.5,0,0,0,0,s,0,px,ym-.815*s*1.5,zm-.27*s,1]));mat([0,0,0,0],[1.7,.85,.3]);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)}}
+if(i===4&&bAmt>0&&bAmt<1){const ym=.25+.81*bAmt,zm=ym>.97?-.47:-.31,fd=Math.min(1,bAmt*6,(1-bAmt)*8);/* 불꽃: 크기·높이가 제각각 일렁이는 혀 + 안쪽 밝은 심 + 위로 날리는 불티 */
+g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.depthMask(false);
+for(let j=0;j<9;j++){const hj=((j*7919)%13)/13,px=(ym>.97?-.13+j*.0325:-.17+j*.0425)+Math.sin(t*.0013+j*2.1)*.008,lean=Math.sin(t*.0031+j*1.3)*.25,s=(.5+.6*hj)*(.82+.3*Math.sin(t*.019+j*2.3)*Math.sin(t*.007+j))*fd,hs=s*(1.4+.8*Math.abs(Math.sin(t*.011+j*1.7)));
+ const F=(k,c)=>{g.uniformMatrix4fv(U.uM,false,mm(Mi,[s*k*1.7,0,0,0,lean*s*k,hs*k,0,0,0,0,s*k,0,px,ym-.02-.815*hs*k,zm-.27*s*k,1]));mat([0,0,0,0],c,0);bind(FL);g.drawArrays(g.TRIANGLES,0,FL.n)};
+ F(1,[.9,.22,.03]);F(.75,[.8,.35,.06]);F(.45,[1.1,.8,.35])}
+{const gs=(2.6+.3*Math.sin(t*.023))*fd;g.uniformMatrix4fv(U.uM,false,mm(Mi,[gs,0,0,0,0,gs*.8,0,0,0,0,gs*.3,0,0,ym+.04,zm+.02,1]));mat([0,0,0,0],[.05,.016,.002],0);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
+for(let j=0;j<12;j++){const ph=(t*.00045+j*.0833)%1,sx=-.17+((j*37)%12)/12*.34+Math.sin(ph*9+j)*.03,r=(.07-.05*ph)*fd;g.uniformMatrix4fv(U.uM,false,mm(Mi,[r,0,0,0,0,r,0,0,0,0,r,0,sx,ym+.02+ph*.5,zm+.01,1]));mat([0,0,0,0],[2*(1-ph),.7*(1-ph),.1*(1-ph)],0);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
+g.disable(g.BLEND);g.depthMask(true)}
 if(i===6&&bf>0){g.uniformMatrix4fv(U.uM,false,mm(Mi,[1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,0,0,0,1.6*bf+.4,0,-.16,1.25,-.235,1]));mat([0,0,0,0],[3*bf,2.2*bf,1*bf]);bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)}
 if(i===5&&bl>0){/* 날 끝에 핏방울이 맺혔다가 떨어지고, 바닥에 고인 피가 천천히 번져요 */
 const TX=.23,TY=.615,TZ=-.158,dp=(o,sx,sy,sz)=>{g.uniformMatrix4fv(U.uM,false,mm(Mi,[sx,0,0,0,0,sy,0,0,0,0,sz,0,o[0],o[1],o[2],1]));bind(FX);g.drawArrays(g.TRIANGLES,0,FX.n)};
