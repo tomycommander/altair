@@ -81,6 +81,44 @@
 'if(m>19.5&&m<20.5){vec3 fc=floor(p*30.);float fh=h1(fc+7.);if(fh>.9){float tw=.5+.5*sin(uT*3.+fh*40.);vec3 lc=fh>.97?vec3(1.,.25,.2):(fh>.94?vec3(1.,.8,.35):vec3(.5,.8,1.));col+=lc*tw*1.6*step(length(fract(p*30.)-.5),.32);}}'
   ].join('\n');
 
+  /* ── 트리 오르골: 트리를 누르면 크리스마스 노래, 다시 누르면 다음 곡 (세 곡 다음엔 멈춤) ── */
+  (function () {
+    var SONGS = [['/music/xmas/1-veni-emmanuel.mp3', 'Veni, veni Emmanuel'], ['/music/xmas/2-o-magnum-mysterium.mp3', 'O magnum mysterium'], ['/music/xmas/3-coventry-carol.mp3', 'Coventry Carol']];
+    var TREE = [-1.2, 0, 1.85], TOP = 1.95, R = .75;
+    var au = new Audio(); au.preload = 'none'; var cur = -1;
+    function shared() { var out = [], w = window; try { for (var i = 0; i < 6; i++) { if (w.RQ_MP_AUDIO) out.push(w.RQ_MP_AUDIO); if (w.__rqHost && w.__rqHost.audio) out.push(w.__rqHost.audio); if (w.parent === w) break; w = w.parent } } catch (e) {} return out }
+    function hush() { shared().forEach(function (a) { try { if (a !== au && !a.paused) a.pause() } catch (e) {} }) }
+    var toast;
+    function say(t) {
+      if (!toast) { toast = document.createElement('div'); toast.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 118px);transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:20px;background:rgba(10,8,8,.72);color:#efe4d2;font:italic 14px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;letter-spacing:.02em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s'; document.body.appendChild(toast) }
+      toast.textContent = t; toast.style.opacity = 1; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.style.opacity = 0 }, 2600);
+    }
+    function playI(i) {
+      cur = i; if (i < 0) { au.pause(); say('♪ 오르골이 멈췄어요'); return }
+      au.src = SONGS[i][0]; var p = au.play(); if (p && p.catch) p.catch(function () {});
+      hush(); setTimeout(hush, 500); setTimeout(hush, 1500);
+      say('♪ ' + SONGS[i][1]);
+    }
+    au.addEventListener('ended', function () { playI((cur + 1) % SONGS.length) });
+    var btn;
+    function mk() {
+      btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('aria-label', '크리스마스 트리 오르골');
+      btn.style.cssText = 'position:fixed;z-index:5;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
+      btn.onclick = function (e) { e.stopPropagation(); playI(cur < 0 ? 0 : (cur + 1 < SONGS.length ? cur + 1 : -1)) };
+      document.body.appendChild(btn);
+      (function loop() {
+        try {
+          var P = window.__noxProj, b = window.__noxBusy && window.__noxBusy();
+          if (P && !b) { var a = P(TREE), t = P([TREE[0], TOP, TREE[2]]), s = P([TREE[0] + R, 0, TREE[2]]); var w = Math.max(44, Math.abs(s[0] - a[0]) * 2), h = Math.max(44, a[1] - t[1]); btn.style.left = (a[0] - w / 2) + 'px'; btn.style.top = t[1] + 'px'; btn.style.width = w + 'px'; btn.style.height = h + 'px'; btn.style.display = '' }
+          else btn.style.display = 'none';
+        } catch (e) {}
+        requestAnimationFrame(loop);
+      })();
+    }
+    if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
+    addEventListener('pagehide', function () { try { au.pause() } catch (e) {} });
+  })();
+
   window.RQ_XMAS = {
     on: true,
     patch: function (fs) {
