@@ -162,3 +162,7 @@
 ## 2026-12-23 예약 발행 (Supabase 바꿈)
 - Supabase 마이그레이션 `scheduled_publish`: save_post 에 `p_publish_at timestamptz default null` 추가(옛 9칸 함수는 지우고 새로 만듦, 권한은 그대로 authenticated 만). 주면 created_at 을 그 시간으로. get_post_blog·get_post·list_posts·list_posts_blog·list_posts_home 에 `p.created_at <= now()` 조건 → 미래 시간 글은 그때까지 안 보임.
 - 글쓰기 창(템플릿 5개): 공개 범위 아래 "예약 발행"(datetime-local, 한국 시간)+비우기. 예약 저장하면 창은 그대로 두고 "예약했어요 ✠ 날짜 에 올라가요". 예약된 글을 고칠 때 칸이 채워져 있고, 비우고 올리면 바로 발행. 관리자 글 목록에 "예약 · 날짜" 표시.
+
+## 2026-12-23 크리스마스 노래 먼저 (xmas-mp.js) · 트리 = 제목 한 줄 → 목록
+- `xmas-mp.js` (템플릿 5개 head 에서 `?v=1` 로 읽음, 12/31까지): 블로그 첫 손길 자동 재생(press())에서 RQ_XMP.press(a) 가 먼저 크리스마스 3곡을 공유 오디오로 틀고(30분 안 이어 듣기 xmp-resume), 곡 끝나면 다음 크리스마스 곡(원래 플레이어가 기존 곡으로 넘기지 못하게 __rqAdv). 기존 곡을 직접 틀면 sessionStorage xmp-reg=1 → 그 뒤엔 기존 플리.
+- nox-xmas.js(?v=4) 트리: 누르면 지금 곡 제목 한 줄(#mpill, 4초) → 그 줄을 누르면 곡 목록(#mbox, ■ 멈추기). 블로그 안이면 바깥 창 공유 오디오로 틀어서 화면을 옮겨도 이어짐.

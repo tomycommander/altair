@@ -637,7 +637,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/xmas-mp.js?v=1"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-index">
 <script>/* 그날 밤의 현장 — 처음 들어올 때 한 번 (같은 창에서 다시 오면 건너뜀) */
@@ -1122,6 +1122,7 @@ var btn = document.getElementById('mpPlay'), a = window.RQ_MP_AUDIO;
 if (!btn || isPlaying() || (a && !a.paused)) return;
 /* 개인홈에 들어오면 첫 손길에 노래가 조용히 커지며 흘러나와요 */
 if (a) { try { a.volume = 0; } catch (e) {} }
+if (window.RQ_XMP && a && RQ_XMP.press(a)) return;   /* 크리스마스 주간엔 크리스마스 노래가 먼저 (xmas-mp.js) */
 var p = a && a.paused && a.src ? a.play() : null; if (!p) btn.click(); else { try { localStorage.removeItem('mp-off'); } catch (e) {} if (p.catch) p.catch(function () {}); }
 if (a) { var v = 0, iv = setInterval(function () { v = Math.min(1, v + .05); try { a.volume = v; } catch (e) {} if (v >= 1) clearInterval(iv); }, 100); }
 }

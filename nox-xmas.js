@@ -81,19 +81,22 @@
 'if(m>19.5&&m<20.5){vec3 fc=floor(p*30.);float fh=h1(fc+7.);if(fh>.9){float tw=.5+.5*sin(uT*3.+fh*40.);vec3 lc=fh>.97?vec3(1.,.25,.2):(fh>.94?vec3(1.,.8,.35):vec3(.5,.8,1.));col+=lc*tw*1.6*step(length(fract(p*30.)-.5),.32);}}'
   ].join('\n');
 
-  /* ── 트리 오르골: 트리를 누르면 위에 곡 목록과 멈추기 버튼이 떠요 ── */
+  /* ── 트리 오르골: 트리를 누르면 지금 곡 제목 한 줄, 그 줄을 누르면 곡 목록·멈추기 ── */
   (function () {
     var SONGS = [['/music/xmas/1-veni-emmanuel.mp3', 'Veni, veni Emmanuel'], ['/music/xmas/2-o-magnum-mysterium.mp3', 'O magnum mysterium'], ['/music/xmas/3-coventry-carol.mp3', 'Coventry Carol']];
     var TREE = [-1.2, 0, 1.85], TOP = 1.95, R = .75;
-    var au = new Audio(); au.preload = 'none'; var cur = -1;
-    function shared() { var out = [], w = window; try { for (var i = 0; i < 6; i++) { if (w.RQ_MP_AUDIO) out.push(w.RQ_MP_AUDIO); if (w.__rqHost && w.__rqHost.audio) out.push(w.__rqHost.audio); if (w.parent === w) break; w = w.parent } } catch (e) {} return out }
-    function hush() { shared().forEach(function (a) { try { if (a !== au && !a.paused) a.pause() } catch (e) {} }) }
-    /* 트리를 누르면 위에 작은 곡 목록 + 멈추기 버튼 */
-    var box;
+    /* 블로그 노래(바깥 창의 오디오)가 있으면 그걸로 같이 틀어요 → 다른 화면으로 가도 이어져요. 섬만 따로 열면 여기 오디오로 */
+    function host() { var w = window; try { for (var i = 0; i < 6; i++) { if (w.RQ_MP_AUDIO && w.RQ_XMP) return { a: w.RQ_MP_AUDIO, x: w.RQ_XMP }; if (w.parent === w) break; w = w.parent } } catch (e) {} return null }
+    var own = null, ownCur = -1;
+    function A() { var h = host(); if (h) return h.a; if (!own) { own = new Audio(); own.preload = 'none'; own.addEventListener('ended', function () { playI((ownCur + 1) % SONGS.length) }) } return own }
+    function curI() { var h = host(); if (h) return h.x.idx(h.a); return own && ownCur }
+    function playing() { var a = A(); return a && !a.paused && curI() > -1 }
+    var box, pill;
     function ui() {
       if (box) return box;
       var st = document.createElement('style');
-      st.textContent = '#mbox{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translate(-50%,8px);z-index:60;width:min(250px,80vw);padding:4px 4px 6px;border-radius:14px;background:rgba(12,10,10,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#efe4d2;font:italic 14px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
+      st.textContent = '#mpill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 64px);transform:translate(-50%,6px);z-index:60;padding:7px 14px;border-radius:20px;background:rgba(10,8,8,.72);color:#efe4d2;font:italic 14px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;border:0}#mpill.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}' +
+        '#mbox{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translate(-50%,8px);z-index:60;width:min(250px,80vw);padding:4px 4px 6px;border-radius:14px;background:rgba(12,10,10,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#efe4d2;font:italic 14px/1.2 "IM Fell English","Cormorant Garamond",Georgia,serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
         '#mbox.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}' +
         '#mbox .h{display:flex;justify-content:flex-end;height:0}' +
         '#mbox .h button{position:relative;z-index:1;appearance:none;border:0;background:none;color:#8d7f6e;font:13px/1 serif;width:30px;height:30px;cursor:pointer}' +
@@ -114,20 +117,24 @@
         if (e.target.closest('.st')) { playI(-1); return }
         if (e.target.closest('.x')) box.classList.remove('on');
       });
-      document.body.appendChild(box); return box;
+      document.body.appendChild(box);
+      pill = document.createElement('button'); pill.type = 'button'; pill.id = 'mpill'; pill.onclick = function (e) { e.stopPropagation(); clearTimeout(pill._t); upd(); box.classList.add('on'); pill.classList.remove('on') }; document.body.appendChild(pill);
+      return box;
     }
-    function upd() { if (!box) return; box.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === cur); li.querySelector('i').textContent = k === cur ? '♪' : (k + 1) }); box.querySelector('.st').disabled = cur < 0 }
+    function upd() { if (!box) return; var c = curI(); if (!playing()) c = -1; box.querySelectorAll('li').forEach(function (li, k) { li.classList.toggle('on', k === c); li.querySelector('i').textContent = k === c ? '♪' : (k + 1) }); box.querySelector('.st').disabled = c < 0 }
     function playI(i) {
-      cur = i; if (i < 0) { au.pause(); upd(); return }
-      au.src = SONGS[i][0]; var p = au.play(); if (p && p.catch) p.catch(function () {});
-      hush(); setTimeout(hush, 500); setTimeout(hush, 1500); upd();
+      var h = host();
+      if (i < 0) { A().pause(); upd(); return }
+      if (h) h.x.play(h.a, i); else { ownCur = i; own.src = SONGS[i][0]; var p = own.play(); if (p && p.catch) p.catch(function () {}) }
+      setTimeout(upd, 200);
     }
-    au.addEventListener('ended', function () { playI((cur + 1) % SONGS.length) });
+    /* 트리를 누르면: 지금 나오는 노래 제목 한 줄 → 그 줄을 누르면 곡 목록 */
+    function tap() { ui(); if (box.classList.contains('on')) { box.classList.remove('on'); return } var c = curI(); pill.textContent = playing() ? '♪ ' + SONGS[c][1] : '♪ 오르골 · 눌러서 고르기'; pill.classList.add('on'); clearTimeout(pill._t); pill._t = setTimeout(function () { pill.classList.remove('on') }, 4000) }
     var btn;
     function mk() {
       btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('aria-label', '크리스마스 트리 오르골');
       btn.style.cssText = 'position:fixed;z-index:5;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
-      btn.onclick = function (e) { e.stopPropagation(); var b = ui(); upd(); b.classList.toggle('on') };
+      btn.onclick = function (e) { e.stopPropagation(); tap() };
       document.body.appendChild(btn);
       (function loop() {
         try {
@@ -139,7 +146,7 @@
       })();
     }
     if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
-    addEventListener('pagehide', function () { try { au.pause() } catch (e) {} });
+    addEventListener('pagehide', function () { try { own && own.pause() } catch (e) {} });
   })();
 
   window.RQ_XMAS = {
