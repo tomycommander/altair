@@ -46,6 +46,9 @@
     if (on) {
       var n = doc.querySelector('#ant .note'); if (n) n.textContent = '성탄 주간에만 부르는 노래예요. 기다림, 탄생, 그리고 헤롯의 밤 순서로 이어져요. 12월이 끝나면 이 목록은 사라져요.';
       var s = doc.getElementById('antS'); if (s) s.textContent = 'Ant. i — in nocte Nativitatis';
+      /* 크리스마스 플리에서는 수녀 성가대 화면을 빼요 */
+      var cv = doc.getElementById('choir3d'); if (cv) cv.style.display = 'none';
+      var hc = doc.querySelector('#ant .hy-card'); if (hc) hc.style.display = 'none';
     }
     /* 바꾼 직후면 성가대 화면을 다시 열어 줘요 */
     try { if (localStorage.getItem('rq-pl-go') === '1') { localStorage.removeItem('rq-pl-go'); var c = doc.getElementById('chant'); if (c) setTimeout(function () { c.click() }, 600) } } catch (e) {}
