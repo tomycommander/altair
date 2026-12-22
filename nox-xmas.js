@@ -48,12 +48,18 @@
 ' r=U(r,vec2(box(p-vec3(0.,.38,0.),vec3(.088,.08,.02)),21.));',
 ' r=U(r,vec2(box(p-vec3(0.,.44,-.19),vec3(.025,.035,.03)),26.));',
 ' return r;}',
+'vec2 xGift(vec3 q,vec3 b,float mt){float bx=box(q,b);vec2 r=vec2(bx,mt);float rb=max(bx-.004,min(abs(q.x)-.012,abs(q.z)-.012));r=U(r,vec2(rb,mt<21.5?22.:21.));return r;}',
 'vec2 xmasMap(vec3 p){vec2 r=vec2(1e3,0.);',
-' {vec3 c=p-vec3(-3.15,0.,-2.1);float b=length(c-vec3(0.,.8,0.))-.95;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xTree(c,1.08));}',
-' {vec3 c=p-vec3(-3.85,0.,-3.05);float b=length(c-vec3(0.,.4,0.))-.5;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,1.));}',
-' {vec3 c=p-vec3(-3.75,0.,-1.35);float b=length(c-vec3(0.,.3,0.))-.38;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,.75));}',
-' {vec3 c=p-vec3(-1.95,0.,.5);c.xz=rot(-.4)*c.xz;float b=length(c-vec3(0.,.45,0.))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xSnowman(c));}',
-' {vec3 c=p-vec3(-2.62,0.,-1.3);c.xz=rot(-.9)*c.xz;float b=length(c-vec3(0.,.45,.05))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xDeer(c));}',
+' /* 왼쪽 앞 빈 눈밭에 작은 숲처럼: 큰 트리 + 선물 + 소나무 둘, 오른쪽에 눈사람, 앞에 순록 */',
+' {vec3 c=p-vec3(-1.2,0.,1.85);float b=length(c-vec3(0.,.95,0.))-1.12;if(b>.1)r=U(r,vec2(b,-1.));else{r=U(r,xTree(c,1.3));',
+'  vec3 g=c-vec3(.42,.07,.38);g.xz=rot(.5)*g.xz;r=U(r,xGift(g,vec3(.09,.07,.08),21.));',
+'  g=c-vec3(-.38,.05,.45);g.xz=rot(-.3)*g.xz;r=U(r,xGift(g,vec3(.07,.05,.07),22.));',
+'  g=c-vec3(.05,.06,.62);g.xz=rot(.15)*g.xz;r=U(r,xGift(g,vec3(.11,.06,.07),24.));',
+'  g=c-vec3(.2,.17,.58);g.xz=rot(-.6)*g.xz;r=U(r,xGift(g,vec3(.05,.05,.05),21.));}}',
+' {vec3 c=p-vec3(-2.05,0.,1.25);float b=length(c-vec3(0.,.4,0.))-.5;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,.95));}',
+' {vec3 c=p-vec3(-.35,0.,1.3);float b=length(c-vec3(0.,.3,0.))-.4;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xPine(c,.72));}',
+' {vec3 c=p-vec3(-.05,0.,2.35);c.xz=rot(-.35)*c.xz;float b=length(c-vec3(0.,.45,0.))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xSnowman(c));}',
+' {vec3 c=p-vec3(-1.25,0.,3.15);c.xz=rot(-.2)*c.xz;float b=length(c-vec3(0.,.45,.05))-.55;if(b>.1)r=U(r,vec2(b,-1.));else r=U(r,xDeer(c));}',
 ' return r;}'
   ].join('\n');
 
