@@ -637,7 +637,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/xmas-mp.js?v=1"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/xmas-mp.js?v=1"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-index">
 <script>/* 그날 밤의 현장 — 처음 들어올 때 한 번 (같은 창에서 다시 오면 건너뜀) */
@@ -6361,7 +6361,7 @@ A.logout = function () { keep(null); var p = document.getElementById('rqaPill');
 
 /* ---------- 내 글 목록 ---------- */
 A.list = function () {
-var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><a class="rqa-btn g" href="/clean.html" target="_blank" style="text-decoration:none">메타데이터 지우기</a><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
+var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
 o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };
