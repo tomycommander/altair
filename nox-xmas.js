@@ -136,11 +136,21 @@
       btn.style.cssText = 'position:fixed;z-index:5;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
       btn.onclick = function (e) { e.stopPropagation(); tap() };
       document.body.appendChild(btn);
+      /* 트리 위로 작은 음표가 피어올라요 → 눌러 보면 노래가 나온다는 표시 */
+      var ns = document.createElement('style');
+      ns.textContent = '#mnotes{position:fixed;z-index:4;width:60px;height:70px;margin-left:-30px;pointer-events:none}' +
+        '#mnotes i{position:absolute;bottom:0;left:50%;font:normal 21px/1 "IM Fell English",Georgia,serif;color:#ffe3a0;text-shadow:0 0 8px rgba(255,200,110,.95),0 1px 2px rgba(0,0,0,.9);opacity:0;animation:mnUp 3.6s ease-out infinite}' +
+        '#mnotes i:nth-child(2){animation-delay:.9s;font-size:17px}#mnotes i:nth-child(3){animation-delay:1.8s;font-size:19px}#mnotes i:nth-child(4){animation-delay:2.7s;font-size:16px}' +
+        '#mnotes.play i{animation-duration:2.6s}' +
+        '@keyframes mnUp{0%{opacity:0;transform:translate(-50%,0) rotate(-8deg)}12%{opacity:1}60%{transform:translate(calc(-50% + 10px),-38px) rotate(8deg)}100%{opacity:0;transform:translate(calc(-50% - 8px),-66px) rotate(-6deg)}}';
+      document.head.appendChild(ns);
+      var notes = document.createElement('div'); notes.id = 'mnotes'; notes.setAttribute('aria-hidden', 'true'); notes.innerHTML = '<i>♪</i><i>♫</i><i>♪</i><i>♬</i>';
+      document.body.appendChild(notes); btn._notes = notes;
       (function loop() {
         try {
           var P = window.__noxProj, b = window.__noxBusy && window.__noxBusy();
-          if (P && !b) { var a = P(TREE), t = P([TREE[0], TOP, TREE[2]]), s = P([TREE[0] + R, 0, TREE[2]]); var w = Math.max(44, Math.abs(s[0] - a[0]) * 2), h = Math.max(44, a[1] - t[1]); btn.style.left = (a[0] - w / 2) + 'px'; btn.style.top = t[1] + 'px'; btn.style.width = w + 'px'; btn.style.height = h + 'px'; btn.style.display = '' }
-          else btn.style.display = 'none';
+          if (P && !b) { var a = P(TREE), t = P([TREE[0], TOP, TREE[2]]), s = P([TREE[0] + R, 0, TREE[2]]); var w = Math.max(44, Math.abs(s[0] - a[0]) * 2), h = Math.max(44, a[1] - t[1]); btn.style.left = (a[0] - w / 2) + 'px'; btn.style.top = t[1] + 'px'; btn.style.width = w + 'px'; btn.style.height = h + 'px'; btn.style.display = ''; var nt = btn._notes; if (nt) { nt.style.left = t[0] + 'px'; nt.style.top = (t[1] - 74) + 'px'; nt.style.display = ''; nt.classList.toggle('play', playing()) } }
+          else { btn.style.display = 'none'; if (btn._notes) btn._notes.style.display = 'none' }
         } catch (e) {}
         requestAnimationFrame(loop);
       })();
