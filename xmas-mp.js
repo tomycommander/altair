@@ -31,7 +31,7 @@
   window.RQ_XMP = {
     songs: S,
     /* 템플릿 press() 에서 불러요: 처리했으면 true */
-    press: function (a) {
+    press: function (a) { return false; /* 2026-12-24: 첫 재생은 원래 플리로 (크리스마스 곡은 트리 오르골에서만) */
       if (!a || ss('xmp-reg') === '1') return false;
       var r = null; try { r = JSON.parse(ls('xmp-resume') || 'null') } catch (e) {}
       var i = 0, t = 0; if (r && Date.now() - r.at < 30 * 60 * 1000 && r.i >= 0 && r.i < S.length) { i = r.i; t = r.t }
