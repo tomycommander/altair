@@ -81,7 +81,7 @@ var CSS = [
 '.rqa-ed .rq-html.rqx-moving{outline:2px solid #d0303a;outline-offset:3px}',
 '.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid #8a1520;background:#140406;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif}',
 '.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:#c8a15a}',
-'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:0;right:0;margin:0!important;z-index:2147483646;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 6px 18px rgba(0,0,0,.7);padding-top:6px}',
+'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:10px;right:10px;margin:0!important;z-index:2147483646;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 24px rgba(0,0,0,.75);padding:8px 10px!important;border:1px solid rgba(176,42,42,.55);border-radius:12px;transform-origin:calc(100% - 22px) 100%;animation:rqxPop .22s ease-out}@keyframes rqxPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}',
 '.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid rgba(236,228,214,.3);background:none;color:#ece4d6;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:#8a1520;background:#2a0609}'
 ].join('\n');
 
@@ -131,8 +131,8 @@ window.RQ_EDX = function (o, ed) {
     o.appendChild(fb);
     function place() {
       var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight;
-      fb.style.top = (top + h - 58) + 'px';
-      if (on) dock.style.top = top + 'px';
+      var ft = top + h - 58; fb.style.top = ft + 'px';
+      if (on) { dock.style.maxHeight = Math.max(120, ft - top - 16) + 'px'; dock.style.top = Math.max(top + 8, ft - 10 - dock.offsetHeight) + 'px'; }
     }
     function set(v) {
       on = v; fb.classList.toggle('on', on); fb.textContent = on ? '✕' : '✎';
