@@ -3064,7 +3064,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <base target="_parent">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Les Amantes · 베일과 자수</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,500;1,400&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,500;1,400&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&display=swap">
 <style>
 
 :root{color-scheme:dark;--ink:#1b1614;--paper:#ece4d6;--rose:#d9c6c1;--blood:#6e1414;--ivory:#efe8dc}
@@ -4097,55 +4097,12 @@ body.emb-on .rhint{opacity:0}
 <button type="button" class="chant" id="chant" aria-label="성가대 열기"><span class="v">℣</span><span id="bn">Miserere mei, Deus</span><i id="bq" hidden></i></button>
 <button type="button" class="reveal" id="reveal" aria-label="베일 벗기기"><span class="tx" id="rtx">ôter le voile</span></button>
 <div class="rhint" id="rhint">베일을 벗기면 목차가 나와요</div>
-<style id="rqHymnal">
-/* 성가대 화면: 낡은 성가집 한 장 + 끼워 둔 성화 카드 + 나무 묵주 (2026-12-23) */
-#ant.ant{background:radial-gradient(120% 80% at 50% 38%,rgba(92,90,88,.55),rgba(18,17,16,.9) 62%,rgba(4,4,4,.97)),repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px)}
-#ant .pg2{background:#ebe3d0;background-image:radial-gradient(rgba(90,60,30,.07) 1px,transparent 1.3px),linear-gradient(90deg,rgba(120,90,50,.16),transparent 9%,transparent 91%,rgba(120,90,50,.12));background-size:5px 5px,100% 100%;color:#2b2118;border-radius:3px 6px 6px 3px;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 38px rgba(120,85,40,.28),inset 3px 0 0 rgba(90,60,30,.2);padding:20px 22px 18px}
-#ant .pg2::before{inset:9px;border:0;border-top:1px solid rgba(43,33,24,.55);border-bottom:1px solid rgba(43,33,24,.35);top:46px;bottom:auto;height:0}
-#ant .pg2 .top{font:12px "IM Fell English SC",serif;letter-spacing:.14em;color:#2b2118;padding-bottom:6px}
-#ant .pg2 .top span::after{content:"   131";color:#8e1b1b;letter-spacing:0}
-#ant .pg2 h3{margin-top:12px;font:400 25px/1.1 "IM Fell English",serif;color:#2b2118}
-#ant .pg2 h3 b{font:400 60px/.8 "UnifrakturMaguntia","IM Fell English",serif;color:#2b2118;margin:2px 10px 0 0}
-#ant .pg2 .sub{font:italic 13.5px "IM Fell English",serif;color:#6e5a48}
-/* 끼워 둔 성화 카드처럼: 둥근 모서리 + 넝쿨 테두리 + 세피아 */
-#ant .choir3d{width:calc(100% - 8px);margin:16px 4px 4px;border-radius:12px;transform:rotate(-1.4deg);filter:sepia(.42) saturate(.85) contrast(1.04);box-shadow:0 0 0 6px #f1dcd3,0 0 0 7px #c9a29a,0 0 0 11px #f1dcd3,0 0 0 12px rgba(150,110,100,.6),0 14px 22px rgba(60,40,20,.35)}
-#ant .hy-card{position:relative;margin:0 4px;height:0}
-#ant .hy-card i{position:absolute;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23a9706a' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M3 37 C3 18 10 6 30 4'/%3E%3Cpath d='M7 30 C9 20 16 13 24 12 C20 16 19 20 21 23'/%3E%3Cpath d='M14 6 C11 10 12 13 16 14'/%3E%3C/g%3E%3Ccircle cx='31' cy='9' r='5.5' fill='%23d79a9a'/%3E%3Ccircle cx='31' cy='9' r='3' fill='%23c07f82'/%3E%3Cpath d='M28 9 a3 3 0 0 1 6 0' stroke='%23e9bdbb' stroke-width='1' fill='none'/%3E%3Cpath d='M24 15 q3 -2 5 1 q-3 2 -5 -1z' fill='%2397a57e'/%3E%3C/svg%3E") center/contain no-repeat;z-index:2;pointer-events:none}
-#ant .hy-card .a{left:-8px;top:8px;transform:rotate(-1.4deg) scaleY(-1)}
-#ant .hy-card .b{right:-8px;top:8px;transform:rotate(-1.4deg) scale(-1,-1)}
-/* 곡 목록: 성화 카드 뒷면 (분홍 카드 + 금 십자가 + 필기체 줄) */
-#ant #natSw{margin:22px auto 0!important;position:relative;z-index:1}
-#ant #natSw button{border-color:rgba(43,33,24,.45)!important;font-family:"IM Fell English SC",serif!important}
-#ant #natSw button.on{background:#2b2118!important;color:#f1dcd3!important;opacity:1!important}
-#ant .nm5{grid-template-columns:1fr 1fr;gap:0 16px;margin:12px 0 0;padding:44px 18px 14px;background:#f1dcd3;background-image:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.35),transparent 60%);border-radius:14px;box-shadow:0 0 0 1px rgba(150,100,90,.35),0 6px 14px rgba(80,50,30,.18);text-align:left;position:relative;font:16px/1.1 "Pinyon Script","IM Fell English",serif;color:#3a2a24}
-#ant .nm5::before{content:"";position:absolute;left:50%;top:9px;width:20px;height:30px;margin-left:-10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%239a6a24'/%3E%3Cstop offset='.5' stop-color='%23e3b45a'/%3E%3Cstop offset='1' stop-color='%23a7782e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M8.6 1h2.8v7h6.6v2.8h-6.6V29H8.6V10.8H2V8h6.6z'/%3E%3Ccircle cx='10' cy='2' r='1.6' fill='%23e3b45a'/%3E%3Ccircle cx='2.4' cy='9.4' r='1.6' fill='%23e3b45a'/%3E%3Ccircle cx='17.6' cy='9.4' r='1.6' fill='%23e3b45a'/%3E%3Ccircle cx='10' cy='28.4' r='1.6' fill='%23e3b45a'/%3E%3C/svg%3E") center/contain no-repeat}
-#ant .nm5 button{display:flex;align-items:baseline;gap:6px;min-height:34px;padding:5px 0 3px;border-bottom:1px solid rgba(58,42,36,.35)!important;text-align:left;color:#3a2a24}
-#ant .nm5 button b{display:inline;font:italic 12px "IM Fell English",serif;color:#8e1b1b;flex:none}
-#ant .nm5 button.on{color:#8e1b1b}
-#ant .nm5 button.on::after{content:"\2720";margin-left:auto;font:12px serif;color:#a7782e}
-/* 악보·가사: 성가집 인쇄 잉크 */
-#ant .satb{filter:sepia(1) saturate(.6) brightness(.75);border-top:1px solid rgba(43,33,24,.35)}
-#ant .lyr{color:#3a2c20;font-family:"EB Garamond","IM Fell English",serif}
-#ant .lyr span.now{color:#8e1b1b}
-/* 재생 바: 나무 묵주 — 지나간 알은 진하게, 남은 알은 흐리게, 손잡이는 나무 십자가 */
-#ant .pbar{height:34px;margin:16px 0 0}
-#ant .pbar::before{top:9px;height:16px;background:radial-gradient(ellipse 5px 6px at 50% 50%,rgba(74,38,20,.32) 92%,transparent 100%) 0 0/14px 16px repeat-x;border:0}
-#ant #pFill{top:9px;height:16px;background:radial-gradient(ellipse 5px 6px at 42% 40%,#9a6a46 0,#5a2e17 55%,#3a1c0d 92%,transparent 100%) 0 0/14px 16px repeat-x}
-#ant #pKnob{top:-2px;width:22px;height:34px;margin-left:-11px;transform:none;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 34'%3E%3Cpath d='M8 1h6v9h7v6h-7v17H8V16H1v-6h7z' fill='%234a2614' stroke='%232a1408' stroke-width='1'/%3E%3Cpath d='M9.5 2.5v28' stroke='%237a4a2a' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-#ant .ptime{font-family:"IM Fell English",serif;color:#6e5a48}
-#ant .rub button{border-color:rgba(43,33,24,.45);font-family:"IM Fell English",serif}
-#ant .rub button.main{background:#4a2614;border-color:#2a1408;color:#f1dcd3}
-#ant .pg2 .note{font:italic 11px "Nanum Myeongjo",serif;color:#6e5a48;border-top:1px solid rgba(43,33,24,.3);padding-top:10px}
-/* 페이지 위에 걸쳐 놓은 나무 묵주 한 줄 (장식) */
-#ant .hy-ros{position:absolute;right:-4px;top:44px;width:74px;height:92px;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
-</style>
-
 <div class="ant" id="ant" role="dialog" aria-modal="true" aria-labelledby="antT">
-<div class="pg2"><svg class='hy-ros' viewBox='0 0 130 160' aria-hidden='true'><ellipse cx='118.0' cy='4.0' rx='4.2' ry='5.6' transform='rotate(-30 118.0 4.0)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='116.8' cy='2.2' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='114.4' cy='7.8' rx='4.2' ry='5.6' transform='rotate(-26 114.4 7.8)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='113.2' cy='6.0' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='110.7' cy='13.4' rx='4.2' ry='5.6' transform='rotate(-23 110.7 13.4)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='109.5' cy='11.6' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='106.9' cy='19.9' rx='4.2' ry='5.6' transform='rotate(-19 106.9 19.9)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='105.7' cy='18.1' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='102.7' cy='27.2' rx='4.2' ry='5.6' transform='rotate(-16 102.7 27.2)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='101.5' cy='25.4' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='98.2' cy='34.9' rx='4.2' ry='5.6' transform='rotate(-12 98.2 34.9)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='97.0' cy='33.1' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='93.3' cy='43.2' rx='4.2' ry='5.6' transform='rotate(-9 93.3 43.2)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='92.1' cy='41.4' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='88.0' cy='51.9' rx='4.2' ry='5.6' transform='rotate(-5 88.0 51.9)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='86.8' cy='50.1' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='82.2' cy='61.0' rx='4.2' ry='5.6' transform='rotate(-1 82.2 61.0)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='81.0' cy='59.2' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='75.9' cy='70.4' rx='4.2' ry='5.6' transform='rotate(2 75.9 70.4)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='74.7' cy='68.6' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='69.3' cy='80.2' rx='4.2' ry='5.6' transform='rotate(6 69.3 80.2)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='68.1' cy='78.4' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='62.2' cy='90.2' rx='4.2' ry='5.6' transform='rotate(9 62.2 90.2)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='61.0' cy='88.4' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='54.8' cy='100.6' rx='4.2' ry='5.6' transform='rotate(13 54.8 100.6)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='53.6' cy='98.8' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='47.2' cy='111.2' rx='4.2' ry='5.6' transform='rotate(16 47.2 111.2)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='46.0' cy='109.4' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><ellipse cx='39.4' cy='122.0' rx='4.2' ry='5.6' transform='rotate(20 39.4 122.0)' fill='#4a2614' stroke='#2a1408' stroke-width='.8'/><ellipse cx='38.2' cy='120.2' rx='1.3' ry='1.8' fill='#8a5a38' opacity='.7'/><g transform='translate(32.4 126.0) rotate(14 7 12)'><path d='M5 0h4v7h5v4H9v13H5V11H0V7h5z' fill='#3e1f10' stroke='#22100a' stroke-width='.8'/></g></svg>
+<div class="pg2">
 <div class="top"><span>CHŒUR DES SŒURS · FOL. XV</span><button type="button" class="x" id="antX" aria-label="닫기">✕</button></div>
 <h3 id="antT"><b>M</b>iserere mei, Deus</h3>
 <p class="sub" id="antS">Ant. i — en silence</p>
-<div class="hy-card"><i class="a"></i><i class="b"></i></div><canvas class="choir3d" id="choir3d" aria-label="성가대 — 수녀를 누르면 그 곡이 나와요"></canvas>
+<canvas class="choir3d" id="choir3d" aria-label="성가대 — 수녀를 누르면 그 곡이 나와요"></canvas>
 <div class="nm5" id="nm5"></div>
 <svg class="satb" id="satb" viewBox="0 0 336 112" aria-hidden="true"></svg>
 <div class="lyr" id="lyr" aria-live="off"></div>
