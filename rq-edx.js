@@ -81,7 +81,7 @@ var CSS = [
 '.rqa-ed .rq-html.rqx-moving{outline:2px solid #d0303a;outline-offset:3px}',
 '.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid #8a1520;background:#140406;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif}',
 '.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:#c8a15a}',
-'.rqx-dock.mov .rqx-act{display:none}',
+'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:0;right:0;margin:0!important;z-index:2147483646;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 6px 18px rgba(0,0,0,.7);padding-top:6px}',
 '.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid rgba(236,228,214,.3);background:none;color:#ece4d6;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:#8a1520;background:#2a0609}'
 ].join('\n');
 
@@ -124,6 +124,29 @@ window.RQ_EDX = function (o, ed) {
   var act = D.createElement('div'); act.className = 'rqx-act';
   act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="이 글에 성경 책장 꾸밈을 씌울지">📖 책장 켬</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
   dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act);
+  /* ---------- 떠 있는 작은 단추: 누르면 도구줄을 지금 보이는 화면 맨 위로 불러와요 (원래 자리 도구줄은 그대로) ---------- */
+  (function () {
+    var ph = D.createElement('div'), fb = D.createElement('button'), on = false, V = window.visualViewport;
+    fb.type = 'button'; fb.className = 'rqx-fab'; fb.setAttribute('aria-label', '글쓰기 도구'); fb.textContent = '✎';
+    o.appendChild(fb);
+    function place() {
+      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight;
+      fb.style.top = (top + h - 58) + 'px';
+      if (on) dock.style.top = top + 'px';
+    }
+    function set(v) {
+      on = v; fb.classList.toggle('on', on); fb.textContent = on ? '✕' : '✎';
+      if (on) { ph.style.height = dock.offsetHeight + 'px'; dock.before(ph); dock.classList.add('rqx-fly'); }
+      else { dock.classList.remove('rqx-fly'); dock.style.top = ''; if (ph.parentNode) ph.remove(); }
+      place();
+    }
+    fb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    fb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    fb.addEventListener('click', function () { set(!on); });
+    if (V) { V.addEventListener('resize', place); V.addEventListener('scroll', place); }
+    window.addEventListener('resize', place); o.addEventListener('scroll', function () { if (on) place(); });
+    place();
+  })();
   try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 꾸미기'; } } catch (e) {}
   act.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   act.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
