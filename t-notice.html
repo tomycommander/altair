@@ -6264,7 +6264,7 @@ A.logout = function () { keep(null); var p = document.getElementById('rqaPill');
 
 /* ---------- 내 글 목록 ---------- */
 A.list = function () {
-var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
+var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><a class="rqa-btn g" href="/clean.html" target="_blank" style="text-decoration:none">메타데이터 지우기</a><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
 o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };

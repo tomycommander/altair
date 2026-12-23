@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>purgatio — 사진 메타데이터 지우기</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0908;color:#d8cfc4;font:15px/1.6 "EB Garamond","Nanum Myeongjo",Georgia,serif;-webkit-text-size-adjust:100%}
+.w{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+a.back{display:inline-block;color:#8a7f78;text-decoration:none;font-size:13px;letter-spacing:.06em;border:1px solid #2a2320;border-radius:20px;padding:6px 14px}
+a.back b{color:#b02a2a;font-weight:400;margin-right:6px}
+h1{margin:22px 0 2px;font:400 28px/1.2 "IM Fell English",Georgia,serif;letter-spacing:.04em;color:#efe4d2}
+.sub{color:#8a7f78;font-size:13px;margin:0 0 18px}
+.drop{display:block;border:1px dashed #5a2a26;border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;background:rgba(176,42,42,.04)}
+.drop b{display:block;color:#efe4d2;font-weight:400;font-size:17px;margin-bottom:4px}
+.drop small{color:#8a7f78}
+.drop.on{background:rgba(176,42,42,.12)}
+input[type=file]{display:none}
+.row{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+button{appearance:none;border:1px solid #5a2a26;background:#1a1311;color:#efe4d2;border-radius:6px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+button.main{background:#7a1a17;border-color:#b02a2a}
+button:disabled{opacity:.4}
+ul{list-style:none;margin:18px 0 0;padding:0}
+li{display:flex;gap:12px;padding:12px 0;border-top:1px solid #221c1a}
+li img{width:72px;height:72px;object-fit:cover;border-radius:4px;flex:none;background:#151110}
+li .t{flex:1;min-width:0}
+li .n{color:#efe4d2;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .m{font-size:12.5px;color:#8a7f78;line-height:1.5}
+li .m .bad{color:#d9534f}
+li .m .ok{color:#7fae64}
+li a.dl{display:inline-block;margin-top:6px;color:#efe4d2;font-size:13px;border-bottom:1px solid #5a2a26;text-decoration:none}
+.note{margin-top:22px;color:#6e6460;font-size:12.5px;border-top:1px solid #221c1a;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="w">
+<a class="back" href="/"><b>✠</b>retour</a>
+<h1>purgatio</h1>
+<p class="sub">사진 속 숨은 정보(찍은 위치·날짜·기기)를 지운 깨끗한 사진으로 바꿔 줘요. 사진은 이 기기 안에서만 처리되고 어디에도 올라가지 않아요.</p>
+
+<label class="drop" id="drop"><b>✠ 사진 고르기</b><small>여러 장 한꺼번에 골라도 돼요 · JPG · PNG · HEIC(아이폰)</small><input type="file" id="f" accept="image/*" multiple></label>
+<div class="row"><button class="main" id="share" disabled>사진에 저장 / 공유</button><button id="clear" disabled>비우기</button></div>
+<ul id="list"></ul>
+<p class="note">· 아이폰에서는 "사진에 저장 / 공유"를 누르고 "이미지 저장"을 고르면 사진 앱에 깨끗한 사진이 저장돼요. 하나씩 받으려면 각 사진 밑 "받기"를 누르세요.<br>· 사진 모양과 크기는 그대로예요(돌아간 사진은 바르게 세워서 저장).<br>· 영상의 메타데이터는 여기서 지울 수 없어요.</p>
+</div>
+<script>
+(function () {
+'use strict';
+var $ = function (i) { return document.getElementById(i); };
+var out = [];   /* 깨끗해진 파일들 */
+
+/* ── JPEG 안 EXIF 읽기 (기기·날짜·위치만) ── */
+function readExif(buf) {
+  var v = new DataView(buf), r = {};
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+  var o = 2;
+  while (o + 4 < v.byteLength) {
+    var mk = v.getUint16(o); if ((mk & 0xFF00) !== 0xFF00) break;
+    var len = v.getUint16(o + 2);
+    if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { parseTiff(v, o + 10, r); r.has = true; }
+    if (mk === 0xFFDA) break;
+    o += 2 + len;
+  }
+  return r;
+}
+function parseTiff(v, t, r) {
+  var le = v.getUint16(t) === 0x4949;
+  var u16 = function (p) { return v.getUint16(p, le); }, u32 = function (p) { return v.getUint32(p, le); };
+  var str = function (p, n) { var s = ''; for (var i = 0; i < n - 1 && p + i < v.byteLength; i++) { var c = v.getUint8(p + i); if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
+  function ifd(p, cb) { if (p <= 0 || p + 2 > v.byteLength) return; var n = u16(p); for (var i = 0; i < n; i++) { var e = p + 2 + i * 12; if (e + 12 > v.byteLength) return; cb(u16(e), u16(e + 2), u32(e + 4), e + 8); } }
+  function val(type, cnt, vp) { var p = (type === 2 && cnt > 4) || (type === 5) ? t + u32(vp) : vp; return p; }
+  function rat(p) { return u32(p) / (u32(p + 4) || 1); }
+  ifd(t + u32(t + 4), function (tag, type, cnt, vp) {
+    if (tag === 0x010F) r.make = str(val(type, cnt, vp), cnt);
+    else if (tag === 0x0110) r.model = str(val(type, cnt, vp), cnt);
+    else if (tag === 0x0132) r.date = str(val(type, cnt, vp), cnt);
+    else if (tag === 0x8769) ifd(t + u32(vp), function (tg, ty, cn, vq) { if (tg === 0x9003) r.date = str(val(ty, cn, vq), cn); });
+    else if (tag === 0x8825) ifd(t + u32(vp), function (tg, ty, cn, vq) {
+      if (tg === 0x0002 || tg === 0x0004) { var p = t + u32(vq); var d = rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600; if (tg === 0x0002) r.lat = d; else r.lon = d; }
+    });
+  });
+}
+
+function clean(file) {
+  return new Promise(function (ok, no) {
+    var u = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(u);
+      var png = /png$/i.test(file.type), base = (file.name || 'photo').replace(/\.[^.]+$/, '');
+      c.toBlob(function (b) { b ? ok(new File([b], base + '-clean' + (png ? '.png' : '.jpg'), { type: png ? 'image/png' : 'image/jpeg' })) : no(new Error('바꾸지 못했어요')); }, png ? 'image/png' : 'image/jpeg', .95);
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); no(new Error('이 사진을 열 수 없어요')); };
+    img.src = u;
+  });
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function add(files) {
+  [].forEach.call(files, function (f) {
+    if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) return;
+    var li = document.createElement('li'); li.innerHTML = '<img alt=""><div class="t"><div class="n">' + esc(f.name || '사진') + '</div><div class="m">살펴보는 중…</div></div>';
+    $('list').appendChild(li);
+    var m = li.querySelector('.m');
+    f.arrayBuffer().then(function (buf) {
+      var x = /jpe?g$/i.test(f.type) || /\.jpe?g$/i.test(f.name) ? readExif(buf) : null, found = [];
+      if (x && x.has) {
+        if (x.lat != null) found.push('<span class="bad">찍은 위치 있음</span>');
+        if (x.date) found.push('날짜 ' + esc(x.date.slice(0, 16).replace(/:/, '.').replace(/:/, '.')));
+        if (x.make || x.model) found.push('기기 ' + esc(((x.make || '') + ' ' + (x.model || '')).trim()));
+        if (!found.length) found.push('숨은 정보 있음');
+      } else if (/heic|heif/i.test(f.type + f.name)) found.push('아이폰 사진 — 위치·날짜가 들어 있을 수 있어요');
+      return clean(f).then(function (cf) {
+        out.push(cf);
+        var url = URL.createObjectURL(cf);
+        li.querySelector('img').src = url;
+        m.innerHTML = (found.length ? '원래: ' + found.join(' · ') + '<br>' : '') + '<span class="ok">✓ 지웠어요</span> · ' + Math.round(cf.size / 1024) + 'KB' +
+          '<br><a class="dl" href="' + url + '" download="' + esc(cf.name) + '">받기</a>';
+        $('share').disabled = false; $('clear').disabled = false;
+      });
+    }).catch(function (e) { m.innerHTML = '<span class="bad">' + esc(e.message || '실패') + '</span>'; });
+  });
+}
+
+$('f').onchange = function () { add(this.files); this.value = ''; };
+var d = $('drop');
+d.addEventListener('dragover', function (e) { e.preventDefault(); d.classList.add('on'); });
+d.addEventListener('dragleave', function () { d.classList.remove('on'); });
+d.addEventListener('drop', function (e) { e.preventDefault(); d.classList.remove('on'); add(e.dataTransfer.files); });
+$('share').onclick = function () {
+  if (!out.length) return;
+  if (navigator.canShare && navigator.canShare({ files: out })) { navigator.share({ files: out }).catch(function () {}); return; }
+  out.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
+};
+$('clear').onclick = function () { out = []; $('list').innerHTML = ''; $('share').disabled = true; $('clear').disabled = true; };
+})();
+</script>
+</body>
+</html>
