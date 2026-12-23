@@ -73,24 +73,25 @@ var css = [
   '.rqbe .msg{min-height:20px;margin:6px 0;font-size:13px;color:#e0a060}',
   '.rqbe .bar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),#000 30%)}.rqbe .bar button{flex:1;height:46px}'
 ].join('\n');
-var st = D.createElement('style'); st.id = 'rqb-css'; st.textContent = css; D.head.appendChild(st);
+var st = D.createElement('style'); st.id = 'rqb-css'; st.textContent = css + '.rqb .tg{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid #3a2e2a;border-radius:16px;color:#8a7f78;font:12px/1 "EB Garamond",Georgia,serif;letter-spacing:.18em;padding:7px 14px;cursor:pointer}.rqb .tg i{font-style:normal;color:#b02a2a;letter-spacing:0}.rqb .tg[aria-expanded=true]{color:#efe4d2;border-color:#7a1a17}.rqb .bd{margin-top:12px}.rqb .bd[hidden]{display:none}'; D.head.appendChild(st);
 
 /* ---------- 그리기 ---------- */
 var box = D.createElement('section'); box.className = 'rqb'; art.after(box);
-var isAdmin = false;
+var isAdmin = false, OPEN = false;
 function mine() { return DATA.mine && DATA.mine.img ? DATA.mine : DEF; }
 function code() { var m = mine(); return m.img ? '<a href="' + SITE + '" target="_blank"><img src="' + m.img + '" alt="' + esc(m.alt || '') + '" border="0"></a>' : ''; }
 function draw() {
   var m = mine(), L = DATA.list.filter(function (b) { return b.img && okUrl(b.img); });
-  var h = '<span class="lab">BANNER</span><div class="mine"><img src="' + esc(m.img) + '" alt="' + esc(m.alt || '') + '"></div>'
+  var h = '<button type="button" class="tg" aria-expanded="' + (OPEN ? 'true' : 'false') + '">✠ BANNER <i>' + (OPEN ? '−' : '+') + '</i></button><div class="bd"' + (OPEN ? '' : ' hidden') + '><div class="mine"><img src="' + esc(m.img) + '" alt="' + esc(m.alt || '') + '"></div>'
     + '<div class="row"><span>altairwith.me</span><textarea class="code" readonly tabindex="-1" aria-hidden="true">' + esc(code()) + '</textarea><button type="button" class="cp">코드 복사</button></div>';
   if (L.length || isAdmin) h += '<span class="lab">NEIGHBORS</span>';
   if (L.length || isAdmin) h += L.length ? '<div class="wall">' + L.map(function (b) { var u = okUrl(b.url) ? b.url : '#'; return '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(b.name || '') + '"><img src="' + esc(b.img) + '" alt="' + esc(b.name || '배너') + '" loading="lazy"></a>'; }).join('') + '</div>' : '<p class="empty">아직 이웃 배너가 없어요</p>';
   if (isAdmin) h += '<div class="adm"><button type="button" class="ed">✎ 배너 고치기</button></div>';
-  box.innerHTML = h;
+  box.innerHTML = h + '</div>';
 }
 box.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('tg')) { OPEN = !OPEN; draw(); return; }
   if (b.classList.contains('cp')) {
     var ta = box.querySelector('.code'), t = ta.value, done = function () { b.textContent = '복사했어요 ✓'; setTimeout(function () { b.textContent = '코드 복사'; }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { ta.focus(); ta.select(); try { D.execCommand('copy'); done(); } catch (x) {} });
