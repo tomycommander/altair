@@ -73,7 +73,7 @@ var css = [
   '.rqbe .msg{min-height:20px;margin:6px 0;font-size:13px;color:#e0a060}',
   '.rqbe .bar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),#000 30%)}.rqbe .bar button{flex:1;height:46px}'
 ].join('\n');
-var st = D.createElement('style'); st.id = 'rqb-css'; st.textContent = css + '.rqb .tg{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid #3a2e2a;border-radius:16px;color:#8a7f78;font:12px/1 "EB Garamond",Georgia,serif;letter-spacing:.18em;padding:7px 14px;cursor:pointer}.rqb .tg i{font-style:normal;color:#b02a2a;letter-spacing:0}.rqb .tg[aria-expanded=true]{color:#efe4d2;border-color:#7a1a17}.rqb .bd{margin-top:12px}.rqb .bd[hidden]{display:none}'; D.head.appendChild(st);
+var st = D.createElement('style'); st.id = 'rqb-css'; st.textContent = css + '.rqb .tg{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:10px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}.rqb .tg:before,.rqb .tg:after{content:"";flex:1;height:1px;background:#2e2522}.rqb .tg i{font-style:normal;color:#7a1a17;font-size:14px;line-height:1;transition:color .3s,transform .4s}.rqb .tg[aria-expanded=true] i{color:#b02a2a;transform:rotate(45deg)}.rqb .bd{margin-top:10px;animation:rqbIn .45s ease}.rqb .bd[hidden]{display:none}@keyframes rqbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}'; D.head.appendChild(st);
 
 /* ---------- 그리기 ---------- */
 var box = D.createElement('section'); box.className = 'rqb'; art.after(box);
@@ -82,7 +82,7 @@ function mine() { return DATA.mine && DATA.mine.img ? DATA.mine : DEF; }
 function code() { var m = mine(); return m.img ? '<a href="' + SITE + '" target="_blank"><img src="' + m.img + '" alt="' + esc(m.alt || '') + '" border="0"></a>' : ''; }
 function draw() {
   var m = mine(), L = DATA.list.filter(function (b) { return b.img && okUrl(b.img); });
-  var h = '<button type="button" class="tg" aria-expanded="' + (OPEN ? 'true' : 'false') + '">✠ BANNER <i>' + (OPEN ? '−' : '+') + '</i></button><div class="bd"' + (OPEN ? '' : ' hidden') + '><div class="mine"><img src="' + esc(m.img) + '" alt="' + esc(m.alt || '') + '"></div>'
+  var h = '<button type="button" class="tg" aria-label="배너" aria-expanded="' + (OPEN ? 'true' : 'false') + '"><i>✠</i></button><div class="bd"' + (OPEN ? '' : ' hidden') + '><div class="mine"><img src="' + esc(m.img) + '" alt="' + esc(m.alt || '') + '"></div>'
     + '<div class="row"><span>altairwith.me</span><textarea class="code" readonly tabindex="-1" aria-hidden="true">' + esc(code()) + '</textarea><button type="button" class="cp">코드 복사</button></div>';
   if (L.length || isAdmin) h += '<span class="lab">NEIGHBORS</span>';
   if (L.length || isAdmin) h += L.length ? '<div class="wall">' + L.map(function (b) { var u = okUrl(b.url) ? b.url : '#'; return '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(b.name || '') + '"><img src="' + esc(b.img) + '" alt="' + esc(b.name || '배너') + '" loading="lazy"></a>'; }).join('') + '</div>' : '<p class="empty">아직 이웃 배너가 없어요</p>';

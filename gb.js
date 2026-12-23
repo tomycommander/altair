@@ -227,7 +227,7 @@
   })();
   cfMount();
   /* 방명록 맨 아래 배너칸 */
-  (function () { var sb = document.createElement('script'); sb.src = '/rq-banner.js?v=2'; document.head.appendChild(sb); })();
+  (function () { var sb = document.createElement('script'); sb.src = '/rq-banner.js?v=3'; document.head.appendChild(sb); })();
   art.innerHTML = '<p style="text-align:center;padding:30px 0;color:#6f655f;font:italic 13px \'Cormorant Garamond\',serif;letter-spacing:.2em">— lectio —</p>';
   bearer().then(function (t) {
     if (!t) return false;
