@@ -384,6 +384,7 @@ html.rn-open #rqNavBtn{border-color:#8a1520;background:#2a080b}
 #rqNav{position:fixed;inset:0;z-index:8990;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(8,6,6,.97);padding:calc(64px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .35s,transform .35s,visibility 0s .35s;color:#ece4d6}
 html.rn-open #rqNav{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s}
 html.rn-open,html.rn-open body{overflow:hidden!important}
+html.rn-open #rqaPill{opacity:0!important;pointer-events:none!important}
 .rn-top{max-width:640px;margin:0 auto 6px;display:flex;align-items:baseline;gap:10px;justify-content:center;position:relative}
 .rn-top b{font:italic 400 24px "IM Fell English","Cormorant Garamond",serif}.rn-top span{font:12px "Nanum Myeongjo",serif;color:#8a7f78}
 .rn-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border:1px solid rgba(236,228,214,.18);border-radius:50%;background:rgba(11,9,8,.8);color:#d9cdbf;font:16px serif;cursor:pointer}
@@ -5814,14 +5815,23 @@ if (rq && curTop.subs.length) h += '<div class="ros-sub">' + curTop.subs.map(fun
 h += '<div class="rn-list"><p class="rn-load">…</p></div>';
 body.innerHTML = h;
 var subs = []; if (C) C.top.forEach(function (t) { if (t.rq) t.subs.forEach(function (s) { subs.push(norm(s.name)); }); });
-fetch(href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+(function () { /* 목록은 Supabase에서 바로 (예전엔 카테고리 페이지 HTML을 읽었는데 지금 라우터에선 비어 있어요) */
+var tk = null; try { tk = localStorage.getItem('rq-site-token'); } catch (e) {}
+return fetch('https://mqjkgnstfjcbtcjhuthh.supabase.co/rest/v1/rpc/list_posts_home', { method: 'POST', headers: { apikey: 'sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_blog: 'reliquary', p_token: tk }) })
+.then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+})().then(function (all) {
 if (cur !== href) return;
-var doc = new DOMParser().parseFromString(html, 'text/html'), items = [];
-doc.querySelectorAll('.list-container .list-item').forEach(function (it) {
-var p = pathOf(it.getAttribute('href')), t = ((it.querySelector('.title-content') || {}).textContent || '').trim(), cn = ((it.querySelector('.lc-raw') || {}).textContent || '').trim();
+var cp = ''; try { cp = decodeURIComponent(pathOf(href)).replace(/\+/g, ' '); } catch (e) { cp = pathOf(href); }
+var cm = cp.match(/^\/category\/(.+)$/), cc = cm ? cm[1] : null, items = [];
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+(all || []).filter(function (p) { var k = p.category || ''; return !p.is_notice && k !== '__banners' && (!cc || k === cc || k.indexOf(cc + '/') === 0); }).forEach(function (q) {
+var no = q.src_no > 0 ? q.src_no : q.id, dt = new Date(q.created_at);
+var it = { getAttribute: function () { return '/' + no; } };
+var p = '/' + no, t = String(q.title || '').trim(), cn = String(q.category || '').trim();
+it.__d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt).replace(/-/g, '.');
 if (HIDE.indexOf(p) > -1 || WORDS.some(function (w) { return norm(t).indexOf(w) > -1; })) return;
 if (isAll && cn && (norm(cn).indexOf(norm(CATEGORY)) === 0 || subs.indexOf(norm(cn.split('/').pop())) > -1)) return;
-items.push({ href: it.getAttribute('href'), t: t, d: ((it.querySelector('.list-date') || {}).textContent || '').trim(), c: cn.split('/').pop() });
+items.push({ href: it.getAttribute('href'), t: t, d: it.__d, c: cn.split('/').pop() });
 });
 var box = body.querySelector('.rn-list'); var nm = curSub ? curSub.name : curTop ? curTop.name : '';
 if (!items.length) { box.innerHTML = '<div class="ros-empty">— nihil adhuc —<small>아직 글이 없어요</small></div>'; return; }
