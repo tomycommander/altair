@@ -979,4 +979,7 @@ window.RQ_MAUS={draw,set:(a,s)=>{A=a;if(s!=null)SNOW=s;draw();place();}};
 var v=document.getElementById('noxVerse');v.style.display='flex';function go(){v.style.opacity=0;v.style.pointerEvents='none';setTimeout(function(){v.remove()},1500)}setTimeout(go,3400);v.addEventListener('click',go)})();</script>
 <script>/* 섬에서 다른 화면(성유물함 등)으로 갈 때 노래가 안 끊기게 — 바깥 창의 이동 길로 보내요 */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented)return;var G=null;try{var w=window;while(w.parent&&w.parent!==w){w=w.parent;if(w.__rqGo){G=w.__rqGo;break}}}catch(_){}if(!G)return;var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(_){return}if(u.host!==location.host)return;e.preventDefault();G(u.href)},true);</script>
+<div id="rqDday" aria-label="만난 날" style="position:fixed;z-index:99990;top:calc(16px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));pointer-events:none;font:11px/1.5 'Nanum Myeongjo',serif;letter-spacing:.04em;color:rgba(236,228,214,.55);text-shadow:0 1px 3px #000"></div>
+<script>/* 로잘리와 알테어가 만난 지 ○일 — 2026년 11월 7일이 1일 (한국 시간) */
+(function(){var e=document.getElementById('rqDday');if(!e)return;function up(){var k=new Date(Date.now()+9*3600e3),t=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()),s=Date.UTC(2026,10,7),n=Math.floor((t-s)/864e5)+1;e.innerHTML='<b style="color:#9b2a24;font-weight:400">✠</b> 로잘리와 알테어가 만난 지 <span style="color:#ece4d6">'+n+'</span>일'}up();setInterval(up,6e4)})();</script>
 </body></html>
