@@ -17,7 +17,7 @@ hello@mellowapricot.kr
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=3">
+                <link rel="stylesheet" href="/rq-content.css?v=4">
 
 
                 
@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-song.js?v=1"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-index">
                 
@@ -677,7 +677,7 @@ title="scroll to top">
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=3">
+                <link rel="stylesheet" href="/rq-content.css?v=4">
 
 
                  <!-- header -->
@@ -4726,7 +4726,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeou
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=3">
+                <link rel="stylesheet" href="/rq-content.css?v=4">
 
 
                 <meta charset="utf-8">
@@ -6291,7 +6291,7 @@ var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">' + (id ?
 '<label>공개 범위</label><div class="rqa-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div>' +
 '<label>예약 발행 <small style="opacity:.6">비우면 바로 발행 · 한국 시간</small></label><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="datetime-local" class="pa" style="flex:1;min-width:0"><button type="button" class="rqa-btn g pax" style="flex:none">비우기</button></div>' +
 '<div class="pw" style="display:none"><label>글 비밀번호</label><input type="password" class="p" autocomplete="new-password" placeholder="' + (id ? '바꿀 때만 입력' : '') + '"><label>힌트</label><input type="text" class="h" placeholder="계정 생일"></div>' +
-'<label>본문</label><div class="rqa-tb"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="red" style="color:#e05a4a">빨강</button><button type="button" data-c="ivory">기본색</button><button type="button" data-c="d3" title="3 대사">3 |</button><button type="button" data-c="d12" title="12 대사">12 |</button><button type="button" data-c="img">사진</button><button type="button" data-c="vid">영상</button><button type="button" data-c="yt">유튜브</button><button type="button" data-c="more">접은글</button><button type="button" data-c="spo">가리기</button><button type="button" data-c="fn">각주</button><button type="button" data-c="hr">✠ 구분선</button><button type="button" data-c="hblk">HTML 칸</button><button type="button" data-c="html">HTML</button><button type="button" data-c="copy" style="display:none">전체 복사</button></div><textarea class="rqa-src" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:none;width:100%;min-height:46vh;background:#0d0b0b;color:#ece4d6;border:1px solid #3a2a26;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px"></textarea>' +
+'<label>본문</label><div class="rqa-tb"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="red" style="color:#e05a4a">빨강</button><button type="button" data-c="ivory">기본색</button><button type="button" data-c="d3" title="3 대사">3 |</button><button type="button" data-c="d12" title="12 대사">12 |</button><button type="button" data-c="img">사진</button><button type="button" data-c="vid">영상</button><button type="button" data-c="yt">유튜브</button><button type="button" data-c="song">노래</button><button type="button" data-c="more">접은글</button><button type="button" data-c="spo">가리기</button><button type="button" data-c="fn">각주</button><button type="button" data-c="hr">✠ 구분선</button><button type="button" data-c="hblk">HTML 칸</button><button type="button" data-c="html">HTML</button><button type="button" data-c="copy" style="display:none">전체 복사</button></div><textarea class="rqa-src" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:none;width:100%;min-height:46vh;background:#0d0b0b;color:#ece4d6;border:1px solid #3a2a26;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px"></textarea>' +
 '<div class="rqa-ed" contenteditable="true" data-ph="여기에 쓰세요. 한 줄에 「구절.」 「구절 사랑.」 「시.」를 쓰면 성경 책장 구절이 들어가요."></div><input type="file" accept="image/*" multiple style="display:none" class="f"><input type="file" accept="video/*" style="display:none" class="vf">' +
 '<div class="rqa-msg"></div><div class="rqa-row"><button class="rqa-btn go" type="button">✠ 올리기</button><button class="rqa-btn g dr" type="button">임시저장</button></div>');
 var ed = o.querySelector('.rqa-ed'), _hb = (function () { var e0 = o.querySelector('.rqa-ed');
@@ -6321,6 +6321,7 @@ else if (c === 'more') document.execCommand('insertHTML', false, '<div data-ke-t
 else if (c === 'd3' || c === 'd12') { /* 대사 줄: 3 | "" 넣고 따옴표 사이에 커서 */ ed.focus(); document.execCommand('insertText', false, (c === 'd3' ? '3' : '12') + ' | ""'); try { getSelection().modify('move', 'backward', 'character'); } catch (e) {} }
 else if (c === 'img') o.querySelector('.f').click();
 else if (c === 'vid') o.querySelector('.vf').click();
+else if (c === 'song') { if (window.RQ_SONG) RQ_SONG.add(ed, msg); }
 else if (c === 'yt') { var yu = prompt('유튜브 링크를 붙여 넣으세요'); if (!yu) return; var ym = String(yu).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/); if (!ym) { msg.textContent = '유튜브 링크를 알아보지 못했어요'; return; } ed.focus(); document.execCommand('insertHTML', false, '<div class="rq-yt" data-yt="' + ym[1] + '"><iframe src="https://www.youtube-nocookie.com/embed/' + ym[1] + '?playsinline=1&rel=0" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><br></p>'); }
 else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelector('[data-c="copy"]'); if (sr.style.display === 'none') { sr.value = ed.innerHTML; sr.style.display = ''; ed.style.display = 'none'; cb.style.display = ''; b.textContent = '보통 화면'; sr.oninput = function () { ed.innerHTML = sr.value; }; } else { ed.innerHTML = sr.value; sr.style.display = 'none'; ed.style.display = ''; cb.style.display = 'none'; b.textContent = 'HTML'; } }
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
@@ -6331,7 +6332,7 @@ else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
 function thCat() { thW.style.display = /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '' : 'none'; }
-function thLoad() { var t = ed.querySelector('img.rq-thumb'); if (t) { thSet(t.getAttribute('src')); var pp = t.parentNode; t.remove(); if (pp && pp !== ed && !pp.textContent.trim() && !pp.querySelector('img')) pp.remove(); } thCat(); }
+function thLoad() { if (window.RQ_SONG) RQ_SONG.deco(ed); var t = ed.querySelector('img.rq-thumb'); if (t) { thSet(t.getAttribute('src')); var pp = t.parentNode; t.remove(); if (pp && pp !== ed && !pp.textContent.trim() && !pp.querySelector('img')) pp.remove(); } thCat(); }
 o.querySelector('.c').addEventListener('input', thCat); o.querySelector('.c').addEventListener('change', function () { this.value = fixCat(this.value); thCat(); });
 o.querySelector('.thp').onclick = function () { o.querySelector('.tf').click(); };
 thX.onclick = function () { thSet(''); }; thCat();
@@ -6349,7 +6350,7 @@ return p.then(function () { msg.style.color = '#8a7f78'; msg.textContent = '사�
 .then(function (u) { ed.focus(); document.execCommand('insertHTML', false, '<p><img src="' + u + '" alt=""></p><p><br></p>'); });
 }, Promise.resolve()).then(function () { msg.textContent = ''; msg.style.color = ''; }, function (e) { msg.style.color = ''; msg.textContent = '사진 올리기 실패: ' + e.message; });
 };
-function clean() { var d = document.createElement('div'); d.innerHTML = ed.innerHTML; d.querySelectorAll('.rq-html').forEach(function (x) { x.removeAttribute('contenteditable'); });
+function clean() { var d = document.createElement('div'); d.innerHTML = ed.innerHTML; if (window.RQ_SONG) RQ_SONG.strip(d); d.querySelectorAll('.rq-html').forEach(function (x) { x.removeAttribute('contenteditable'); });
 [].slice.call(d.childNodes).forEach(function (n) {
 if (n.nodeType === 3 && n.nodeValue.trim()) { var p = document.createElement('p'); p.textContent = n.nodeValue; d.replaceChild(p, n); }
 else if (n.nodeType === 1 && n.tagName === 'DIV' && !n.attributes.length) { var q = document.createElement('p'); q.innerHTML = n.innerHTML; d.replaceChild(q, n); }
