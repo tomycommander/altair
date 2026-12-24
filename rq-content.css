@@ -78,3 +78,9 @@ hr.rq-x:after{content:"✠";position:absolute;left:50%;top:50%;transform:transla
 .rq-spo.on *{color:inherit!important}
 [contenteditable=true] .rq-spo{color:inherit;background:rgba(122,26,23,.25);outline:1px dashed #7a1a17}
 [contenteditable=true] .rq-spo *{color:inherit!important}
+
+/* 각주 — † 를 누르면 그 자리 밑에 설명 */
+.rq-fn{color:#b02a2a;cursor:pointer;font-size:.72em;padding:0 .12em;-webkit-tap-highlight-color:transparent}
+.rq-fnb{display:block;margin:.4em 0 .6em;padding:.55em .8em;border-left:2px solid #b02a2a;background:rgba(122,26,23,.08);font-size:.88em;line-height:1.6;color:inherit;animation:rqFnIn .2s ease}
+@keyframes rqFnIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+[contenteditable=true] .rq-fn{outline:1px dashed #b02a2a}
