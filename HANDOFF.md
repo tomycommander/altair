@@ -204,3 +204,4 @@
 - 2026-12-25 공지 고치기: ✠ 관리자 → 내 글 → 공지 고치기 (A.notice, A.write(id,true)). /notice 화면에도 로그인하면 [✎ 고치기]. Supabase admin_notices · set_notice (관리자만). 공지는 posts.is_notice=true.
 - 2026-12-25 공지 화면을 미사 경본 모양으로 (t-notice.html 의 RQ_MISSAL + CSS). '(1)'→붉은 로마 숫자, '# '→붉은 줄, 더보기 앞 ℟. 보이는 것만 바꾸고 DB 글은 그대로.
 - 2026-12-25 공지 비번 칸은 숫자패드만 (index/404 의 RQ_NOTICE_LOCK, inputmode=numeric). 공지 비번은 숫자로만.
+- 2026-12-25 공지 접은글: 첫 줄이 '# 제목'이면 '더보기' 대신 그 제목이 뜸 (RQ_MISSAL).

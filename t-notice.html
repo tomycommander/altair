@@ -303,9 +303,10 @@ html.rq-notice .notice .notice-content p.rq-n0.edge{display:none!important}
 html.rq-notice .notice .notice-content p.rq-nl{position:relative;padding:8px 0 8px 36px!important}
 html.rq-notice .notice .notice-content p.rq-nl::before{content:attr(data-n);position:absolute;left:0;font:italic 17px/29px "EB Garamond","Cormorant Garamond",serif;color:#b8342f}
 html.rq-notice .notice .notice-content p.rq-nh,html.rq-notice .notice .notice-content p.rq-nh *{color:#b8342f!important}
+html.rq-notice .notice .notice-content .btn-toggle-moreless.rq-nt{color:#b8342f!important}
 html.rq-notice .notice .notice-content div[data-ke-type='moreLess']{margin:20px 0 0!important}
 html.rq-notice .notice .notice-content .btn-toggle-moreless{gap:0!important;cursor:pointer}
-html.rq-notice .notice .notice-content .btn-toggle-moreless::before,html.rq-notice .notice .notice-content div[data-ke-type='moreLess'].open .btn-toggle-moreless::before{content:"℟"!important;width:36px;height:auto;border:0;transform:none;font:18px/1 "EB Garamond","Noto Serif KR",serif;color:#b8342f}
+html.rq-notice .notice .notice-content .btn-toggle-moreless::before,html.rq-notice .notice .notice-content div[data-ke-type='moreLess'].open .btn-toggle-moreless::before{content:"℟"!important;margin:0!important;padding:0!important;width:34px;height:auto;border:0;transform:none;font:18px/1 "EB Garamond","Noto Serif KR",serif;color:#b8342f}
 html.rq-notice .notice .notice-content .btn-toggle-moreless::after{content:"";width:6px;height:6px;margin:-3px 0 0 10px;border-right:1px solid #8a7f78;border-bottom:1px solid #8a7f78;transform:rotate(45deg);transition:transform .3s}
 html.rq-notice .notice .notice-content div[data-ke-type='moreLess'].open .btn-toggle-moreless::after{transform:translateY(3px) rotate(225deg)}
 html.rq-notice .notice .notice-content .moreless-content{padding:0 0 8px 36px!important}
@@ -839,6 +840,11 @@ var t = p.textContent, m;
 if (!t.replace(/[\s\u00a0\u200b]/g, '') && !p.querySelector('img,video,iframe,svg')) { p.classList.add('rq-n0'); return; }
 if (m = t.match(/^[\s\u00a0]*(?:\((\d{1,2})\)|(\d{1,2})\.)[\s\u00a0]+/)) { var n = +(m[1] || m[2]); if (n > 0 && n < 40) { cut(p, m[0].length); p.classList.add('rq-nl'); p.dataset.n = R(n); } }
 else if (m = t.match(/^[\s\u00a0]*#[\s\u00a0]+/)) { cut(p, m[0].length); p.classList.add('rq-nh'); }
+});
+/* 접은글 첫 줄이 '# 제목'이면 '더보기' 자리에 그 제목을 띄워요 */
+C.querySelectorAll('div[data-ke-type="moreLess"]').forEach(function (d) {
+var b = d.querySelector('.btn-toggle-moreless'), f = d.querySelector('.moreless-content p:not(.rq-n0)'); if (!b || !f || d.dataset.ms || !f.classList.contains('rq-nh')) return;
+d.dataset.ms = 1; var t = f.textContent.trim(); if (!t) return; b.textContent = t; b.classList.add('rq-nt'); d.dataset.textMore = d.dataset.textLess = t; f.style.setProperty('display', 'none', 'important');
 });
 var ps = C.querySelectorAll('p'), z = ps.length - 1; while (z >= 0 && ps[z].classList.contains('rq-n0')) ps[z--].classList.add('edge');
 if (!C.__ms) { C.__ms = 1; new MutationObserver(window.RQ_MISSAL).observe(C, { childList: true }); }   /* 비번을 풀면 글이 들어와요 */
