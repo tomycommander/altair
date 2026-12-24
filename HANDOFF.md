@@ -196,3 +196,4 @@
 - 2026-12-25 아이폰에서 성당(핏자국) 화면 들어갈 때 기존 플리랑 다른 노래가 겹쳐 나오던 문제: 모든 템플릿·nox.html <head> 맨 앞에 #rqSolo — HTMLMediaElement.play를 감싸서, 새로 틀면 top 창 목록(__rqSolo)에 있는 다른 소리는 다 멈춤(같은 출처 iframe끼리 공유). nox.html?v=20261225b.
 - 2026-12-25 섬 화면 왼쪽 위 작은 글씨 "✠ D+N" (#rqDday, 2026-11-07 = 1일, 한국 시간 자정에 바뀜). nox.html?v=20261225c.
 - 2026-12-25 글쓰기 카테고리: 추천 목록이 하위 이름만("Vitraux") 넣어서 사진 백업 칸에 안 뜨던 오류 고침. cats()는 부모/하위 전체 이름, fixCat()이 하위 이름만 적어도 전체 이름으로 바로잡음(고를 때+저장할 때). posts id 47 카테고리도 Le Reliquaire/Vitraux로 고침.
+- 2026-12-25 글쓰기 "노래" 단추(rq-song.js, RQ_SONG): 애플뮤직·유튜브(뮤직) 링크 → <div class="rq-song" data-k data-id> 카드(커버·제목·가수). 편집기에서 [커버 끄기/켜기](class nocv)·[✕]; 저장할 때 clean()이 RQ_SONG.strip으로 단추 뺌. 글에서 누르면 공식 플레이어 iframe이 아래에 열리고 블로그 노래는 hush()로 멈춤. 정보: iTunes lookup(JSONP, kr은 비어서 us·jp로) → 애플 oEmbed / 유튜브 oEmbed → noembed.
