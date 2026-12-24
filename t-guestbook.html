@@ -745,6 +745,7 @@ box.innerHTML='<div class="bl-fr"><i class="bl-cn a">'+CORNER+'</i><i class="bl-
 '<div class="bl-sg"><div><b>Mon Père</b><i>GARDIEN DU SEUIL</i></div><span>Apocalypse III, 7</span></div></div>'+
 '<div class="bl-ok"><div class="bl-okt">Ego te absolvo</div><div class="bl-k1">ENTREZ EN PAIX</div><div class="bl-oks">'+SEAL+'</div></div>';
 document.body.appendChild(box); show();
+box.classList.add('d3'); (function(){var s=document.createElement('script'); s.src='/rq-door.js?v=1'; s.onerror=function(){ box.classList.remove('d3'); }; document.head.appendChild(s); })();   /* 3D 문. 못 불러오면 평평한 화면 */
 document.body.classList.add('bl-locked');
 var val='', busy=false, mk=box.querySelector('.bl-mk'), inn=box.querySelector('.bl-in');
 var N=Math.max((window.RQ_LOCK&&RQ_LOCK.len)||PW.length,1);
@@ -6197,7 +6198,7 @@ st.textContent = '#rqBack{-webkit-touch-callout:none;-webkit-user-select:none;us
 '.rqa-list a{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(236,228,214,.08);color:#ece4d6;text-decoration:none}.rqa-list small{color:#8a7f78;font:12px "EB Garamond",Georgia,serif;white-space:nowrap}' +
 '#rqaPill{position:fixed;z-index:9001;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid rgba(176,42,42,.55);border-radius:999px;background:rgba(11,9,8,.82);color:#ece4d6;font:italic 15px "Cormorant Garamond",Georgia,serif;cursor:pointer}' +
 '#rqaPill b{color:#b02a2a;font-style:normal}#rqaPost{position:fixed;z-index:9001;right:calc(14px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px}' +
-'body.bl-locked #rqToNox{display:none!important}body.bl-locked>#rqaDoor,body.bl-locked>.rqa-ov{visibility:visible!important}#rqaDoor{position:fixed;z-index:2147483000;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:1px solid rgba(176,42,42,.5);border-radius:50%;background:rgba(11,9,8,.72);color:#b02a2a;font:18px/1 serif;opacity:.7;cursor:pointer;-webkit-tap-highlight-color:transparent}#rqaDoor:active{opacity:1}html.rq-hosting #rqaDoor{display:none}.ros-cross{cursor:pointer}' +
+'#blogLock.d3 .bl-in{opacity:0}body.bl-locked #rqToNox{display:none!important}body.bl-locked>#rqaDoor,body.bl-locked>.rqa-ov{visibility:visible!important}#rqaDoor{position:fixed;z-index:2147483000;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:1px solid rgba(176,42,42,.5);border-radius:50%;background:rgba(11,9,8,.72);color:#b02a2a;font:18px/1 serif;opacity:.7;cursor:pointer;-webkit-tap-highlight-color:transparent}#rqaDoor:active{opacity:1}html.rq-hosting #rqaDoor{display:none}.ros-cross{cursor:pointer}' +
 '#rqaPost button{height:38px;padding:0 14px;border:1px solid rgba(236,228,214,.2);border-radius:999px;background:rgba(11,9,8,.85);color:#ece4d6;font:13px "Nanum Myeongjo",serif;cursor:pointer}#rqaPost button.d{border-color:#8a1520;color:#e07a72}';
 document.head.appendChild(st);
 function overlay(html) {
