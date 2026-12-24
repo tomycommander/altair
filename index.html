@@ -109,7 +109,7 @@ window.RQ_NOTICE_LOCK = function (a, hint) {
   try { var sv = sessionStorage.getItem(K); if (sv) { c.innerHTML = sv; return; } } catch (e) {}
   c.style.display = 'none';
   var box = document.createElement('div'); box.className = 'protected notice-lock rq-pw';
-  box.innerHTML = '<p class="rq-pw-msg">봉인된 공지예요.<br>비밀번호를 아는 사람만 열 수 있어요.</p><div class="rq-pw-f"><input type="password" class="protected-input" placeholder="verbum" maxlength="30" autocomplete="off"><button type="button" class="protected-submit">✠ aperi</button></div><div class="protected-hint">힌트 : ' + esc(hint) + '</div><p class="rq-pw-err nl-err">— non est. <span>비밀번호가 맞지 않아요</span></p>';
+  box.innerHTML = '<p class="rq-pw-msg">봉인된 공지예요.<br>비밀번호를 아는 사람만 열 수 있어요.</p><div class="rq-pw-f"><input type="password" inputmode="numeric" pattern="[0-9]*" class="protected-input" placeholder="verbum" maxlength="30" autocomplete="off"><button type="button" class="protected-submit">✠ aperi</button></div><div class="protected-hint">힌트 : ' + esc(hint) + '</div><p class="rq-pw-err nl-err">— non est. <span>비밀번호가 맞지 않아요</span></p>';
   c.before(box);
   var inp = box.querySelector('input'), err = box.querySelector('.nl-err span');
   function go() {
