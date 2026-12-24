@@ -6263,9 +6263,17 @@ L.onclick = function (e) { var a = e.target.closest('a[data-id]'); if (!a) retur
 function cats() {
 var out = [];
 document.querySelectorAll('.tt_category a.link_item, .tt_category .sub_category_list a').forEach(function (a) {
-var t = a.cloneNode(true); t.querySelectorAll('.c_cnt,img').forEach(function (x) { x.remove(); }); var n = t.textContent.replace(/\s+/g, ' ').trim(); if (n && out.indexOf(n) < 0) out.push(n);
+var m = String(a.getAttribute('href') || '').match(/\/category\/([^?#]+)/), n = ''; if (!m) return; try { n = decodeURIComponent(m[1]).replace(/\+/g, ' ').trim(); } catch (e) { n = m[1]; } if (n && out.indexOf(n) < 0) out.push(n);   /* 하위 카테고리는 꼭 '부모/하위' 이름 전체로 */
 });
+['Les Confessions', 'Notes en marge', 'Le Reliquaire', 'Le Reliquaire/Vitraux', 'Le Reliquaire/Ex-voto'].forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
 return out;
+}
+/* 'Vitraux'처럼 하위 이름만 적어도 'Le Reliquaire/Vitraux'로 바로잡아요 (안 그러면 사진 백업 칸에 안 떠요) */
+function fixCat(v) {
+v = String(v || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim(); if (!v) return v; if (v === '사진 백업' || v === '사진백업') return 'Le Reliquaire';
+var k = v.toLowerCase(), all = cats(), i; for (i = 0; i < all.length; i++) if (all[i].toLowerCase() === k) return all[i];
+for (i = 0; i < all.length; i++) if (all[i].indexOf('/') > -1 && all[i].split('/').pop().toLowerCase() === k) return all[i];
+return v;
 }
 A.write = function (id) {
 var cl = cats();
@@ -6315,9 +6323,9 @@ else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2
 /* 썸네일 칸: 카테고리가 Le Reliquaire(사진 백업, 하위 포함)일 때만 보여요. 본문 맨 앞 <img class="rq-thumb"> 로 저장 (글에서는 안 보임) */
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
-function thCat() { thW.style.display = /^Le Reliquaire/i.test(o.querySelector('.c').value.trim()) ? '' : 'none'; }
+function thCat() { thW.style.display = /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '' : 'none'; }
 function thLoad() { var t = ed.querySelector('img.rq-thumb'); if (t) { thSet(t.getAttribute('src')); var pp = t.parentNode; t.remove(); if (pp && pp !== ed && !pp.textContent.trim() && !pp.querySelector('img')) pp.remove(); } thCat(); }
-o.querySelector('.c').addEventListener('input', thCat); o.querySelector('.c').addEventListener('change', thCat);
+o.querySelector('.c').addEventListener('input', thCat); o.querySelector('.c').addEventListener('change', function () { this.value = fixCat(this.value); thCat(); });
 o.querySelector('.thp').onclick = function () { o.querySelector('.tf').click(); };
 thX.onclick = function () { thSet(''); }; thCat();
 o.querySelector('.tf').onchange = function () { var f0 = this.files[0]; this.value = ''; if (!f0) return; msg.style.color = '#8a7f78'; msg.textContent = '썸네일 올리는 중…';
@@ -6352,7 +6360,7 @@ if (paD && isNaN(paD)) { msg.textContent = '예약 시간을 다시 골라 주�
 if (paD && paD <= new Date()) paD = null;   /* 지난 시간이면 바로 발행 */
 var pubAt = paD ? paD.toISOString() : (wasSch && !draft ? new Date().toISOString() : null);
 var bt = o.querySelectorAll('.rqa-btn'); bt.forEach(function (b) { b.disabled = true; });
-rpc('save_post', { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: o.querySelector('.c').value.trim(), p_body: (thU && /^Le Reliquaire/i.test(o.querySelector('.c').value.trim()) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean(), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null })
+rpc('save_post', { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: (thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean(), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null })
 .then(function (nid) {
 id = nid; hasPw = hasPw || !!pw;
 try { sessionStorage.removeItem('rqh-u' + nid); } catch (e) {}
