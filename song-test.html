@@ -1,4 +1,10 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/rq-content.css?v=4"><style>body{margin:0;background:#efe6d4;color:#2b2118;font:15px/1.8 serif;padding:18px}#e{border:1px dashed #999;margin-top:20px;padding:8px}</style></head><body><div id="a" class="article-content"></div><div id="e" contenteditable="true"></div><pre id="l"></pre><script src="/rq-song.js?v=1"></script><script>
-var L=['https://music.apple.com/us/album/bohemian-rhapsody/1440806041?i=1440806768','https://music.apple.com/kr/album/1440806041','https://youtu.be/dQw4w9WgXcQ','https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb'];
-L.forEach(function(u,n){var p=RQ_SONG.parse(u);RQ_SONG.info(p).then(function(i){l.textContent+=n+' '+JSON.stringify(i)+'\n';var c=RQ_SONG.make(p,i);c.style.order=n;a.appendChild(c);if(n===0||n===2){var k=c.cloneNode(true);e.appendChild(k);if(n===2)k.classList.add('nocv');RQ_SONG.deco(e)}})});
+
+function jp(u,cb){var n='z'+Math.random().toString(36).slice(2);window[n]=cb;var t=document.createElement('script');t.src=u+'&callback='+n;t.onerror=function(){log('jsonp err '+u)};document.head.appendChild(t)}
+function log(x){l.textContent+=x+'\n'}l.style.whiteSpace='pre-wrap';l.style.wordBreak='break-all';l.style.fontSize='11px';
+function show(u,ed){var p=RQ_SONG.parse(u);log(u+' '+JSON.stringify(p));RQ_SONG.info(p).then(function(i){log('=> '+JSON.stringify(i));var c=RQ_SONG.make(p,i);a.appendChild(c);if(ed){e.appendChild(c.cloneNode(true));var k=c.cloneNode(true);k.classList.add('nocv');e.appendChild(k);RQ_SONG.deco(e)}});
+if(p.k==='am')fetch('https://music.apple.com/api/oembed?url='+encodeURIComponent(u)).then(function(r){return r.text()}).then(function(t){log('oembed '+t.slice(0,300))},function(x){log('oembed err '+x)})}
+jp('https://itunes.apple.com/search?term=miserere+mei+deus+tallis&entity=song&limit=1&country=us',function(r){var x=r.results[0];log('us '+x.trackViewUrl);show(x.trackViewUrl,true);show(x.collectionViewUrl)});
+jp('https://itunes.apple.com/search?term=iu&entity=song&limit=1&country=kr&lang=ko_kr',function(r){var x=r.results&&r.results[0];log('kr '+(x&&x.trackViewUrl));if(x)show(x.trackViewUrl)});
+show('https://youtu.be/dQw4w9WgXcQ');
 </script></body></html>
