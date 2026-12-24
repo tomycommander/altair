@@ -28,12 +28,18 @@ function info(p) {
     var w = encodeURIComponent('https://www.youtube.com/watch?v=' + p.id), cv = 'https://i.ytimg.com/vi/' + p.id + '/hqdefault.jpg';
     return get('https://www.youtube.com/oembed?format=json&url=' + w).catch(function () { return get('https://noembed.com/embed?url=' + w); }).then(function (r) { return { t: r.title || '', a: (r.author_name || '').replace(/ - Topic$/, ''), c: cv }; }, function () { return { t: '', a: '', c: cv }; });
   }
-  var oe = function () { return get('https://music.apple.com/api/oembed?url=' + encodeURIComponent('https://music.apple.com/' + p.path)).then(function (r) { return { t: r.title || '', a: r.author_name || '', c: r.thumbnail_url || '' }; }, function () { return { t: '', a: '', c: '' }; }); };
-  if (!/^\d+$/.test(p.id)) return oe();
-  return jsonp('https://itunes.apple.com/lookup?id=' + p.id + '&country=' + p.cc + (p.cc === 'kr' ? '&lang=ko_kr' : '')).then(function (r) {
-    var x = r && r.results && r.results[0]; if (!x) return oe();
-    return { t: x.trackName || x.collectionName || '', a: x.artistName || '', c: String(x.artworkUrl100 || '').replace(/\/\d+x\d+bb/, '/400x400bb').replace(/^http:/, 'https:') };
-  }, oe);
+  /* 한국 스토어(kr)는 애플 조회 API에 음악이 없어서 → 미국·일본 스토어에서 같은 번호로 찾고, 그래도 없으면 oEmbed */
+  var oe = function (pt) { return get('https://music.apple.com/api/oembed?url=' + encodeURIComponent('https://music.apple.com/' + pt)).then(function (r) { return { t: r.title || '', a: r.author_name || '', c: r.thumbnail_url || '' }; }, function () { return { t: '', a: '', c: '' }; }); };
+  var last = function () { return p.path.indexOf('?i=') > -1 ? oe(p.cc + '/song/' + p.id).then(function (r) { return r.t ? r : oe(p.path); }) : oe(p.path); };
+  if (!/^\d+$/.test(p.id)) return last();
+  var L = [p.cc, 'us', 'jp'].filter(function (c, n, a) { return c !== 'kr' && a.indexOf(c) === n; });
+  return (function next() {
+    if (!L.length) return last();
+    return jsonp('https://itunes.apple.com/lookup?id=' + p.id + '&country=' + L.shift()).then(function (r) {
+      var x = r && r.results && r.results[0]; if (!x) return next();
+      return { t: x.trackName || x.collectionName || '', a: x.artistName || '', c: String(x.artworkUrl100 || '').replace(/\/\d+x\d+bb/, '/400x400bb').replace(/^http:/, 'https:') };
+    }, next);
+  })();
 }
 function el(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function make(p, i) {
