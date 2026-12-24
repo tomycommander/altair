@@ -129,7 +129,7 @@ var need = LOCK.then(function (L) {
 /* 첫 화면(십자가)은 지난번 받아 둔 글 목록으로 바로 띄우고, 새 목록은 뒤에서 받아 다음번에 써요 (새로고침이 빨라져요) */
 var BK = 'rq-boot-' + R.type, BC = null; try { BC = JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) {}
 var FRESH = Promise.all([need, LOCK]).then(function (v) { try { localStorage.setItem(BK, JSON.stringify({ a: v[0], l: v[1], t: Date.now() })); } catch (e) {} return v; });
-var FAST = (R.type === 'home' && BC && Date.now() - BC.t < 7 * 864e5) ? Promise.resolve([BC.a, BC.l]) : FRESH;
+var FAST = (R.type === 'home' && BC && Date.now() - BC.t < 7 * 864e5) ? LOCK.then(function (L) { L = L || BC.l; return L && L.lock_on ? FRESH : [BC.a, L]; }) : FRESH;   /* 잠금은 늘 지금 상태로 확인 */
 Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); }), FAST]).then(function (y) { return [y[0], y[1][0], y[1][1]]; }).then(function (x) {
   var all = x[1] || [], L = x[2];
   if (L && L.lock_on && (!TOKEN || (!all.length && R.type !== 'guestbook'))) { try { localStorage.removeItem('rq-site-token'); } catch (e) {} TOKEN = null; window.RQ_LOCK = { hint: L.hint || '', len: L.len || 4 }; all = []; }

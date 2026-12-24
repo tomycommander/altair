@@ -198,3 +198,5 @@
 - 2026-12-25 글쓰기 카테고리: 추천 목록이 하위 이름만("Vitraux") 넣어서 사진 백업 칸에 안 뜨던 오류 고침. cats()는 부모/하위 전체 이름, fixCat()이 하위 이름만 적어도 전체 이름으로 바로잡음(고를 때+저장할 때). posts id 47 카테고리도 Le Reliquaire/Vitraux로 고침.
 - 2026-12-25 글쓰기 "노래" 단추(rq-song.js, RQ_SONG): 애플뮤직·유튜브(뮤직) 링크 → <div class="rq-song" data-k data-id> 카드(커버·제목·가수). 편집기에서 [커버 끄기/켜기](class nocv)·[✕]; 저장할 때 clean()이 RQ_SONG.strip으로 단추 뺌. 글에서 누르면 공식 플레이어 iframe이 아래에 열리고 블로그 노래는 hush()로 멈춤. 정보: iTunes lookup(JSONP, kr은 비어서 us·jp로) → 애플 oEmbed / 유튜브 oEmbed → noembed.
 - 2026-12-25 글쓰기 카테고리 칸: 직접 적기 → <select class="c"> 고르기(없음 / Les Confessions / Notes en marge / Le Reliquaire (사진 백업) / └ Vitraux / └ Ex-voto). 새 카테고리는 cats()의 out 목록과 index.html·404.html CATS에 같이 넣어야 함. rq-content.css?v=5.
+- 2026-12-25 사이트 전체 잠금(켜고 끄기): ✠ 관리자 → 내 글 → 사이트 잠금 (rq-lock.js · Supabase set_site_lock). 잠기면 모든 글·목록·방명록과 섬·성유물함·게임(rq-gate.js)이 첫 화면 잠금으로. 잠긴 동안 십자가 화면·섬은 안 만들고, ✠ 단추와 로그인 창은 살려 둠. 관리자 기기는 admin_site_token 으로 자동 통과. AFTERMESS·clean.html 은 일부러 안 잠금.
+- 2026-12-25 글쓰기 도구를 글자·문단·대사·넣기·편집으로 나눔 (rq-edx.js v10, .rqx-gs). 단추는 옮기기만 하고 하는 일은 clickA/clickB 그대로. 펼친 도구줄은 화면에 안 붙고, 쓰는 중엔 ✎ 단추로 부름.

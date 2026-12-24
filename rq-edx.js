@@ -74,7 +74,8 @@ var CSS = [
 '.rqx-dock .rqa-tb,.rqx-dock .rqx-tb{margin:0 0 5px}',
 '.rqx-act{display:flex;align-items:center;gap:6px}.rqx-act button{flex:none;white-space:nowrap;height:32px;padding:0 10px;border:1px solid rgba(236,228,214,.2);background:none;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}',
 '.rqx-act .sp{flex:1}.rqx-act .up{border-color:#8a1520;background:#2a0609}',
-'.rqx-dock.fold .rqx-tb{display:none}',
+'.rqx-dock.fold .rqx-gs,.rqx-dock.mov .rqx-gs{display:none}.rqx-dock:not(.fold):not(.mov){position:static}',   /* 펼친 도구는 제자리에 (글 칸을 가리지 않게) · 쓰는 중엔 ✎ 단추로 불러요 */
+'.rqx-gs{margin:0 0 4px}.rqx-g{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(236,228,214,.08)}.rqx-g:last-child{border-bottom:0}.rqx-g .gl{flex:none;width:26px;line-height:32px;font:12px/32px "Nanum Myeongjo",serif;color:#b8483f}.rqx-g .rqx-tb{flex:1;min-width:0;margin:0!important}',
 '@media (max-width:700px){.rqx-dock{padding-left:14px;padding-right:14px;margin-left:-18px;margin-right:-18px}.rqx-dock .rqa-tb,.rqx-dock .rqx-tb{gap:4px}.rqx-dock .rqa-tb button,.rqx-dock .rqx-tb button{min-width:0;height:32px;padding:0 8px;font-size:12.5px}}',   /* 폰: 단추가 다 보이게 여러 줄로 (옆으로 밀지 않아도 돼요) */
 '@media (pointer:coarse){.rqa-ed{font-size:16px!important}.rqa-hbb textarea{font-size:16px!important}}',
 /* HTML 칸 자리 옮기기 */
@@ -147,10 +148,10 @@ window.RQ_EDX = function (o, ed) {
     window.addEventListener('resize', place); o.addEventListener('scroll', function () { if (on) place(); });
     place();
   })();
-  try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 꾸미기'; } } catch (e) {}
+  try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 도구 펼치기'; } } catch (e) {}
   act.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   act.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 꾸미기' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
+    if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 도구 펼치기' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
     if (b.classList.contains('cl')) { if ((ed.textContent.trim() || (ttl && ttl.value.trim())) && !confirm('쓰던 글 창을 닫을까요?\n임시저장하지 않은 내용은 사라져요.')) return; var xb = o.querySelector('.rqa-x'); xb && xb.click(); return; }
     if (b.classList.contains('sk')) { var mkk = ed.querySelector('[data-rq-noskin]'); if (mkk) mkk.remove(); else { var z = D.createElement('span'); z.setAttribute('data-rq-noskin', '1'); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); } skLab(); return; }
     if (b.classList.contains('dr2')) { var d0 = $('.rqa-btn.dr'); d0 && d0.click(); return; }
@@ -160,9 +161,11 @@ window.RQ_EDX = function (o, ed) {
   skLab(); try { new MutationObserver(skLab).observe(ed, { childList: true }); } catch (e) {}
   /* 원래 단추(B·I·빨강…)도 폰에서 누를 때 고른 글자가 풀리지 않게 */
   $('.rqa-tb').addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
-  $('.rqa-tb').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.c === 'hblk') { e.preventDefault(); e.stopImmediatePropagation(); addBlock(); return; }
-    if (/^(bold|italic|red|ivory|more|hr)$/.test(b.dataset.c || '')) restore(); }, true);
+  var tbA = $('.rqa-tb');
+  function clickA(e) { var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c === 'hblk') { e.preventDefault(); addBlock(); return; }
+    if (/^(bold|italic|red|ivory|more|hr)$/.test(b.dataset.c || '')) restore();
+    if (tbA.onclick) tbA.onclick(e); }
   /* HTML 칸 넣기: 글 쓰던 자리(없으면 맨 아래) 다음 줄에 칸을 넣고, 바로 HTML 넣는 창을 열어요 — 폰에서 글자 칸을 안 눌러 둬도 돼요 */
   function addBlock() {
     var blk = D.createElement('div'); blk.className = 'rq-html'; blk.setAttribute('contenteditable', 'false'); blk.innerHTML = '<p>여기를 눌러 HTML을 넣으세요</p>';
@@ -269,7 +272,7 @@ window.RQ_EDX = function (o, ed) {
   tb.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   tb.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   pop.addEventListener('pointerdown', function (e) { if (e.target.tagName != 'INPUT' && e.target.tagName != 'TEXTAREA') e.preventDefault(); });
-  tb.addEventListener('click', function (e) {
+  function clickB(e) {
     var sb = e.target.closest('[data-sz]'); if (sb) { stepSz(+sb.dataset.sz); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.x == 'rep') { closePop(); openRep(); return; }
@@ -277,7 +280,25 @@ window.RQ_EDX = function (o, ed) {
     var c = b.dataset.c; if (!c) return; closePop();
     if (c == 'quote') { restore(); var an = getSelection().anchorNode, inQ = an && (an.nodeType == 3 ? an.parentElement : an).closest('blockquote'); cmd('formatBlock', inQ ? 'p' : 'blockquote'); return; }
     cmd(c);
+  }
+  /* ---------- 도구를 종류별로 나눠 놓기 (단추는 그대로 옮기고, 누르면 원래 하던 일을 해요) ---------- */
+  var secs = [
+    ['글자', '[data-c=bold] [data-c=italic] [data-c=underline] [data-c=strikeThrough] [data-pop=wt] [data-pop=font] [data-sz="-1"] [data-pop=size] [data-sz="1"] [data-pop=color] [data-pop=hl] [data-c=red] [data-c=ivory] [data-c=removeFormat]'],
+    ['문단', '[data-pop=align] [data-c=quote] [data-c=more] [data-c=hr]'],
+    ['대사', '[data-c=d3] [data-c=d12] [data-c=fn] [data-c=spo] [data-pop=cz]'],
+    ['넣기', '[data-c=img] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hblk]'],
+    ['편집', '[data-c=undo] [data-c=redo] [data-x=rep] [data-c=html] [data-c=copy]']
+  ], gs = D.createElement('div'); gs.className = 'rqx-gs';
+  secs.forEach(function (g) {
+    var row = D.createElement('div'), lb = D.createElement('span'), bx = D.createElement('div'); row.className = 'rqx-g'; lb.className = 'gl'; lb.textContent = g[0]; bx.className = 'rqx-tb';
+    g[1].split(' ').forEach(function (q) { var b = tbA.querySelector(q), a = !!b; b = b || tb.querySelector(q); if (!b) return; b.__a = a; bx.appendChild(b); });
+    row.appendChild(lb); row.appendChild(bx); gs.appendChild(row);
   });
+  /* 혹시 목록에 없는 단추가 생기면 편집 줄 끝에 */
+  [tbA, tb].forEach(function (t) { t.querySelectorAll('button').forEach(function (b) { b.__a = t === tbA; gs.lastChild.lastChild.appendChild(b); }); t.style.display = 'none'; });
+  tbA.before(gs);
+  ['pointerdown', 'mousedown'].forEach(function (n) { gs.addEventListener(n, function (e) { if (e.target.closest('button')) e.preventDefault(); }); });
+  gs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) (b.__a ? clickA : clickB)(e); });
   function openPop(k, b) {
     if (pop.classList.contains('on') && pop.dataset.k == k) return closePop();
     var h = '', fl = function (arr) { return arr.map(function (f) { return '<button type="button" data-ff=\'' + f[1] + '\' style=\'font-family:' + stack(f[1]) + '\'>' + f[0] + '</button>'; }).join(''); };

@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-guestbook">
                 
@@ -1033,6 +1033,7 @@ var b = document.querySelector('.mini-player');
 return !!(b && b.classList.contains('playing'));
 }
 function press() {
+if (window.RQ_LOCK) return;
 if (window.RQ_HOST) return;   /* 버전 70: 바깥 창의 노래가 이어지고 있어요 (멈춰 뒀으면 그대로) */
 try { if (localStorage.getItem('mp-off') === '1') return; } catch (e) {}   /* 직접 꺼 뒀으면 그대로 */
 var btn = document.getElementById('mpPlay'), a = window.RQ_MP_AUDIO;
@@ -5675,6 +5676,7 @@ var u = (can && can.getAttribute('href')) || (og && og.getAttribute('content')) 
 try { return new URL(u, location.href).pathname.replace(/\/+$/, '') === PROFILE; } catch (e) { return false; }
 }
 function start() {
+if (window.RQ_LOCK) return;   /* 잠겨 있으면 십자가 화면 대신 잠금 화면 */
 if (profilePage()) {
 window.__RQ_POST = document.querySelector('.article-content').outerHTML;
 document.title = "Q's sekai";
@@ -6195,7 +6197,7 @@ st.textContent = '#rqBack{-webkit-touch-callout:none;-webkit-user-select:none;us
 '.rqa-list a{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(236,228,214,.08);color:#ece4d6;text-decoration:none}.rqa-list small{color:#8a7f78;font:12px "EB Garamond",Georgia,serif;white-space:nowrap}' +
 '#rqaPill{position:fixed;z-index:9001;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid rgba(176,42,42,.55);border-radius:999px;background:rgba(11,9,8,.82);color:#ece4d6;font:italic 15px "Cormorant Garamond",Georgia,serif;cursor:pointer}' +
 '#rqaPill b{color:#b02a2a;font-style:normal}#rqaPost{position:fixed;z-index:9001;right:calc(14px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px}' +
-'#rqaDoor{position:fixed;z-index:2147483000;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:1px solid rgba(176,42,42,.5);border-radius:50%;background:rgba(11,9,8,.72);color:#b02a2a;font:18px/1 serif;opacity:.7;cursor:pointer;-webkit-tap-highlight-color:transparent}#rqaDoor:active{opacity:1}html.rq-hosting #rqaDoor{display:none}.ros-cross{cursor:pointer}' +
+'body.bl-locked #rqToNox{display:none!important}body.bl-locked>#rqaDoor,body.bl-locked>.rqa-ov{visibility:visible!important}#rqaDoor{position:fixed;z-index:2147483000;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:1px solid rgba(176,42,42,.5);border-radius:50%;background:rgba(11,9,8,.72);color:#b02a2a;font:18px/1 serif;opacity:.7;cursor:pointer;-webkit-tap-highlight-color:transparent}#rqaDoor:active{opacity:1}html.rq-hosting #rqaDoor{display:none}.ros-cross{cursor:pointer}' +
 '#rqaPost button{height:38px;padding:0 14px;border:1px solid rgba(236,228,214,.2);border-radius:999px;background:rgba(11,9,8,.85);color:#ece4d6;font:13px "Nanum Myeongjo",serif;cursor:pointer}#rqaPost button.d{border-color:#8a1520;color:#e07a72}';
 document.head.appendChild(st);
 function overlay(html) {
@@ -6258,12 +6260,15 @@ else { var sp = document.createElement('script'); sp.src = '/rq-pin.js?v=1'; sp.
 };
 A.logout = function () { keep(null); var p = document.getElementById('rqaPill'); if (p) p.remove(); var q = document.getElementById('rqaPost'); if (q) q.remove(); };
 
+if (window.RQ_SITELOCK) RQ_SITELOCK.admit(rpc, BLOG);   /* 잠겨 있어도 관리자는 바로 통과 */
 /* ---------- 내 글 목록 ---------- */
 A.list = function () {
-var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
+var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g lk" type="button">사이트 잠금</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
 o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };
+o.querySelector('.lk').onclick = function () { o.remove(); RQ_SITELOCK.panel(rpc, BLOG, overlay); };
+if (window.RQ_SITELOCK) RQ_SITELOCK.admit(rpc, BLOG);
 rpc('admin_list_posts', { p_blog: BLOG }).then(function (rows) {
 rows = (rows || []).filter(function (r) { return r.category !== '__banners'; });   /* 배너칸 숨은 글은 방명록 아래 [✎ 배너 고치기]에서 고쳐요 */
 var L = o.querySelector('.rqa-list');
@@ -6339,7 +6344,7 @@ else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelec
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
 };
 /* 발췌 사이트에서 가져온 글쓰기 기능 (글꼴·크기·색·형광펜·가리기·정렬·인용·되돌리기·바꾸기) */
-(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=9'; sx.onload = go; document.head.appendChild(sx); } })();
+(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=10'; sx.onload = go; document.head.appendChild(sx); } })();
 /* 썸네일 칸: 카테고리가 Le Reliquaire(사진 백업, 하위 포함)일 때만 보여요. 본문 맨 앞 <img class="rq-thumb"> 로 저장 (글에서는 안 보임) */
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
