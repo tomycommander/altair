@@ -200,4 +200,4 @@
 - 2026-12-25 글쓰기 카테고리 칸: 직접 적기 → <select class="c"> 고르기(없음 / Les Confessions / Notes en marge / Le Reliquaire (사진 백업) / └ Vitraux / └ Ex-voto). 새 카테고리는 cats()의 out 목록과 index.html·404.html CATS에 같이 넣어야 함. rq-content.css?v=5.
 - 2026-12-25 사이트 전체 잠금(켜고 끄기): ✠ 관리자 → 내 글 → 사이트 잠금 (rq-lock.js · Supabase set_site_lock). 잠기면 모든 글·목록·방명록과 섬·성유물함·게임(rq-gate.js)이 첫 화면 잠금으로. 잠긴 동안 십자가 화면·섬은 안 만들고, ✠ 단추와 로그인 창은 살려 둠. 관리자 기기는 admin_site_token 으로 자동 통과. AFTERMESS·clean.html 은 일부러 안 잠금.
 - 2026-12-25 글쓰기 도구를 글자·문단·대사·넣기·편집으로 나눔 (rq-edx.js v10, .rqx-gs). 단추는 옮기기만 하고 하는 일은 clickA/clickB 그대로. 펼친 도구줄은 화면에 안 붙고, 쓰는 중엔 ✎ 단추로 부름.
-- 2026-12-25 잠금 화면을 3D 문으로 (rq-door.js, WebGL 셰이더): 쇠못 = 숫자 단추, 위 쇠띠 구멍 = 누른 수, 맞히면 문이 열림. 비번 확인은 템플릿 #blogLock 코드 그대로. WebGL 이 안 되면 예전 평평한 화면. 고치면 5개 템플릿의 rq-door.js?v= 올리기.
+- 2026-12-25 잠금 화면: 3D 문은 구리다고 해서 삭제. 예전 Clausura 화면에서 제목·비번 칸·힌트·숫자만 남김 (rq-content.css 맨 아래, v6).

@@ -103,3 +103,21 @@ hr.rq-x:after{content:"✠";position:absolute;left:50%;top:50%;transform:transla
 /* 글쓰기: 카테고리 고르기 칸 */
 select.c{display:block;box-sizing:border-box;width:100%;height:46px;padding:0 40px 0 12px;border:1px solid #3a322e;border-radius:0;background:#0b0908 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' fill='none' stroke='%239b2a24' stroke-width='1.6'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;color:#ece4d6;font:16px "Nanum Myeongjo",serif;-webkit-appearance:none;appearance:none}
 select.c:focus{outline:none;border-color:#b02a2a}
+
+/* 사이트 잠금 화면: 심플하게 (제목 · 비번 칸 · 힌트 · 숫자만) */
+html body #blogLock{background:#0b0908}
+html body #blogLock::before,html body #blogLock::after,html body #blogLock .bl-fr,html body #blogLock .bl-in>.bl-k1,html body #blogLock .bl-v,html body #blogLock .bl-vk,html body #blogLock .bl-sg,html body #blogLock .bl-oks{display:none}
+html body #blogLock .bl-in{width:min(264px,78vw);text-align:center}
+html body #blogLock .bl-t{font-size:40px;line-height:1.2;margin:0 0 26px;color:#ece4d6;text-shadow:none}
+html body #blogLock .bl-mk{justify-content:center;align-items:center;gap:18px;height:24px;margin:0 0 14px;border:0;font-size:17px;color:#b02a2a}
+html body #blogLock .bl-h,html body #blogLock .bl-e{min-height:20px;margin:0;font-size:0;letter-spacing:0}
+html body #blogLock .bl-h span,html body #blogLock .bl-e span{font:400 12.5px/20px "Nanum Myeongjo",serif;letter-spacing:0;color:#8f857a}
+html body #blogLock .bl-e em{display:none}html body #blogLock .bl-e span{color:#b8483f}
+html body #blogLock .bl-kp{gap:6px 0;margin-top:30px}
+html body #blogLock .bl-k{height:min(66px,9vh);background:none;box-shadow:none;border-radius:0}
+html body #blogLock .bl-k:active{background:none;opacity:.45}
+html body #blogLock .bl-k[data-d]::before{font-size:30px;margin:0;color:#ece4d6}
+html body #blogLock .bl-k[data-d] b,html body #blogLock .bl-del b{display:none}
+html body #blogLock .bl-del i{margin:0;font:400 13px/1 "Nanum Myeongjo",serif;letter-spacing:0;color:#8f857a}
+html body #blogLock .bl-seal::before{content:"✠";font:22px/1 serif;letter-spacing:0;color:#b02a2a}
+html body #blogLock .bl-mk span:not(.on){opacity:.8;font-size:26px}
