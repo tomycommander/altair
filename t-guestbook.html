@@ -17,7 +17,7 @@ hello@mellowapricot.kr
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=4">
+                <link rel="stylesheet" href="/rq-content.css?v=5">
 
 
                 
@@ -677,7 +677,7 @@ title="scroll to top">
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=4">
+                <link rel="stylesheet" href="/rq-content.css?v=5">
 
 
                  <!-- header -->
@@ -4736,7 +4736,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeou
                 
 
                 
-                <link rel="stylesheet" href="/rq-content.css?v=4">
+                <link rel="stylesheet" href="/rq-content.css?v=5">
 
 
                 <meta charset="utf-8">
@@ -6278,13 +6278,15 @@ L.onclick = function (e) { var a = e.target.closest('a[data-id]'); if (!a) retur
 
 /* ---------- 글쓰기 ---------- */
 function cats() {
-var out = [];
+var out = ['Les Confessions', 'Notes en marge', 'Le Reliquaire', 'Le Reliquaire/Vitraux', 'Le Reliquaire/Ex-voto'];
 document.querySelectorAll('.tt_category a.link_item, .tt_category .sub_category_list a').forEach(function (a) {
 var m = String(a.getAttribute('href') || '').match(/\/category\/([^?#]+)/), n = ''; if (!m) return; try { n = decodeURIComponent(m[1]).replace(/\+/g, ' ').trim(); } catch (e) { n = m[1]; } if (n && out.indexOf(n) < 0) out.push(n);   /* 하위 카테고리는 꼭 '부모/하위' 이름 전체로 */
 });
-['Les Confessions', 'Notes en marge', 'Le Reliquaire', 'Le Reliquaire/Vitraux', 'Le Reliquaire/Ex-voto'].forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
 return out;
 }
+/* 카테고리 고르기 칸 (누르면 목록이 떠요) — 하위 카테고리는 └ 로 */
+function catOpt(n, t) { var i = n.indexOf('/'); return '<option value="' + esc(n) + '">' + esc(t || (i > -1 ? '\u00a0\u00a0└ ' + n.slice(i + 1) : n === 'Le Reliquaire' ? n + ' (사진 백업)' : n)) + '</option>'; }
+function setCat(s, v) { v = fixCat(v); if (v === '카테고리 없음') s.options[0].value = v; if (![].some.call(s.options, function (p) { return p.value === v; })) s.insertAdjacentHTML('beforeend', catOpt(v)); s.value = v; }
 /* 'Vitraux'처럼 하위 이름만 적어도 'Le Reliquaire/Vitraux'로 바로잡아요 (안 그러면 사진 백업 칸에 안 떠요) */
 function fixCat(v) {
 v = String(v || '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim(); if (!v) return v; if (v === '사진 백업' || v === '사진백업') return 'Le Reliquaire';
@@ -6296,7 +6298,7 @@ A.write = function (id) {
 var cl = cats();
 var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">' + (id ? '글 고치기' : '새 글') + '</h2>' +
 '<label>제목</label><input type="text" class="t" maxlength="200">' +
-'<label>카테고리</label><input type="text" class="c" list="rqaCats" placeholder="카테고리 이름"><datalist id="rqaCats">' + cl.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+'<label>카테고리</label><select class="c">' + catOpt('', '없음') + cl.map(function (n) { return catOpt(n); }).join('') + '</select>' +
 '<div class="rqa-thw" style="display:none"><label>썸네일 <small style="opacity:.6">사진 백업 칸 목록에 보이는 사진</small></label><div style="display:flex;align-items:center;gap:8px;margin:4px 0 8px"><img class="rqa-thi" alt="" style="display:none;width:96px;height:48px;object-fit:cover;object-position:center 30%;border:1px solid #333"><button type="button" class="rqa-btn g thp" style="flex:none">썸네일 고르기</button><button type="button" class="rqa-btn g thx" style="flex:none;display:none">빼기</button></div><input type="file" accept="image/*" class="tf" style="display:none"></div>' +
 '<label>공개 범위</label><div class="rqa-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div>' +
 '<label>예약 발행 <small style="opacity:.6">비우면 바로 발행 · 한국 시간</small></label><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="datetime-local" class="pa" style="flex:1;min-width:0"><button type="button" class="rqa-btn g pax" style="flex:none">비우기</button></div>' +
@@ -6398,7 +6400,7 @@ o.querySelector('.go').onclick = function () { save(false); };
 o.querySelector('.dr').onclick = function () { save(true); };
 if (id) rpc('admin_get_post', { p_id: id }).then(function (r) {
 r = r && r[0]; if (!r) { msg.textContent = '글을 찾지 못했어요'; return; }
-o.querySelector('.t').value = r.title || ''; o.querySelector('.c').value = r.category || ''; o.querySelector('.h').value = r.hint || '';
+o.querySelector('.t').value = r.title || ''; setCat(o.querySelector('.c'), r.category); o.querySelector('.h').value = r.hint || '';
 if (r.created_at && new Date(r.created_at) > new Date() && !r.is_draft) { o.querySelector('.pa').value = locDT(r.created_at); wasSch = true; }
 ed.innerHTML = r.body || ''; thLoad(); hasPw = !!r.has_pw; wasDraft = r.is_draft; setVis(r.visibility || 'public');
 }).catch(function (e) { msg.textContent = e.message; });

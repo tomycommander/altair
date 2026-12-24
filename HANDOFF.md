@@ -197,3 +197,4 @@
 - 2026-12-25 섬 화면 왼쪽 위 작은 글씨 "✠ D+N" (#rqDday, 2026-11-07 = 1일, 한국 시간 자정에 바뀜). nox.html?v=20261225c.
 - 2026-12-25 글쓰기 카테고리: 추천 목록이 하위 이름만("Vitraux") 넣어서 사진 백업 칸에 안 뜨던 오류 고침. cats()는 부모/하위 전체 이름, fixCat()이 하위 이름만 적어도 전체 이름으로 바로잡음(고를 때+저장할 때). posts id 47 카테고리도 Le Reliquaire/Vitraux로 고침.
 - 2026-12-25 글쓰기 "노래" 단추(rq-song.js, RQ_SONG): 애플뮤직·유튜브(뮤직) 링크 → <div class="rq-song" data-k data-id> 카드(커버·제목·가수). 편집기에서 [커버 끄기/켜기](class nocv)·[✕]; 저장할 때 clean()이 RQ_SONG.strip으로 단추 뺌. 글에서 누르면 공식 플레이어 iframe이 아래에 열리고 블로그 노래는 hush()로 멈춤. 정보: iTunes lookup(JSONP, kr은 비어서 us·jp로) → 애플 oEmbed / 유튜브 oEmbed → noembed.
+- 2026-12-25 글쓰기 카테고리 칸: 직접 적기 → <select class="c"> 고르기(없음 / Les Confessions / Notes en marge / Le Reliquaire (사진 백업) / └ Vitraux / └ Ex-voto). 새 카테고리는 cats()의 out 목록과 index.html·404.html CATS에 같이 넣어야 함. rq-content.css?v=5.
