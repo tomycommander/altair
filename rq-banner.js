@@ -149,7 +149,7 @@ function openEditor() {
     var inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return;
     var isMine = !!inp.closest('.upM'); grab(); say('그림 올리는 중…');
     upload(inp.files[0]).then(function (url) {
-      if (isMine) { W.mine.img = url; render('올렸어요. 저장을 눌러야 반영돼요'); }
+      if (isMine) { W.mine.img = url; render('올렸어요. 저장하는 중…'); var sv = o.querySelector('.sv'); if (sv) sv.click(); }
       else { var keep = { u: o.querySelector('.nUrl').value, n: o.querySelector('.nName').value }; pendingNew = url; render('그림을 올렸어요. 주소·이름을 쓰고 [목록에 넣기]를 눌러요'); o.querySelector('.nImg').value = url; o.querySelector('.nUrl').value = keep.u; o.querySelector('.nName').value = keep.n; }
     }, function (er) { say('올리지 못했어요: ' + er.message); });
   });
@@ -169,11 +169,14 @@ function openEditor() {
     }
     if (b.classList.contains('sv')) {
       grab();
+      /* 새 이웃 배너 칸에 그림만 올려 두고 [목록에 넣기]를 안 눌렀어도 같이 넣어요 */
+      var nImg = (o.querySelector('.nImg') || {}).value, nI = String(nImg || '').trim() || pendingNew;
+      if (nI && okUrl(nI) && !W.list.some(function (x) { return x.img === nI; })) { var nU = String((o.querySelector('.nUrl') || {}).value || '').trim(); W.list.push({ img: nI, url: okUrl(nU) ? nU : '', name: String((o.querySelector('.nName') || {}).value || '').trim() }); pendingNew = ''; }
       if (W.mine.img && !okUrl(W.mine.img)) return say('내 배너 그림 주소가 이상해요');
       var bad = W.list.filter(function (x) { return x.url && !okUrl(x.url); })[0]; if (bad) return say('‘' + (bad.name || '이름 없음') + '’의 갈 주소는 https:// 로 시작해야 해요');
       b.disabled = true; say('저장하는 중…');
       admin('save_post', { p_id: PID, p_blog: BLOG, p_title: '배너칸 (지우지 마세요)', p_category: CAT, p_body: pack(W), p_visibility: 'public', p_hint: null, p_is_draft: false, p_pw: null })
-        .then(function (nid) { if (nid) PID = nid; DATA = W; try { localStorage.setItem(CK, JSON.stringify(DATA)); } catch (x) {} draw(); close(); })
+        .then(function (nid) { if (nid) PID = nid; DATA = JSON.parse(JSON.stringify(W)); try { localStorage.setItem(CK, JSON.stringify(DATA)); } catch (x) {} draw(); close(); var t = D.createElement('div'); t.textContent = '✠ 배너를 저장했어요'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#140e0d;color:#ece4d6;border:1px solid #7a1a17;border-radius:20px;padding:9px 16px;font:13px "Nanum Myeongjo",serif'; D.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); })
         .catch(function (er) { b.disabled = false; say('저장하지 못했어요: ' + er.message); });
     }
   });
