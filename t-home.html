@@ -12,7 +12,7 @@ hello@mellowapricot.kr
 
 ------------------------------------------------------------------------------------>
 <html lang="ko" data-layout="1" data-theme="linear" data-grayscale="" data-background-type="solid">
-                                                                                <head>
+                                                                                <head><script id="rqSolo">/* 노래는 한 번에 하나만: 어떤 소리든 새로 틀면 다른 건 멈춰요 (섬·성당·성가대·플레이어 공통) */(function(){var T;try{T=window.top;void T.document;}catch(e){T=window}var L=T.__rqSolo||(T.__rqSolo=[]);var P=HTMLMediaElement.prototype;if(P.__rqSolo)return;var op=P.play;P.__rqSolo=1;P.play=function(){var me=this;if(L.indexOf(me)<0)L.push(me);for(var i=L.length-1;i>=0;i--){var m=L[i];if(m===me)continue;try{if(!m.paused)m.pause()}catch(e){L.splice(i,1)}}return op.apply(this,arguments)};})();</script>
 <script>/*RQ_BOOT*/</script>
                 
 
@@ -646,7 +646,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 <script>/* 그날 밤의 현장 — 처음 들어올 때 한 번 (같은 창에서 다시 오면 건너뜀) */
 (function(){try{if(/[?&]nonox\b/.test(location.search))return;var bv=+sessionStorage.getItem('rq-back-liber')||0;if(bv&&Date.now()-bv<1800000)return;}catch(e){}
 if(window.top!==window&&!window.RQ_HOST)return;
-var f=document.createElement('iframe');f.id='rqNox';f.title='nox illa';f.src='/nox.html?v=20261225';f.setAttribute('allow','autoplay');
+var f=document.createElement('iframe');f.id='rqNox';f.title='nox illa';f.src='/nox.html?v=20261225b';f.setAttribute('allow','autoplay');
 f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147481000;background:#050506;transition:opacity 1.3s';
 document.documentElement.appendChild(f);
 addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.rq==='maus-done'){try{sessionStorage.setItem('rq-nox','1')}catch(_){}f.style.opacity=0;f.style.pointerEvents='none';setTimeout(function(){f.remove()},1400);}});})();
