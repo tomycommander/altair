@@ -121,3 +121,13 @@ html body #blogLock .bl-k[data-d] b,html body #blogLock .bl-del b{display:none}
 html body #blogLock .bl-del i{margin:0;font:400 13px/1 "Nanum Myeongjo",serif;letter-spacing:0;color:#8f857a}
 html body #blogLock .bl-seal::before{content:"✠";font:22px/1 serif;letter-spacing:0;color:#b02a2a}
 html body #blogLock .bl-mk span:not(.on){opacity:.8;font-size:26px}
+
+/* 사진 크기 · 자리 (rq-img.js): figure 에 lh-sz (크기 --pw, %) + lh-l / lh-r. 사진 옆은 비워 두고 글은 위아래로만.
+   책장(html.bp-on)·글 화면(html.rq-post)의 '꽉 채우기'보다 먼저 먹게 */
+.rqa-ed figure{margin:0 0 .6em;max-width:100%}.rqa-ed figure img{display:block}
+.rqa-ed figure.lh-sz,html .article-content figure.lh-sz.lh-sz.imageblock,html .notice-content figure.lh-sz.lh-sz.imageblock{display:block!important;float:none!important;clear:both;box-sizing:border-box;width:var(--pw,50%)!important;max-width:min(100%,620px)!important;margin:14px auto!important;padding:0!important}
+.rqa-ed figure.lh-sz.lh-l,html .article-content figure.lh-sz.lh-l.imageblock,html .notice-content figure.lh-sz.lh-l.imageblock{margin-left:0!important}
+.rqa-ed figure.lh-sz.lh-r,html .article-content figure.lh-sz.lh-r.imageblock,html .notice-content figure.lh-sz.lh-r.imageblock{margin-right:0!important}
+.rqa-ed figure.lh-sz>span,html .article-content figure.lh-sz>span,html .notice-content figure.lh-sz>span{display:block!important;width:100%!important;max-width:none!important}
+.rqa-ed figure.lh-sz img,html .article-content figure.lh-sz.lh-sz.imageblock img,html .notice-content figure.lh-sz.lh-sz.imageblock img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;object-fit:contain;margin:0!important}
+html .article-content figure.rq-im.imageblock:not(.lh-sz),html .notice-content figure.rq-im.imageblock:not(.lh-sz){display:block!important}

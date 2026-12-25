@@ -291,7 +291,7 @@ window.RQ_EDX = function (o, ed) {
     ['글자', '[data-sz="-1"] [data-sz="1"] [data-pop=size] [data-c=bold] [data-c=italic] [data-c=underline] [data-c=strikeThrough] [data-pop=wt] [data-pop=font] [data-pop=color] [data-pop=hl] [data-c=red] [data-c=ivory] [data-c=removeFormat]'],
     ['문단', '[data-pop=align] [data-c=quote] [data-c=more] [data-c=hr]'],
     ['대사', '[data-c=d3] [data-c=d12] [data-c=fn] [data-c=spo] [data-pop=cz]'],
-    ['넣기', '[data-c=img] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hfile] [data-c=hblk]'],
+    ['넣기', '[data-c=img] [data-c=asc] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hfile] [data-c=hblk]'],
     ['편집', '[data-c=undo] [data-c=redo] [data-x=rep] [data-c=html] [data-c=copy]']
   ], gs = D.createElement('div'); gs.className = 'rqx-gs';
   secs.forEach(function (g) {
