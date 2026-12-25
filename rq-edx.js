@@ -105,9 +105,9 @@ window.RQ_EDX = function (o, ed) {
   tb.innerHTML =
     '<button type="button" data-x="rep" title="글자 찾아 바꾸기">⇄ 바꾸기</button>' +
     '<button type="button" data-pop="font" class="fontB">글꼴</button>' +
-    '<button type="button" class="szb" data-sz="-1" title="글자 작게" aria-label="고른 글자 작게">가<small>−</small></button>' +
+    '<button type="button" class="szb" data-sz="-1" title="글씨 줄이기" aria-label="글씨 줄이기">글씨 줄이기</button>' +
     '<button type="button" data-pop="size" class="sizeB">크기</button>' +
-    '<button type="button" class="szb" data-sz="1" title="글자 크게" aria-label="고른 글자 크게"><big>가</big><small>＋</small></button>' +
+    '<button type="button" class="szb" data-sz="1" title="글씨 키우기" aria-label="글씨 키우기">글씨 키우기</button>' +
     '<button type="button" data-c="underline" title="밑줄"><u>U</u></button>' +
     '<button type="button" data-c="strikeThrough" title="취소선"><s>S</s></button>' +
     '<button type="button" data-pop="wt" title="글씨 굵기">굵기</button>' +
@@ -250,10 +250,15 @@ window.RQ_EDX = function (o, ed) {
     if ((m = v.match(/^([\d.]+)em$/))) f *= +m[1]; else if ((m = v.match(/^([\d.]+)%$/))) f *= m[1] / 100; else if ((m = v.match(/^([\d.]+)px$/))) { f *= m[1] / 15.5; break; } } return f; }
   var fmtEm = function (v) { return (+v.toFixed(3)) + 'em'; };
   function setRel(sp, ratio) { var up = relOf(sp.parentNode); if (Math.abs(ratio - up) < .001 && up === 1) sp.style.fontSize = ''; else sp.style.fontSize = fmtEm(ratio / up); }
-  function spansOk() { if (!(lastSpans && lastSpans.length && lastSpans.every(function (s) { return s.isConnected; }))) return false; var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return true; return lastSpans.map(function (x) { return x.textContent; }).join('') === s.toString(); }
+  function spansOk() { if (!(lastSpans && lastSpans.length && lastSpans.every(function (s) { return s.isConnected; }))) return false; var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return true; var z = function (x) { return x.replace(/\s+/g, ''); }; return z(lastSpans.map(function (x) { return x.textContent; }).join('')) === z(s.toString()); }   /* 여러 줄이면 줄바꿈이 끼어서 빈칸은 빼고 견줘요 */
   function selPct() { restore(); if (spansOk()) return Math.round(relOf(lastSpans[0]) * 100); var s = getSelection(); if (!s.rangeCount || !inEd(s.anchorNode)) return 100;
-    var a = s.anchorNode; if (a.nodeType == 3) { var r = s.getRangeAt(0); a = r.startContainer.nodeType == 3 ? r.startContainer.parentElement : r.startContainer; } return Math.round(relOf(a) * 100); }
-  function stepSz(d) { var ok = restore() && !getSelection().isCollapsed; if (!ok) return toast('크기를 바꿀 글자를 먼저 골라 주세요'); if (!spansOk()) lastSpans = null; var cur = selPct(); setSz(Math.round((cur + d * 10) / 5) * 5); }
+    var a = s.anchorNode; if (a.nodeType == 3) { var r = s.getRangeAt(0); a = r.startContainer; }
+    if (a.nodeType == 1) { var rg = s.getRangeAt(0); a = rg.startContainer; if (a.nodeType == 1 && a.childNodes[rg.startOffset]) a = a.childNodes[rg.startOffset]; while (a.nodeType == 1 && a.firstChild) a = a.firstChild; }
+    if (a.nodeType == 3) a = a.parentElement; return Math.round(relOf(a) * 100); }
+  function stepSz(d) { var ok = restore(); if (ok && getSelection().isCollapsed) {   /* 고른 글자가 없으면 커서가 있는 줄 전체 */
+      var n = getSelection().anchorNode, bl = n && (n.nodeType == 3 ? n.parentElement : n); bl = bl && bl.closest('p,h1,h2,h3,h4,li,blockquote,div'); ok = false;
+      if (bl && bl !== ed && ed.contains(bl) && bl.textContent.trim()) { var lr = D.createRange(); lr.selectNodeContents(bl); getSelection().removeAllRanges(); getSelection().addRange(lr); saved = lr.cloneRange(); ok = true; } }
+    if (!ok) return toast('크기를 바꿀 글자를 고르거나, 그 줄을 한 번 눌러 주세요'); if (!spansOk()) lastSpans = null; var cur = selPct(); setSz(Math.round((cur + d * 10) / 5) * 5); }
   function setSz(v) { v = Math.max(SZMIN, Math.min(SZMAX, Math.round(v)));
     if (!spansOk()) { var ok = restore() && !getSelection().isCollapsed; if (!ok) return toast('먼저 글자를 골라 주세요'); wrap({}); lastSpans = lastMade.slice(); if (!lastSpans.length) return; }
     lastSpans.forEach(function (s) { setRel(s, v / 100); }); after();
@@ -283,7 +288,7 @@ window.RQ_EDX = function (o, ed) {
   }
   /* ---------- 도구를 종류별로 나눠 놓기 (단추는 그대로 옮기고, 누르면 원래 하던 일을 해요) ---------- */
   var secs = [
-    ['글자', '[data-c=bold] [data-c=italic] [data-c=underline] [data-c=strikeThrough] [data-pop=wt] [data-pop=font] [data-sz="-1"] [data-pop=size] [data-sz="1"] [data-pop=color] [data-pop=hl] [data-c=red] [data-c=ivory] [data-c=removeFormat]'],
+    ['글자', '[data-sz="-1"] [data-sz="1"] [data-pop=size] [data-c=bold] [data-c=italic] [data-c=underline] [data-c=strikeThrough] [data-pop=wt] [data-pop=font] [data-pop=color] [data-pop=hl] [data-c=red] [data-c=ivory] [data-c=removeFormat]'],
     ['문단', '[data-pop=align] [data-c=quote] [data-c=more] [data-c=hr]'],
     ['대사', '[data-c=d3] [data-c=d12] [data-c=fn] [data-c=spo] [data-pop=cz]'],
     ['넣기', '[data-c=img] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hblk]'],
