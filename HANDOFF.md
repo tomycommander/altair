@@ -213,3 +213,4 @@
 - 2026-12-26 로그인하면 위 단추 줄에 [❞ 발췌](#rqExc, rq-bar.js v2), 내 글 맨 위에 [❞ 발췌 사이트] — viper.html 새 탭. iframe 으로 넣지 말 것(사파리에서 보관함이 안 보임).
 - 2026-12-26 발췌 사이트 → 개인홈: viper.html [홈으로]에서 어느 홈(altairwith.me / viper.kr)으로 보낼지 고름. 여기는 `/category#rqx=1…`(접은 글)을 rq-recv.js 가 받아 로그인 확인 → 새 글/이어붙일 글 고르기 → A.write(id, 공지, add) 로 글쓰기 창에 넣음(올리기는 직접). 글꼴·가리기 11종·각주(rq-fn)·구분선(rq-x)·AA(HTML 칸)는 그대로 옮겨짐, 사진·심전도·부서지기는 빠짐. rq-recv.js 고치면 템플릿 5개의 ?v= 숫자도 올리기.
 - 2026-12-26 글쓰기 사진 크기·자리 + 아스키 (rq-img.js v1, viper.kr love-home-v3.js 1226-3 의 imPick/ascBox 와 같은 동작·같은 저장 모양): 사진을 누르면 아래 칸(20~100%, 왼쪽/가운데/오른쪽/빼기/완료). figure.imageblock.lh-sz(.lh-l/.lh-r) + style --pw:45%. 보는 모양은 rq-content.css 맨 아래. ↶ 는 사진 일만 따로 기억(브라우저 되돌리기와 순서 맞춤). [data-imsel] 표시는 저장 때 지움. 묶음·영상·HTML 칸은 안 건드림. 아스키는 tomycommander.github.io/ascii.js?v=2 를 불러 씀.
+- 2026-12-26 글쓰기 ✎ 단추가 화면을 안 따라오던 것 고침: .rqa-ov 의 backdrop-filter 때문에 안쪽 fixed 가 같이 스크롤됨 → html.rqx-on 일 때 끔 (rq-edx.js v14). .rqa-ov 에 filter/transform 넣지 말 것.
