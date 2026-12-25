@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-guestbook">
                 
@@ -6323,7 +6323,7 @@ var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">' + (ntc 
 '<label>공개 범위</label><div class="rqa-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div>' +
 '<label>예약 발행 <small style="opacity:.6">비우면 바로 발행 · 한국 시간</small></label><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="datetime-local" class="pa" style="flex:1;min-width:0"><button type="button" class="rqa-btn g pax" style="flex:none">비우기</button></div>' +
 '<div class="pw" style="display:none"><label>글 비밀번호</label><input type="password" class="p" autocomplete="new-password" placeholder="' + (id ? '바꿀 때만 입력' : '') + '"><label>힌트</label><input type="text" class="h" placeholder="계정 생일"></div>' +
-'<label>본문</label><div class="rqa-tb"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="red" style="color:#e05a4a">빨강</button><button type="button" data-c="ivory">기본색</button><button type="button" data-c="d3" title="3 대사">3 |</button><button type="button" data-c="d12" title="12 대사">12 |</button><button type="button" data-c="img">사진</button><button type="button" data-c="vid">영상</button><button type="button" data-c="yt">유튜브</button><button type="button" data-c="song">노래</button><button type="button" data-c="more">접은글</button><button type="button" data-c="spo">가리기</button><button type="button" data-c="fn">각주</button><button type="button" data-c="hr">✠ 구분선</button><button type="button" data-c="hblk">HTML 칸</button><button type="button" data-c="html">HTML</button><button type="button" data-c="copy" style="display:none">전체 복사</button></div><textarea class="rqa-src" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:none;width:100%;min-height:46vh;background:#0d0b0b;color:#ece4d6;border:1px solid #3a2a26;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px"></textarea>' +
+'<label>본문</label><div class="rqa-tb"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="red" style="color:#e05a4a">빨강</button><button type="button" data-c="ivory">기본색</button><button type="button" data-c="d3" title="3 대사">3 |</button><button type="button" data-c="d12" title="12 대사">12 |</button><button type="button" data-c="img">사진</button><button type="button" data-c="vid">영상</button><button type="button" data-c="yt">유튜브</button><button type="button" data-c="song">노래</button><button type="button" data-c="more">접은글</button><button type="button" data-c="spo">가리기</button><button type="button" data-c="fn">각주</button><button type="button" data-c="hr">✠ 구분선</button><button type="button" data-c="hblk">HTML 칸</button><button type="button" data-c="hfile" title="HTML 파일을 통째로 넣기">HTML 파일</button><button type="button" data-c="html">HTML</button><button type="button" data-c="copy" style="display:none">전체 복사</button></div><textarea class="rqa-src" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:none;width:100%;min-height:46vh;background:#0d0b0b;color:#ece4d6;border:1px solid #3a2a26;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px"></textarea>' +
 '<div class="rqa-ed" contenteditable="true" data-ph="여기에 쓰세요. 한 줄에 「구절.」 「구절 사랑.」 「시.」를 쓰면 성경 책장 구절이 들어가요."></div><input type="file" accept="image/*" multiple style="display:none" class="f"><input type="file" accept="video/*" style="display:none" class="vf">' +
 '<div class="rqa-msg"></div><div class="rqa-row"><button class="rqa-btn go" type="button">✠ 올리기</button><button class="rqa-btn g dr" type="button">임시저장</button></div>');
 var ed = o.querySelector('.rqa-ed'), _hb = (function () { var e0 = o.querySelector('.rqa-ed');
@@ -6332,11 +6332,12 @@ var ed = o.querySelector('.rqa-ed'), _hb = (function () { var e0 = o.querySelect
  /* HTML 칸: 누르면 그 칸의 HTML만 고치는 창이 떠요 (티스토리 글쓰기의 HTML 블록처럼) */
  e0.addEventListener('click', function (ev) { var blk = ev.target.closest && ev.target.closest('.rq-html'); if (!blk || !e0.contains(blk)) return; ev.preventDefault();
   var w = document.createElement('div'); w.className = 'rqa-hb'; w.innerHTML = '<div class="rqa-hbb"><b>HTML 칸</b><textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="rqa-row"><button class="rqa-btn ok" type="button">적용</button><button class="rqa-btn g cx" type="button">취소</button><button class="rqa-btn g rm" type="button">칸 지우기</button></div></div>';
-  var ta = w.querySelector('textarea'); ta.value = /여기를 눌러 HTML을 넣으세요/.test(blk.textContent) && blk.children.length === 1 ? '' : blk.innerHTML; o.appendChild(w); setTimeout(function () { ta.focus(); }, 50);
-  w.querySelector('.ok').onclick = function () { blk.innerHTML = ta.value.trim() || '<p>여기를 눌러 HTML을 넣으세요</p>'; w.remove(); };
+  var ta = w.querySelector('textarea'); ta.value = /여기를 눌러 HTML을 넣으세요/.test(blk.textContent) && blk.children.length === 1 ? '' : blk.classList.contains('rq-page') ? RQ_PAGE.raw(blk) : blk.innerHTML; o.appendChild(w); setTimeout(function () { ta.focus(); }, 50);
+  w.querySelector('.ok').onclick = function () { RQ_PAGE.apply(blk, ta.value); w.remove(); };
   w.querySelector('.cx').onclick = function () { w.remove(); };
   w.querySelector('.rm').onclick = function () { blk.remove(); w.remove(); }; });
  return 1; })(), msg = o.querySelector('.rqa-msg'), vis = 'public', wasDraft = !id, hasPw = false;
+RQ_PAGE.watch(ed);
 try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
 function setVis(v) { vis = v; o.querySelectorAll('.rqa-vis button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); o.querySelector('.pw').style.display = v === 'protected' ? 'block' : 'none'; }
 o.querySelector('.rqa-vis').onclick = function (e) { var b = e.target.closest('button'); if (b) setVis(b.dataset.v); };
@@ -6353,13 +6354,14 @@ else if (c === 'more') document.execCommand('insertHTML', false, '<div data-ke-t
 else if (c === 'd3' || c === 'd12') { /* 대사 줄: 3 | "" 넣고 따옴표 사이에 커서 */ ed.focus(); document.execCommand('insertText', false, (c === 'd3' ? '3' : '12') + ' | ""'); try { getSelection().modify('move', 'backward', 'character'); } catch (e) {} }
 else if (c === 'img') o.querySelector('.f').click();
 else if (c === 'vid') o.querySelector('.vf').click();
+else if (c === 'hfile') RQ_PAGE.pick(ed, msg);
 else if (c === 'song') { if (window.RQ_SONG) RQ_SONG.add(ed, msg); }
 else if (c === 'yt') { var yu = prompt('유튜브 링크를 붙여 넣으세요'); if (!yu) return; var ym = String(yu).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/); if (!ym) { msg.textContent = '유튜브 링크를 알아보지 못했어요'; return; } ed.focus(); document.execCommand('insertHTML', false, '<div class="rq-yt" data-yt="' + ym[1] + '"><iframe src="https://www.youtube-nocookie.com/embed/' + ym[1] + '?playsinline=1&rel=0" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><br></p>'); }
-else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelector('[data-c="copy"]'); if (sr.style.display === 'none') { sr.value = ed.innerHTML; sr.style.display = ''; ed.style.display = 'none'; cb.style.display = ''; b.textContent = '보통 화면'; sr.oninput = function () { ed.innerHTML = sr.value; }; } else { ed.innerHTML = sr.value; sr.style.display = 'none'; ed.style.display = ''; cb.style.display = 'none'; b.textContent = 'HTML'; } }
+else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelector('[data-c="copy"]'); if (sr.style.display === 'none') { sr.value = RQ_PAGE.source(ed); sr.style.display = ''; ed.style.display = 'none'; cb.style.display = ''; b.textContent = '보통 화면'; sr.oninput = function () { RQ_PAGE.put(ed, sr.value); }; } else { RQ_PAGE.put(ed, sr.value); sr.style.display = 'none'; ed.style.display = ''; cb.style.display = 'none'; b.textContent = 'HTML'; } }
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
 };
 /* 발췌 사이트에서 가져온 글쓰기 기능 (글꼴·크기·색·형광펜·가리기·정렬·인용·되돌리기·바꾸기) */
-(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=11'; sx.onload = go; document.head.appendChild(sx); } })();
+(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=12'; sx.onload = go; document.head.appendChild(sx); } })();
 /* 썸네일 칸: 카테고리가 Le Reliquaire(사진 백업, 하위 포함)일 때만 보여요. 본문 맨 앞 <img class="rq-thumb"> 로 저장 (글에서는 안 보임) */
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
@@ -6382,7 +6384,7 @@ return p.then(function () { msg.style.color = '#8a7f78'; msg.textContent = '사�
 .then(function (u) { ed.focus(); document.execCommand('insertHTML', false, '<p><img src="' + u + '" alt=""></p><p><br></p>'); });
 }, Promise.resolve()).then(function () { msg.textContent = ''; msg.style.color = ''; }, function (e) { msg.style.color = ''; msg.textContent = '사진 올리기 실패: ' + e.message; });
 };
-function clean() { var d = document.createElement('div'); d.innerHTML = ed.innerHTML; if (window.RQ_SONG) RQ_SONG.strip(d); d.querySelectorAll('.rq-html').forEach(function (x) { x.removeAttribute('contenteditable'); });
+function clean() { var d = document.createElement('div'); d.innerHTML = ed.innerHTML; RQ_PAGE.strip(d); if (window.RQ_SONG) RQ_SONG.strip(d); d.querySelectorAll('.rq-html').forEach(function (x) { x.removeAttribute('contenteditable'); });
 [].slice.call(d.childNodes).forEach(function (n) {
 if (n.nodeType === 3 && n.nodeValue.trim()) { var p = document.createElement('p'); p.textContent = n.nodeValue; d.replaceChild(p, n); }
 else if (n.nodeType === 1 && n.tagName === 'DIV' && !n.attributes.length) { var q = document.createElement('p'); q.innerHTML = n.innerHTML; d.replaceChild(q, n); }
@@ -6394,6 +6396,7 @@ function save(draft) {
 msg.textContent = '';
 var t = o.querySelector('.t').value.trim(), pw = o.querySelector('.p').value;
 if (!t) { msg.textContent = '제목을 써 주세요'; return; }
+var bad = RQ_PAGE.ready(o, ed); if (bad && !draft) { msg.textContent = bad; msg.scrollIntoView({ block: 'center' }); alert(bad); return; }   /* 빈 글이 그냥 올라가지 않게 */
 if (vis === 'protected' && !pw && !hasPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
 var paV = o.querySelector('.pa').value, paD = paV ? new Date(paV) : null;
 if (paD && isNaN(paD)) { msg.textContent = '예약 시간을 다시 골라 주세요'; return; }
