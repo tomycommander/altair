@@ -30,7 +30,7 @@ addEventListener('message', function (e) {
   var h = e.data && e.data.rqPage; if (typeof h !== 'number') return;
   document.querySelectorAll('.rq-page iframe').forEach(function (f) { if (f.contentWindow !== e.source || f.__n++ > 60) return; f.style.setProperty('height', Math.max(120, Math.min(20000, h)) + 'px', 'important'); });
 });
-function all() { document.querySelectorAll('.rq-page[data-h]').forEach(show); if (document.querySelector('.article-content .rq-page') && document.querySelector('.article-content [data-rq-noskin]')) document.documentElement.classList.add('rq-haspage'); }
+function all() { document.querySelectorAll('.rq-page[data-h]').forEach(show); if (document.querySelector('.article-content [data-rq-noskin]')) document.documentElement.classList.add('rq-haspage'); }
 var st = document.createElement('style');
 st.textContent = '.rq-page{margin:0}.rq-page iframe{max-width:none!important}.rqa-ed .rq-page iframe{pointer-events:none;max-height:420px}' +
 'html.rq-haspage .article-info{display:block!important;margin:0 0 20px!important;padding:0!important;border:0!important;text-align:center;font-style:normal!important}html.rq-haspage .article-info .article-sort,html.rq-haspage .article-info .info-item:nth-child(2){display:none!important}html.rq-haspage .article-info .article-title{margin:0 0 4px!important;font:400 28px/1.3 "Cormorant Garamond","Nanum Myeongjo",serif!important;color:#ece4d6!important}html.rq-haspage .article-info .article-cate a{font:italic 14px "Cormorant Garamond",Georgia,serif!important;letter-spacing:.1em;color:#8a7f78!important;text-decoration:none!important}' +
