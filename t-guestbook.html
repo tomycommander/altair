@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-img.js?v=1"></script><script src="/rq-send.js?v=1"></script><script src="/rq-recv.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=2"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-img.js?v=2"></script><script src="/rq-send.js?v=1"></script><script src="/rq-recv.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-guestbook">
                 
@@ -6363,7 +6363,7 @@ else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelec
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
 };
 /* 발췌 사이트에서 가져온 글쓰기 기능 (글꼴·크기·색·형광펜·가리기·정렬·인용·되돌리기·바꾸기) */
-(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=15'; sx.onload = go; document.head.appendChild(sx); } })();
+(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=16'; sx.onload = go; document.head.appendChild(sx); } })();
 /* 썸네일 칸: 카테고리가 Le Reliquaire(사진 백업, 하위 포함)일 때만 보여요. 본문 맨 앞 <img class="rq-thumb"> 로 저장 (글에서는 안 보임) */
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
@@ -6567,7 +6567,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 
 
-<script src="/gb.js?v=4"></script>
+<script src="/gb.js?v=5"></script>
 <script src="/xmas.js" defer></script>
 <script>/* Q's sekai(16번 글): 꾸밈 파일 붙이기, 위 제목·날짜·분류 칸 숨기기, 채팅 버튼 연결 */
 (function(){function qsLinks(r){if(!r)return;r.querySelectorAll('a[href*="teapotchat.com/character/HUX5NZLN0HZf5Gu8tFaC"]').forEach(a=>{a.setAttribute('href','/aftermess-3.html?v=3');a.target='_top';a.removeAttribute('rel')});

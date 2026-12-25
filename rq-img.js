@@ -24,14 +24,14 @@ D.head.appendChild(st);
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function strip(root) { root.querySelectorAll('[data-imsel]').forEach(function (x) { x.removeAttribute('data-imsel'); }); }
 function modal(html) {
-  var d = D.createElement('div'); d.className = 'rqim-dim'; d.innerHTML = '<div class="rqim-box">' + html + '</div>'; D.body.appendChild(d);
+  var d = D.createElement('div'); d.className = 'rqim-dim'; d.innerHTML = '<div class="rqim-box">' + html + '</div>'; D.documentElement.appendChild(d);
   d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.x')) d.remove(); }); return d;
 }
 
 function start(o, ed, upload, msg) {
   var sel = null, bar = D.createElement('div'); bar.className = 'rqim-bar'; bar.hidden = true;
   bar.innerHTML = '<label>크기<input type="range" min="20" max="100" step="1" aria-label="사진 크기"><output></output></label><button type="button" data-im="l">왼쪽</button><button type="button" data-im="c">가운데</button><button type="button" data-im="r">오른쪽</button><button type="button" data-im="del" class="r">빼기</button><button type="button" data-im="ok">완료</button>';
-  D.body.appendChild(bar);
+  D.documentElement.appendChild(bar);
   var rng = bar.querySelector('input'), out = bar.querySelector('output');
 
   /* ---------- 되돌리기: 한 일을 거꾸로 할 수 있게 적어 둬요 ---------- */
@@ -126,7 +126,7 @@ function start(o, ed, upload, msg) {
   var mo = new MutationObserver(function () {
     if (!o.isConnected) { mo.disconnect(); bar.remove(); D.documentElement.classList.remove('rqim-on'); D.removeEventListener('selectionchange', caret); return; }
     if (sel && !ed.contains(sel)) { sel.removeAttribute('data-imsel'); sel = null; bar.hidden = true; D.documentElement.classList.remove('rqim-on'); } });
-  mo.observe(D.body, { childList: true, subtree: true });
+  mo.observe(D.documentElement, { childList: true, subtree: true });
 }
 window.RQ_IMG = { start: start, strip: strip };
 })();

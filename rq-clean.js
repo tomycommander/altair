@@ -3,7 +3,7 @@
   if (window.RQ_CLEAN) return;
   function toast(msg, btn, fn) {
     var t = document.getElementById('rqClnT');
-    if (!t) { t = document.createElement('div'); t.id = 'rqClnT'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#140e0d;color:#efe4d2;border:1px solid #7a1a17;border-radius:22px;padding:10px 16px;font:14px/1.4 "EB Garamond","Nanum Myeongjo",serif;box-shadow:0 6px 24px #000a;display:flex;gap:10px;align-items:center;max-width:92vw'; document.body.appendChild(t); }
+    if (!t) { t = document.createElement('div'); t.id = 'rqClnT'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#140e0d;color:#efe4d2;border:1px solid #7a1a17;border-radius:22px;padding:10px 16px;font:14px/1.4 "EB Garamond","Nanum Myeongjo",serif;box-shadow:0 6px 24px #000a;display:flex;gap:10px;align-items:center;max-width:92vw'; document.documentElement.appendChild(t); }
     t.innerHTML = '<span>✠ ' + msg + '</span>';
     if (btn) { var b = document.createElement('button'); b.textContent = btn; b.style.cssText = 'border:1px solid #b02a2a;background:#7a1a17;color:#efe4d2;border-radius:14px;padding:5px 12px;font:inherit;cursor:pointer'; b.onclick = function () { fn(); }; t.appendChild(b); }
     clearTimeout(t.tm); t.style.display = 'flex'; if (!btn) t.tm = setTimeout(function () { t.style.display = 'none'; }, 2500);

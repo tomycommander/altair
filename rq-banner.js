@@ -118,7 +118,7 @@ if (hasSess) admin('is_admin', {}).then(function (a) { isAdmin = a === true; dra
 /* ---------- 관리자: 배너 고치기 ---------- */
 function openEditor() {
   var W = JSON.parse(JSON.stringify(DATA));
-  var o = D.createElement('div'); o.className = 'rqbe'; D.body.appendChild(o);
+  var o = D.createElement('div'); o.className = 'rqbe'; D.documentElement.appendChild(o);
   var prevOv = D.documentElement.style.overflow; D.documentElement.style.overflow = 'hidden';
   function close() { o.remove(); D.documentElement.style.overflow = prevOv; }
   function fileBtn(cls, label) { return '<label class="btn ' + cls + '">' + label + '<input type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>'; }

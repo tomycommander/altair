@@ -210,15 +210,15 @@ window.RQ_EDX = function (o, ed) {
     var bt = D.createElement('button'); bt.type = 'button'; bt.className = 'rqa-btn g rqx-mvb'; bt.textContent = '↕ 자리 옮기기';
     bt.onclick = function () { var ok = w.querySelector('.ok'); ok && ok.onclick(); if (blk.isConnected) startMove(blk); };
     row.appendChild(bt); }); }); }).observe(o, { childList: true, subtree: true });
-  var pop = D.createElement('div'); pop.className = 'rqx-pop'; D.body.appendChild(pop);
-  var toastEl = D.createElement('div'); toastEl.className = 'rqx-toast'; D.body.appendChild(toastEl);
+  var pop = D.createElement('div'); pop.className = 'rqx-pop'; D.documentElement.appendChild(pop);
+  var toastEl = D.createElement('div'); toastEl.className = 'rqx-toast'; D.documentElement.appendChild(toastEl);
   var tT = 0; function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { toastEl.classList.remove('on'); }, 1800); }
   /* 쓰기 창을 닫으면 같이 정리 */
   /* 쓰는 동안 화면 확대 막기 (아이폰에서 칸을 누르면 확대되던 것) — 창을 닫으면 원래대로 */
   D.documentElement.classList.add('rqx-on');
   var vpm = D.querySelector('meta[name=viewport]'), vp0 = vpm ? vpm.getAttribute('content') : null;
   if (vpm) vpm.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
-  var mo = new MutationObserver(function () { if (!o.isConnected) { pop.remove(); toastEl.remove(); ov.remove(); mo.disconnect(); D.documentElement.classList.remove('rqx-on'); if (vpm && vp0 != null && !D.querySelector('article.rqps')) vpm.setAttribute('content', vp0); } }); mo.observe(D.body, { childList: true, subtree: true });
+  var mo = new MutationObserver(function () { if (!o.isConnected) { pop.remove(); toastEl.remove(); ov.remove(); mo.disconnect(); D.documentElement.classList.remove('rqx-on'); if (vpm && vp0 != null && !D.querySelector('article.rqps')) vpm.setAttribute('content', vp0); } }); mo.observe(D.documentElement, { childList: true, subtree: true });
 
   /* ---------- 고른 곳 기억 ---------- */
   var saved = null, lastSpans = null, lastMade = [];
@@ -357,7 +357,7 @@ window.RQ_EDX = function (o, ed) {
     '<label class="vxrt"><input type="checkbox" data-ro="w"><span>다른 단어 일부 제외 <small>‘하늘’을 바꿀 때 ‘하늘색’은 그대로</small></span></label></div>' +
     '<div class="rc"></div><div class="askb"><button type="button" class="rX">닫기</button><button type="button" class="rCz">▒ 검열로 가리기</button><button type="button" class="blk rGo">모두 바꾸기</button></div>' +
     '<button type="button" class="rx rU" hidden>↶ 방금 바꾼 것 되돌리기</button></div>';
-  D.body.appendChild(ov);
+  D.documentElement.appendChild(ov);
   var q = function (s) { return ov.querySelector(s); }, repL = q('.repL');
   var REPU = null, REPS = []; try { REPS = JSON.parse(localStorage.getItem('rq-rep') || '[]'); } catch (e) {} if (!Array.isArray(REPS) || !REPS.length) REPS = [['', '']];
   var VXRO = { j: 1, w: 0 }; try { var vo = JSON.parse(localStorage.getItem('rq-repopt') || '{}'); for (var kk in vo) VXRO[kk] = vo[kk]; } catch (e) {}

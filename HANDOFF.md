@@ -215,3 +215,4 @@
 - 2026-12-26 글쓰기 사진 크기·자리 + 아스키 (rq-img.js v1, viper.kr love-home-v3.js 1226-3 의 imPick/ascBox 와 같은 동작·같은 저장 모양): 사진을 누르면 아래 칸(20~100%, 왼쪽/가운데/오른쪽/빼기/완료). figure.imageblock.lh-sz(.lh-l/.lh-r) + style --pw:45%. 보는 모양은 rq-content.css 맨 아래. ↶ 는 사진 일만 따로 기억(브라우저 되돌리기와 순서 맞춤). [data-imsel] 표시는 저장 때 지움. 묶음·영상·HTML 칸은 안 건드림. 아스키는 tomycommander.github.io/ascii.js?v=2 를 불러 씀.
 - 2026-12-26 글쓰기 ✎ 단추가 화면을 안 따라오던 것 고침: .rqa-ov 의 backdrop-filter 때문에 안쪽 fixed 가 같이 스크롤됨 → html.rqx-on 일 때 끔 (rq-edx.js v14). .rqa-ov 에 filter/transform 넣지 말 것.
 - 2026-12-26 홈 → 발췌 (rq-send.js v1): 글쓰기 편집 줄 [❞ 발췌로] = 쓰던 글을 viper.html#rqin= 로 새 글로 엶(저장 안 함). 발췌의 [홈으로 › 이 홈의 글 불러오기] = /category#rqpick → 관리자 글 고르기 → 같은 창으로 돌아감. 글·글꼴·가리기·각주·AA·사진(크기·자리)은 옮겨지고 노래·영상·HTML 칸은 빠짐. rq-send.js 고치면 템플릿 5개의 ?v= 올리기.
+- 2026-12-26 첫 화면(html.rq-stage-on)에서 글쓰기를 열면 사진 조절 칸·아스키 창·색/글꼴 창이 안 보이던 것 고침. 첫 화면은 body>* 를 visibility:hidden 하므로 글쓰기 관련 뜨는 칸은 body 말고 document.documentElement 에 붙일 것. 시험은 꼭 /?nonox 에서도.
