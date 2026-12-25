@@ -294,7 +294,7 @@ window.RQ_EDX = function (o, ed) {
     ['문단', '[data-pop=align] [data-c=quote] [data-c=more] [data-c=hr]'],
     ['대사', '[data-c=d3] [data-c=d12] [data-c=fn] [data-c=spo] [data-pop=cz]'],
     ['넣기', '[data-c=img] [data-c=asc] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hfile] [data-c=hblk]'],
-    ['편집', '[data-c=undo] [data-c=redo] [data-x=rep] [data-c=html] [data-c=copy]']
+    ['편집', '[data-c=undo] [data-c=redo] [data-x=rep] [data-c=exc] [data-c=html] [data-c=copy]']
   ], gs = D.createElement('div'); gs.className = 'rqx-gs';
   secs.forEach(function (g) {
     var row = D.createElement('div'), lb = D.createElement('span'), bx = D.createElement('div'); row.className = 'rqx-g'; lb.className = 'gl'; lb.textContent = g[0]; bx.className = 'rqx-tb';
