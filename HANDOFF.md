@@ -210,3 +210,4 @@
 - 2026-12-25 통짜 HTML 넣기 (rq-page.js): [HTML 파일] 단추·HTML 칸·HTML 보기·붙여넣기 모두. 원본은 .rq-page[data-h=base64], 보여 줄 땐 sandbox iframe. 창에서 '적용' 안 눌러도 올릴 때 담김, 본문이 비면 못 올라감 (Phone 글이 빈 채로 저장된 일 때문에). 이런 글은 책장 꾸밈 자동으로 끔.
 - 2026-12-25 HTML 글도 '📖 책장 켬/끔' 됨: 처음 넣을 때만 자동으로 끔(data-rq-noskin), 단추로 켤 수 있음.
 - 2026-12-25 안쪽 화면 위 단추 줄 (rq-bar.js): retour·rosarium·scriptorium 을 40→28px 로 줄여 한 줄(#rqBar)로, 글 목록에서만 [✝ 십자가](/?nonox, 섬 건너뛰고 십자가 화면), 어디서나 ♪ 노래 켜기/끄기(#rqMute, mp-off 기억).
+- 2026-12-26 로그인하면 위 단추 줄에 [❞ 발췌](#rqExc, rq-bar.js v2), 내 글 맨 위에 [❞ 발췌 사이트] — viper.html 새 탭. iframe 으로 넣지 말 것(사파리에서 보관함이 안 보임).

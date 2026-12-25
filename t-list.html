@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-category">
                 
@@ -6246,7 +6246,7 @@ A.logout = function () { keep(null); var p = document.getElementById('rqaPill');
 if (window.RQ_SITELOCK) RQ_SITELOCK.admit(rpc, BLOG);   /* 잠겨 있어도 관리자는 바로 통과 */
 /* ---------- 내 글 목록 ---------- */
 A.list = function () {
-var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><button class="rqa-btn g nt" type="button">공지 고치기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g lk" type="button">사이트 잠금</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
+var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><a class="rqa-btn g ex" href="https://tomycommander.github.io/viper.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">❞ 발췌 사이트</a><button class="rqa-btn g nt" type="button">공지 고치기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g lk" type="button">사이트 잠금</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
 o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };
