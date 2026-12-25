@@ -638,7 +638,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=2"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-page">
                 
@@ -3080,7 +3080,7 @@ var c = document.querySelector('.article-content');
 if (!c || document.querySelector('.protected-title') || c.dataset.bp) return;
 (function (root) { if (!root || root.querySelector('.qsw')) return; var s = root.querySelector('.qs-site'); if (!s) return; var w = document.createElement('div'); w.className = 'qsw'; s.parentNode.insertBefore(w, s); var n = s; while (n) { var nx = n.nextSibling; w.appendChild(n); if (n.nodeType === 1 && n.classList.contains('qs-stack')) break; n = nx; } })(c);
 if (c.querySelector('.qsw')) return;
-if (c.querySelector('[data-rq-noskin], .rq-page')) return;   /* 글쓰기에서 '📖 책장 끔'으로 둔 글은 성경 책장 꾸밈을 안 씌워요 */
+if (c.querySelector('[data-rq-noskin]')) return;   /* 글쓰기에서 '📖 책장 끔'으로 둔 글은 성경 책장 꾸밈을 안 씌워요 */
 if (document.documentElement.classList.contains('rq-prompt')) return;   /* 버전 56: 프롬프트 글은 공지처럼 심플 */   /* 버전 51: Q's sekai 프로필 글은 성경 책장 꾸밈을 안 해요 */
 var ce = document.querySelector('.article-cate');   /* 버전 49: 사진 백업 카테고리(하위 포함)는 성경 책장 꾸밈을 안 해요 */
 if (ce && window.RQ_INCAT && window.RQ_INCAT(ce.textContent)) return;

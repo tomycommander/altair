@@ -30,7 +30,7 @@ addEventListener('message', function (e) {
   var h = e.data && e.data.rqPage; if (typeof h !== 'number') return;
   document.querySelectorAll('.rq-page iframe').forEach(function (f) { if (f.contentWindow !== e.source || f.__n++ > 60) return; f.style.setProperty('height', Math.max(120, Math.min(20000, h)) + 'px', 'important'); });
 });
-function all() { document.querySelectorAll('.rq-page[data-h]').forEach(show); if (document.querySelector('.article-content .rq-page')) document.documentElement.classList.add('rq-haspage'); }
+function all() { document.querySelectorAll('.rq-page[data-h]').forEach(show); if (document.querySelector('.article-content .rq-page') && document.querySelector('.article-content [data-rq-noskin]')) document.documentElement.classList.add('rq-haspage'); }
 var st = document.createElement('style');
 st.textContent = '.rq-page{margin:0}.rq-page iframe{max-width:none!important}.rqa-ed .rq-page iframe{pointer-events:none;max-height:420px}' +
 'html.rq-haspage .article-info{display:block!important;margin:0 0 20px!important;padding:0!important;border:0!important;text-align:center;font-style:normal!important}html.rq-haspage .article-info .article-sort,html.rq-haspage .article-info .info-item:nth-child(2){display:none!important}html.rq-haspage .article-info .article-title{margin:0 0 4px!important;font:400 28px/1.3 "Cormorant Garamond","Nanum Myeongjo",serif!important;color:#ece4d6!important}html.rq-haspage .article-info .article-cate a{font:italic 14px "Cormorant Garamond",Georgia,serif!important;letter-spacing:.1em;color:#8a7f78!important;text-decoration:none!important}' +
@@ -39,18 +39,20 @@ st.textContent = '.rq-page{margin:0}.rq-page iframe{max-width:none!important}.rq
 /* ---------- 글쓰기 ---------- */
 /* 저장·HTML 보기용: 보여 주던 창은 빼고 원본만 */
 function strip(root) { root.querySelectorAll('.rq-page').forEach(function (d) { d.innerHTML = ''; }); }
-function source(ed) { var d = document.createElement('div'); d.innerHTML = ed.innerHTML; strip(d); var p = d.querySelectorAll('.rq-page'), only = p.length === 1 && !d.textContent.trim() && !d.querySelector('img,video,iframe,.rq-song,.rq-html:not(.rq-page)'); return only ? raw(p[0]) : d.innerHTML; }
-function put(ed, s) { ed.innerHTML = make(s) || s; all(); }
+/* 책장 꾸밈: HTML 글은 처음엔 꺼 두고, '📖 책장' 단추로 켜고 끌 수 있어요 */
+function off(ed) { if (ed.querySelector('[data-rq-noskin]')) return; var z = document.createElement('span'); z.setAttribute('data-rq-noskin', '1'); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); }
+function source(ed) { ed.__skinOn = !!ed.querySelector('.rq-page') && !ed.querySelector('[data-rq-noskin]'); var d = document.createElement('div'); d.innerHTML = ed.innerHTML; strip(d); var p = d.querySelectorAll('.rq-page'), only = p.length === 1 && !d.textContent.trim() && !d.querySelector('img,video,iframe,.rq-song,.rq-html:not(.rq-page)'); return only ? raw(p[0]) : d.innerHTML; }
+function put(ed, s) { var h = make(s); ed.innerHTML = h || s; if (h && !ed.__skinOn) off(ed); all(); }
 function insert(ed, s) {   /* 글 쓰던 자리 다음 줄에 */
-  var t = document.createElement('div'), h = make(s, true); if (h) t.innerHTML = h; else { var w = document.createElement('div'); w.className = 'rq-html'; w.innerHTML = unfence(s); t.appendChild(w); }
+  var t = document.createElement('div'), h = make(s, true), had = !!ed.querySelector('.rq-page'); if (h) t.innerHTML = h; else { var w = document.createElement('div'); w.className = 'rq-html'; w.innerHTML = unfence(s); t.appendChild(w); }
   var b = t.firstChild, sl = getSelection(), n = sl.rangeCount && ed.contains(sl.anchorNode) ? sl.anchorNode : null; b.setAttribute('contenteditable', 'false');
   while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
   if (n && n !== ed) n.after(b); else ed.appendChild(b);
-  var p = document.createElement('p'); p.innerHTML = '<br>'; b.after(p); all(); ed.dispatchEvent(new Event('input', { bubbles: true })); return b;
+  var p = document.createElement('p'); p.innerHTML = '<br>'; b.after(p); if (h && !had) off(ed); all(); ed.dispatchEvent(new Event('input', { bubbles: true })); return b;
 }
 function apply(blk, s) {   /* HTML 칸 창의 '적용' */
   var fresh = !blk.classList.contains('rq-page') && /여기를 눌러 HTML을 넣으세요/.test(blk.textContent), h = s.trim() && make(s, fresh || blk.classList.contains('rq-page'));
-  if (h) { var t = document.createElement('div'); t.innerHTML = h; blk.className = 'rq-html rq-page'; blk.setAttribute('data-h', t.firstChild.getAttribute('data-h')); show(blk); }
+  if (h) { var t = document.createElement('div'); t.innerHTML = h; blk.className = 'rq-html rq-page'; blk.setAttribute('data-h', t.firstChild.getAttribute('data-h')); show(blk); if (fresh) { var e = blk.closest('.rqa-ed'); if (e && e.querySelectorAll('.rq-page').length === 1) off(e); } }
   else { blk.className = 'rq-html'; blk.removeAttribute('data-h'); blk.__h = null; blk.innerHTML = unfence(s).trim() || '<p>여기를 눌러 HTML을 넣으세요</p>'; }
 }
 function pick(ed, msg) {
