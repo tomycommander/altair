@@ -6336,7 +6336,7 @@ else if (c === 'hr') document.execCommand('insertHTML', false, '<hr class="rq-x"
 else if (c === 'fn') { var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null; var tx = prompt('각주 내용 (글에서 † 표시를 누르면 보여요)'); if (tx && tx.trim()) { ed.focus(); if (rg) { sl.removeAllRanges(); sl.addRange(rg); rg.collapse(false); sl.removeAllRanges(); sl.addRange(rg); } document.execCommand('insertHTML', false, '<sup class="rq-fn" data-fn="' + tx.trim().replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }) + '">†</sup>\u200b'); } }
 else if (c === 'spo') { var st = String(getSelection()).replace(/[&<>]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]; }); document.execCommand('insertHTML', false, '<span class="rq-spo">' + (st || '가릴 글자') + '</span>\u200b'); }
 else if (c === 'more') document.execCommand('insertHTML', false, '<div data-ke-type="moreLess"><a class="btn-toggle-moreless">접은글 제목</a><div class="moreless-content"><p>접은글 내용</p></div></div><p><br></p>');
-else if (c === 'd3' || c === 'd12') { /* 대사 줄: 3 | "" 넣고 따옴표 사이에 커서 */ ed.focus(); document.execCommand('insertText', false, (c === 'd3' ? '3' : '12') + ' | ""'); try { getSelection().modify('move', 'backward', 'character'); } catch (e) {} }
+else if (c === 'd3' || c === 'd12') { /* 대사 줄: 3 | 만 넣어요 (따옴표 없이) */ ed.focus(); document.execCommand('insertText', false, (c === 'd3' ? '3' : '12') + ' | '); }
 else if (c === 'img') o.querySelector('.f').click();
 else if (c === 'vid') o.querySelector('.vf').click();
 else if (c === 'hfile') RQ_PAGE.pick(ed, msg);
