@@ -6383,7 +6383,7 @@ if (paD && isNaN(paD)) { msg.textContent = '예약 시간을 다시 골라 주�
 if (paD && paD <= new Date()) paD = null;   /* 지난 시간이면 바로 발행 */
 var pubAt = paD ? paD.toISOString() : (wasSch && !draft ? new Date().toISOString() : null);
 var bt = o.querySelectorAll('.rqa-btn'); bt.forEach(function (b) { b.disabled = true; });
-var SV = { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: (thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean(), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null };
+var SV = { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: ((thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean()).replace(/<div[^>]*data-ke-type="moreLess"[^>]*>/g, function (t) { return t.replace(/\sclass="([^"]*)"/, function (_, c) { c = c.replace(/\bopen\b/, '').trim(); return c ? ' class="' + c + '"' : ''; }); }), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null };
 /* 새 공지는 임시로 먼저 만들고 공지 표시를 단 다음 올려요 (잠깐이라도 보통 글 목록에 뜨지 않게) */
 (ntc && !id ? (SV.p_is_draft = true, rpc('save_post', SV).then(function (nid) { id = nid; return rpc('set_notice', { p_id: nid, p_blog: BLOG }).then(function () { if (draft) return nid; SV.p_id = nid; SV.p_is_draft = false; return rpc('save_post', SV); }); })) : rpc('save_post', SV))
 .then(function (nid) {

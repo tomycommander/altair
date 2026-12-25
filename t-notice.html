@@ -301,6 +301,7 @@ html.rq-notice .notice .notice-content p{margin:0;padding:3px 0!important}
 html.rq-notice .notice .notice-content p.rq-n0{height:14px;min-height:0;padding:0!important;overflow:hidden}
 html.rq-notice .notice .notice-content p.rq-n0.edge{display:none!important}
 html.rq-notice .notice .notice-content p.rq-nl{position:relative;padding:8px 0 8px 36px!important}
+html.rq-notice .notice .notice-content p.rq-nl span{padding:0!important}
 html.rq-notice .notice .notice-content p.rq-nl::before{content:attr(data-n);position:absolute;left:0;font:italic 17px/29px "EB Garamond","Cormorant Garamond",serif;color:#b8342f}
 html.rq-notice .notice .notice-content p.rq-nh,html.rq-notice .notice .notice-content p.rq-nh *{color:#b8342f!important}
 html.rq-notice .notice .notice-content .btn-toggle-moreless.rq-nt{color:#b8342f!important}
@@ -843,6 +844,7 @@ else if (m = t.match(/^[\s\u00a0]*#[\s\u00a0]+/)) { cut(p, m[0].length); p.class
 });
 /* 접은글 첫 줄이 '# 제목'이면 '더보기' 자리에 그 제목을 띄워요 */
 C.querySelectorAll('div[data-ke-type="moreLess"]').forEach(function (d) {
+if (!d.dataset.cl) { d.dataset.cl = 1; d.classList.remove('open'); }   /* 들어오면 늘 접혀 있게 */
 var b = d.querySelector('.btn-toggle-moreless'), f = d.querySelector('.moreless-content p:not(.rq-n0)'); if (!b || !f || d.dataset.ms || !f.classList.contains('rq-nh')) return;
 d.dataset.ms = 1; var t = f.textContent.trim(); if (!t) return; b.textContent = t; b.classList.add('rq-nt'); d.dataset.textMore = d.dataset.textLess = t; f.style.setProperty('display', 'none', 'important');
 });
@@ -6438,7 +6440,7 @@ if (paD && isNaN(paD)) { msg.textContent = '예약 시간을 다시 골라 주�
 if (paD && paD <= new Date()) paD = null;   /* 지난 시간이면 바로 발행 */
 var pubAt = paD ? paD.toISOString() : (wasSch && !draft ? new Date().toISOString() : null);
 var bt = o.querySelectorAll('.rqa-btn'); bt.forEach(function (b) { b.disabled = true; });
-var SV = { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: (thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean(), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null };
+var SV = { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: ((thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean()).replace(/<div[^>]*data-ke-type="moreLess"[^>]*>/g, function (t) { return t.replace(/\sclass="([^"]*)"/, function (_, c) { c = c.replace(/\bopen\b/, '').trim(); return c ? ' class="' + c + '"' : ''; }); }), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null };
 /* 새 공지는 임시로 먼저 만들고 공지 표시를 단 다음 올려요 (잠깐이라도 보통 글 목록에 뜨지 않게) */
 (ntc && !id ? (SV.p_is_draft = true, rpc('save_post', SV).then(function (nid) { id = nid; return rpc('set_notice', { p_id: nid, p_blog: BLOG }).then(function () { if (draft) return nid; SV.p_id = nid; SV.p_is_draft = false; return rpc('save_post', SV); }); })) : rpc('save_post', SV))
 .then(function (nid) {
