@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=2"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-img.js?v=2"></script><script src="/rq-send.js?v=1"></script><script src="/rq-recv.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=2"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-img.js?v=2"></script><script src="/rq-send.js?v=1"></script><script src="/rq-meta.js?v=1"></script><script src="/rq-recv.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-guestbook">
                 
@@ -6153,6 +6153,7 @@ return fetch(URL0 + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: C
 }).then(function (r) { return r.text().then(function (x) { var j = x ? JSON.parse(x) : null; if (!r.ok) throw new Error((j && j.message) || r.status); return j; }); });
 }
 function upload(blob, name) {
+if (window.RQ_META && !blob.__ok) return RQ_META.blob(blob).then(function (b) { b.__ok = 1; return upload(b, name); });   /* 올리기 직전에 숨은 정보 지우기 */
 return token().then(function (t) {
 var path = BLOG + '/' + new Date().toISOString().slice(0, 7) + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + name;
 return fetch(URL0 + '/storage/v1/object/photos/' + path, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + t, 'Content-Type': blob.type, 'x-upsert': 'false' }, body: blob })
@@ -6263,11 +6264,12 @@ A.logout = function () { keep(null); var p = document.getElementById('rqaPill');
 if (window.RQ_SITELOCK) RQ_SITELOCK.admit(rpc, BLOG);   /* 잠겨 있어도 관리자는 바로 통과 */
 /* ---------- 내 글 목록 ---------- */
 A.list = function () {
-var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><a class="rqa-btn g ex" href="https://tomycommander.github.io/viper.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">❞ 발췌 사이트</a><button class="rqa-btn g nt" type="button">공지 고치기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g" type="button" onclick="RQ_CLEAN()">메타데이터 지우기</button><button class="rqa-btn g lk" type="button">사이트 잠금</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
+var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">내 글</h2><div class="rqa-row" style="margin:0 0 10px"><button class="rqa-btn nw" type="button">✎ 새 글 쓰기</button><a class="rqa-btn g ex" href="https://tomycommander.github.io/viper.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">❞ 발췌 사이트</a><button class="rqa-btn g nt" type="button">공지 고치기</button><button class="rqa-btn g ph" type="button">사진 정리</button><button class="rqa-btn g mt" type="button">메타데이터 지우기</button><button class="rqa-btn g lk" type="button">사이트 잠금</button><button class="rqa-btn g out" type="button">로그아웃</button></div><div class="rqa-list"><p style="color:#8a7f78">…</p></div>');
 o.querySelector('.nw').onclick = function () { o.remove(); A.write(null); };
 o.querySelector('.out').onclick = function () { A.logout(); o.remove(); };
 o.querySelector('.ph').onclick = function () { o.remove(); A.photos(); };
 o.querySelector('.nt').onclick = function () { o.remove(); A.notice(); };
+o.querySelector('.mt').onclick = function () { o.remove(); RQ_META.panel({ overlay: overlay, token: token, url: URL0, key: C.key, blog: BLOG }); };
 o.querySelector('.lk').onclick = function () { o.remove(); RQ_SITELOCK.panel(rpc, BLOG, overlay); };
 if (window.RQ_SITELOCK) RQ_SITELOCK.admit(rpc, BLOG);
 var NT = {};   /* 공지 글 번호 */
