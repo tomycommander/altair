@@ -662,7 +662,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=2"></script><script src="/rq-recv.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-index">
                 
@@ -6354,7 +6354,7 @@ var k = v.toLowerCase(), all = cats(), i; for (i = 0; i < all.length; i++) if (a
 for (i = 0; i < all.length; i++) if (all[i].indexOf('/') > -1 && all[i].split('/').pop().toLowerCase() === k) return all[i];
 return v;
 }
-A.write = function (id, ntc) {   /* ntc: 공지 */
+A.write = function (id, ntc, add) {   /* ntc: 공지 · add: 발췌에서 온 글 넣기 (rq-recv.js) */
 var cl = cats();
 var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">' + (ntc ? (id ? '공지 고치기' : '새 공지') : id ? '글 고치기' : '새 글') + '</h2>' +
 '<label>제목</label><input type="text" class="t" maxlength="200">' +
@@ -6468,8 +6468,9 @@ if (id) rpc('admin_get_post', { p_id: id }).then(function (r) {
 r = r && r[0]; if (!r) { msg.textContent = '글을 찾지 못했어요'; return; }
 o.querySelector('.t').value = r.title || ''; setCat(o.querySelector('.c'), r.category); o.querySelector('.h').value = r.hint || '';
 if (r.created_at && new Date(r.created_at) > new Date() && !r.is_draft) { o.querySelector('.pa').value = locDT(r.created_at); wasSch = true; }
-ed.innerHTML = r.body || ''; thLoad(); hasPw = !!r.has_pw; wasDraft = r.is_draft; setVis(r.visibility || 'public');
+ed.innerHTML = r.body || ''; thLoad(); hasPw = !!r.has_pw; wasDraft = r.is_draft; setVis(r.visibility || 'public'); if (add) add(o, ed);
 }).catch(function (e) { msg.textContent = e.message; });
+else if (add) add(o, ed);
 };
 A.host = function () {
 var h = 0; document.querySelectorAll('a[href]').forEach(function (a) { if (h) return; var m = (a.getAttribute('href') || '').match(/^(?:https?:\/\/[^\/]+)?\/(\d+)$/); if (m && m[1] !== '3' && m[1] !== '16' && !/rqp=/.test(a.href)) h = m[1]; });
