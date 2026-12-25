@@ -640,7 +640,7 @@ html .rq-pw-err span{font:13px "Nanum Myeongjo",serif}
 
 
                 
-                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
+                <script src="/rq-clean.js?v=1"></script><script src="/rq-lock.js?v=1"></script><script src="/rq-page.js?v=3"></script><script src="/rq-bar.js?v=1"></script><script src="/rq-song.js?v=2"></script><script src="/rq-widgets.js?v=1797792952" defer></script>
 </head>
                                                 <body id="tt-body-guestbook">
                 
@@ -1050,7 +1050,7 @@ function off() {
 evs.forEach(function (ev) { document.removeEventListener(ev, onFirst, true); });
 }
 function onFirst(e) {
-if (e.target && e.target.closest && e.target.closest('.mini-player')) { off(); return; }
+if (e.target && e.target.closest && e.target.closest('.mini-player,#rqMute')) { off(); return; }
 press();
 setTimeout(function () { if (isPlaying()) off(); }, 400);
 }
