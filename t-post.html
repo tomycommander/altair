@@ -1839,6 +1839,7 @@ display: flex !important; flex-direction: column !important; align-items: flex-s
 }
 
 
+html.rq-cat-post .rq-title-box { padding-top: 0; margin-top: -6px; }   /* 사진 글 맨 위 빈칸 절반으로 */
 html.rq-cat-post .another_category { display: none !important; }
 
 
@@ -2000,7 +2001,7 @@ html.bp-on .article-content-wrap { padding: 6px 0 46px; }
 html.bp-on .article-content { position: relative !important; max-width: 680px; margin: 14px auto 0 !important; padding: 16px 20px 20px 22px !important; background: #f2ead8 !important; color: #1e1812 !important; font-family: "Nanum Myeongjo", "Noto Serif KR", serif !important; box-shadow: 2px 0 0 #e6dcc4, 3px 0 0 #c9a868, 4px 1px 0 #e6dcc4, 5px 1px 0 #c9a868, 6px 2px 0 #e6dcc4, 7px 2px 0 #b8914a, inset 16px 0 22px -16px rgba(90,60,20,.4) !important; }
 html.bp-on .article-content::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .6  0 0 0 0 .5  0 0 0 0 .35  0 0 0 .5 -.08'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E"); }
 html.bp-on .article-content :where(p, span, li, h1, h2, h3, h4, div, strong, em, b, i, u, font, td, th, a):not([data-rqc]) { color: #1e1812 !important; }   /* 글쓰기 A(글자색)로 고른 색(data-rqc)은 책장에서도 보이게 — 예전 글의 색은 그대로 잉크색 */
-html.bp-on .article-content p { font-size: 15px !important; line-height: 1.95 !important; text-align: justify; margin: 0 0 6px !important; }
+html.bp-on .article-content p { font-size: 15px !important; line-height: 1.95 !important; text-align: left; margin: 0 0 6px !important; }
 html.bp-on .article-content img { box-shadow: 0 0 0 .6px #1e1812; }
 html.bp-on .article-content figure, html.bp-on .article-content p:has(img) { margin: 12px auto 14px !important; }
 html.bp-on .article-content div[data-ke-type='moreLess'] .btn-toggle-moreless { color: #6a5a44 !important; }
@@ -6336,7 +6337,7 @@ st.textContent = '#rqBack{-webkit-touch-callout:none;-webkit-user-select:none;us
 '.rqa-vis{display:flex;gap:6px;margin:4px 0 10px}.rqa-vis button{flex:1;height:36px;border:1px solid rgba(236,228,214,.18);background:none;color:#8a7f78;font:13px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0}.rqa-vis button.on{border-color:#8a1520;background:#2a0609;color:#ece4d6}' +
 '.rqa-list a{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(236,228,214,.08);color:#ece4d6;text-decoration:none}.rqa-list small{color:#8a7f78;font:12px "EB Garamond",Georgia,serif;white-space:nowrap}' +
 '#rqaPill{position:fixed;z-index:9001;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid rgba(176,42,42,.55);border-radius:999px;background:rgba(11,9,8,.82);color:#ece4d6;font:italic 15px "Cormorant Garamond",Georgia,serif;cursor:pointer}' +
-'#rqaPill b{color:#b02a2a;font-style:normal}#rqaPost{position:fixed;z-index:9001;right:calc(14px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px}' +
+'#rqaPill b{color:#b02a2a;font-style:normal}#rqaPost{position:fixed;z-index:9001;right:calc(14px + env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:6px}#rqaPost.dock{position:sticky;right:auto;justify-content:flex-end;margin:28px 0 -22px;pointer-events:none}#rqaPost.dock button{pointer-events:auto;background:#0b0908}' +
 'body.bl-locked #rqToNox{display:none!important}body.bl-locked>#rqaDoor,body.bl-locked>.rqa-ov{visibility:visible!important}#rqaDoor{position:fixed;z-index:2147483000;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:1px solid rgba(176,42,42,.5);border-radius:50%;background:rgba(11,9,8,.72);color:#b02a2a;font:18px/1 serif;opacity:.7;cursor:pointer;-webkit-tap-highlight-color:transparent}#rqaDoor:active{opacity:1}html.rq-hosting #rqaDoor{display:none}.ros-cross{cursor:pointer}' +
 '#rqaPost button{height:38px;padding:0 14px;border:1px solid rgba(236,228,214,.2);border-radius:999px;background:rgba(11,9,8,.85);color:#ece4d6;font:13px "Nanum Myeongjo",serif;cursor:pointer}#rqaPost button.d{border-color:#8a1520;color:#e07a72}';
 document.head.appendChild(st);
@@ -6618,6 +6619,7 @@ if (!confirm('이 글을 지울까요? 댓글도 같이 지워져요.')) return;
 rpc('delete_post', { p_id: pid, p_blog: BLOG }).then(function () { location.href = '/category'; }, function (e) { alert('지우지 못했어요: ' + e.message); });
 };
 document.body.appendChild(w);
+var dk = document.querySelector('.article .article-post-btn'); if (dk && !dk.children.length) { w.className = 'dock'; dk.before(w); }   /* 읽는 동안은 오른쪽 아래에 떠 있다가 글 끝에서는 구분선 위 제자리에 */
 }
 }
 
