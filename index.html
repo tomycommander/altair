@@ -42,8 +42,9 @@ function RQ_UNLOCK_SRC(SB, KEY, BLOG) {
   };
 }
 RQ_UNLOCK_SRC(SB, KEY, BLOG);
-var POSTS = null;
-function posts() { if (!POSTS) POSTS = rpc('list_posts_home', { p_blog: BLOG, p_token: TOKEN }).then(function (a) { return (a || []).filter(function (p) { return p.category !== '__banners'; }); }).catch(function () { return []; }); return POSTS; }   /* '__banners' = 배너칸 숨은 글, 목록엔 안 보여요 */
+var POSTS = null, FAILED = false;   /* FAILED: 글이 없는 게 아니라 못 불러온 것 */
+function ask() { return rpc('list_posts_home', { p_blog: BLOG, p_token: TOKEN }); }
+function posts() { if (!POSTS) POSTS = ask().catch(function () { return new Promise(function (ok) { setTimeout(ok, 900); }).then(ask); }).then(function (a) { return (a || []).filter(function (p) { return p.category !== '__banners'; }); }).catch(function () { FAILED = true; return []; }); return POSTS; }   /* 한 번 더 해 보고 안 되면 FAILED · '__banners' = 배너칸 숨은 글, 목록엔 안 보여요 */
 
 /* ---- 카테고리 칸 (티스토리 모양 그대로) ---- */
 function catHtml(all) {
@@ -122,17 +123,17 @@ window.RQ_NOTICE_LOCK = function (a, hint) {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 };
 
-var need = LOCK.then(function (L) {
-  if (L && L.lock_on && !TOKEN) return [];
-  return (R.type === 'list' || R.type === 'post' || R.type === 'home' || R.type === 'notice') ? posts() : [];
-});
-/* 첫 화면(십자가)은 지난번 받아 둔 글 목록으로 바로 띄우고, 새 목록은 뒤에서 받아 다음번에 써요 (새로고침이 빨라져요) */
-var BK = 'rq-boot-' + R.type, BC = null; try { BC = JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) {}
-var FRESH = Promise.all([need, LOCK]).then(function (v) { try { localStorage.setItem(BK, JSON.stringify({ a: v[0], l: v[1], t: Date.now() })); } catch (e) {} return v; });
-var FAST = (R.type === 'home' && BC && Date.now() - BC.t < 7 * 864e5) ? LOCK.then(function (L) { L = L || BC.l; return L && L.lock_on ? FRESH : [BC.a, L]; }) : FRESH;   /* 잠금은 늘 지금 상태로 확인 */
-Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); }), FAST]).then(function (y) { return [y[0], y[1][0], y[1][1]]; }).then(function (x) {
+var need = (R.type === 'list' || R.type === 'post' || R.type === 'home' || R.type === 'notice') ? posts() : Promise.resolve([]);   /* 잠겨 있으면 서버가 빈 목록을 줘요 */
+/* 첫 화면(십자가)은 새 목록을 0.7초까지 기다려 보고, 늦으면 지난번 목록으로 먼저 띄운 뒤 새 목록이 오면 바꿔 끼워요 */
+var BK = 'rq-boot-' + R.type, BC = null, OLD = false; try { BC = JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) {}
+var FRESH = Promise.all([need, LOCK]).then(function (v) { if (!v[1] && !v[0].length && R.type !== 'guestbook') FAILED = true; if (!FAILED) try { localStorage.setItem(BK, JSON.stringify({ a: v[0], l: v[1], t: Date.now() })); } catch (e) {} return v; });
+var FAST = (R.type === 'home' && BC && BC.a && Date.now() - BC.t < 7 * 864e5) ? LOCK.then(function (L) { L = L || BC.l; if (L && L.lock_on) return FRESH;   /* 잠금은 늘 지금 상태로 확인 */
+  function old() { OLD = true; return [BC.a, L]; }
+  return Promise.race([FRESH.then(function (v) { return FAILED ? old() : v; }), new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return null; })]).then(function (v) { return v || old(); }); }) : FRESH;
+Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }), FAST]).then(function (y) { return [y[0], y[1][0], y[1][1]]; }).then(function (x) {
   var all = x[1] || [], L = x[2];
-  if (L && L.lock_on && (!TOKEN || (!all.length && R.type !== 'guestbook'))) { try { localStorage.removeItem('rq-site-token'); } catch (e) {} TOKEN = null; window.RQ_LOCK = { hint: L.hint || '', len: L.len || 4 }; all = []; }
+  if (FAILED && R.type !== 'home') throw new Error('연결');
+  if (L && L.lock_on && (!TOKEN || (!all.length && !FAILED && R.type !== 'guestbook'))) { try { localStorage.removeItem('rq-site-token'); } catch (e) {} TOKEN = null; window.RQ_LOCK = { hint: L.hint || '', len: L.len || 4 }; all = []; }
   if (R.type !== 'notice') return [x[0], all];
   var ns = all.filter(function (p) { return p.is_notice; });
   return Promise.all(ns.map(function (n) { return n.visibility === 'public' ? rpc('get_post_blog', { p_id: n.id, p_blog: BLOG, p_token: TOKEN }).then(function (r) { n.body = r && r[0] && r[0].body; return n; }) : n; }))
@@ -153,8 +154,11 @@ Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { return r.text(); 
   h = h.replace('/*RQ_BOOT*/', boot + 'window.RQ_LIBER_SRC=1;');
   window.RQ_LIBER_KEEP = window.RQ_LIBER;
   document.open(); document.write(h); document.close();
+  if (OLD) FRESH.then(function (v) { if (FAILED) return; document.querySelectorAll('.tt_category').forEach(function (c) { c.outerHTML = catHtml(v[0]); }); });
 }).catch(function (e) {
-  document.body.innerHTML = '<p style="color:#ece4d6;font:15px serif;padding:40px">화면을 불러오지 못했어요 (' + esc(e.message) + ') — 새로 고쳐 주세요</p>';
+  /* 글이 없는 게 아니라 못 불러온 것: 다시 열기, 인터넷이 돌아오면 저절로 */
+  document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100vh;min-height:100dvh;color:#ece4d6;font:15px/1.8 \'Nanum Myeongjo\',serif;text-align:center"><div style="color:#b02a2a;font-size:20px">✠</div><div>연결이 안 돼서 못 불러왔어요<br><span style="color:#8a7f78;font-size:13px">글은 그대로 있어요</span></div><button type="button" onclick="location.reload()" style="height:38px;padding:0 20px;border:1px solid #8a1520;background:#2a0609;color:#ece4d6;font:inherit;font-size:14px;border-radius:0">다시 열기</button></div>';
+  window.addEventListener('online', function () { location.reload(); });
 });
 })();
 </script>
