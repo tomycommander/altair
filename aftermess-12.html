@@ -1434,7 +1434,7 @@ body.editing .xs-body p:empty:before{content:"여기에 내용을 적어 주세�
  <div class="tracks" data-list="">
   <div class="tr" data-item="">
    <div class="tr-main"><button class="vinyl" aria-label="재생"></button>
-    <div class="tr-info"><div class="q" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">You never dreamed it would end like this</div><div class="t" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">DEADZONE</div><div class="s">♪ <span data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">Now That You're Gone</span><br>— <span data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">The Raconteurs</span></div><div class="src" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off"></div></div>
+    <div class="tr-info"><div class="q" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">Libera me de sanguinibus, Deus</div><div class="t" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">DEADZONE</div><div class="s">♪ <span data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">Miserere mei, Deus</span><br>— <span data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">Psalmus L</span></div><div class="src" data-e="" spellcheck="false" autocorrect="off" autocapitalize="off">https://mqjkgnstfjcbtcjhuthh.supabase.co/storage/v1/object/public/photos/site/somg1.mp3.mp3</div></div>
     <button class="pbtn" data-toggle="" aria-label="열기"><span>+</span></button></div>
    <div class="tr-b" data-e="rich" spellcheck="false" autocorrect="off" autocapitalize="off">2080년, 유럽 데드존. 오퍼레이션 디트로이트가 끝난 새벽 5시다. 해가 뜨기 전 잿빛 속에서 신입 12가 무너진 벽에 기대 웅크리고 있다. 뺨에는 낯선 이의 피가 말라 가고, 도끼를 쥔 손은 기도하듯 떨린다. 다가오는 군화 소리에 12가 젖은 눈을 황급히 내리깐다.<div><br></div><div><b>"아, 아뇨…! 우는 거 아니에요. 누, 눈에 먼지가… 히끅." </b>……울어?</div></div>
   </div>
@@ -1668,6 +1668,7 @@ document.addEventListener('click',function(e){
   if(playingTr===tr){audio.pause();tr.classList.remove('playing');playingTr=null;return}
   if(!url){toast('이 곡은 아직 음악 주소가 없어요');return}
   if(playingTr)playingTr.classList.remove('playing');
+  try{for(var pw=window;;pw=pw.parent){var sa=pw.RQ_SHARED_AUDIO&&pw.RQ_SHARED_AUDIO();if(sa&&!sa.paused)sa.pause();if(pw===pw.parent)break}}catch(er){}   /* 뒤에 틀어 둔 노래와 안 겹치게 */
   audio.src=url;audio.play().then(function(){tr.classList.add('playing');playingTr=tr}).catch(function(){toast('음악을 재생할 수 없어요. 주소를 확인해 주세요')});return}
  if(!editing)return;
  /* 편집 중일 때만 */
