@@ -63,12 +63,21 @@ function catHtml(all) {
   });
   return h + '</ul>\n</li>\n</ul>\n';
 }
+/* ---- 시리즈 (rq-series.js): posts.tags 안의 'series:이름|번호' ---- */
+function serOf(t) { var m = String(t || '').match(/(?:^|,)\s*series:([^,|]+)\|(\d+)/); return m ? { name: m[1].trim(), no: +m[2] } : null; }
+function roman(n) { if (!(n > 0 && n < 4000)) return String(n); var o = ''; [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].forEach(function (p) { while (n >= p[0]) { o += p[1]; n -= p[0]; } }); return o; }
+function serBoot(all, id) {
+  var me = all.filter(function (p) { return p.id === id; })[0], s = me && serOf(me.tags); if (!s) return 'window.RQ_SER=null;';
+  var L = all.filter(function (p) { var q = serOf(p.tags); return q && q.name === s.name && !p.is_notice; }).map(function (p) { return { id: p.id, no: serOf(p.tags).no, t: p.title, h: '/' + (p.src_no > 0 ? p.src_no : p.id), d: p.created_at }; }).sort(function (a, b) { return a.no - b.no || (a.d < b.d ? -1 : 1); });
+  return 'window.RQ_SER=' + JSON.stringify({ id: id, name: s.name, list: L }).replace(/</g, '\\u003c').replace(/\$/g, '\\u0024') + ';';
+}
 /* ---- 목록 한 줄 (티스토리 모양 그대로) ---- */
 function itemHtml(p) {
   var no = p.src_no > 0 ? p.src_no : p.id, href = p.is_notice ? '/notice/' + Math.abs(p.src_no || p.id) : '/' + no;
   var th = p.thumb ? '<img data-src="' + esc(p.thumb) + '" \nclass="list-img lazyload"\nonerror=""\nalt="list img">\n' : '';
   var sum = p.visibility === 'protected' ? '보호되어 있는 글입니다.' : esc(p.summary || '');
-  return '<a href="' + href + '" class="list-item" data-status="' + (p.thumb ? 'thumb' : '') + '">\n<div class="list-thumb">\n' + th +
+  var sr = serOf(p.tags);
+  return '<a href="' + href + '" class="list-item"' + (sr ? ' data-ser="' + roman(sr.no) + '"' : '') + ' data-status="' + (p.thumb ? 'thumb' : '') + '">\n<div class="list-thumb">\n' + th +
     '<div class="list-noimg">\n<svg class="list-icon" viewBox="0 0 24 24" \ndata-icon-secret="#tabler-lock-outline">\n<use href="#tabler-loader-outline" />\n</svg>\n</div>\n</div>\n' +
     '<div class="list-info">\n<div class="list-title">\n<strong class="title-content">' + esc(p.title) + '</strong><span class="lc-raw" hidden>' + esc(p.category || '카테고리 없음') + '</span>\n<span class="list-item-cnt"></span>\n</div>\n' +
     '<div class="list-date">\n' + ymd(p.created_at) + '\n</div>\n<div class="list-sum" data-iframe-size="1">\n' + sum + '\n</div>\n</div>\n</a>\n';
@@ -144,7 +153,8 @@ Promise.all([fetch('/t-' + PAGE + '.html').then(function (r) { if (!r.ok) throw 
   if (R.type === 'notice') h = h.replace('<!--RQ:NOTICES-->', noticesHtml(x[2] || []));
   if (R.type === 'post') {
     var p = all.filter(function (q) { return q.src_no === R.no; })[0] || all.filter(function (q) { return q.id === R.no; })[0];
-    boot += 'window.RQH_PID=' + (p ? p.id : -1) + ';';
+    var pid = +(location.search.match(/[?&]rqp=(\d+)/) || [])[1] || (p ? p.id : -1);   /* rqp: 방금 올린 글 (주소의 글 말고 이 글을 띄움) */
+    boot += 'window.RQH_PID=' + pid + ';' + serBoot(all, pid);
   }
   if (R.type === 'list' || R.type === 'post' || R.type === 'home') h = h.replace('<!--RQ:CATS-->', catHtml(all));
   if (R.type === 'list') {
