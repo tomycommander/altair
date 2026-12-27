@@ -232,3 +232,4 @@
 - 2026-12-27 12 채팅 'God left…' 말풍선은 + 위로 열림 (.qp 에 data-up="1"; 다른 점도 이 표시만 붙이면 됨. 코드는 3·12 둘 다 있음).
 - 2026-12-27 12 채팅 소개 두 문단 새로 씀 (소제목 '신을 베고 온 어린양.'은 그대로, 끝 대사 없앰). 사용자가 문장 하나하나 고른 글이니 바꾸지 말 것.
 - 2026-12-27 글 "What's in my bag"(Notes en marge): 글 본문은 HTML 창 하나, 내용은 /bag.js (글자는 D 안 t·s·d) + img/bag-3.webp·bag-12.webp. 물건 글은 사용자가 준 그대로.
+- 2026-12-27 방문 기록: 남기는 쪽 rq-hit.js, 보는 쪽 내 글 → 방문 기록(rq-keep.js ④). Supabase rq_visits · rq_hit · rq_visit_stats (병원 블로그 visits · log_visit · visit_stats 와는 별개). IP·방문자 번호는 안 남김, 관리자로 로그인한 적 있는 기기(rq-me)는 안 셈, 90일 뒤 지움. 링크 끝 ?from=이름 으로 구분.

@@ -143,5 +143,27 @@ function backup(x) {
   }
   o.querySelector('.wp').onclick = function () { go(true); }; o.querySelector('.wo').onclick = function () { go(false); };
 }
-window.RQ_KEEP = { start: start, drafts: drafts, trash: trash, backup: backup };
+/* ---------- ④ 방문 기록 (남기는 쪽은 rq-hit.js) ---------- */
+function visits(x) {
+  var o = x.overlay('<div class="rqa-k">PEREGRINI</div><h2 class="rqa-h">방문 기록</h2><div class="rqa-row dy" style="margin:0 0 18px"></div><div class="vb"><p style="color:#8a7f78">…</p></div><p style="margin:22px 0 14px;font:12px/1.8 ' + FONT + ';color:#8a7f78">관리자로 로그인한 적 있는 기기는 안 세요. 카톡이나 디엠으로 온 건 "직접"으로 나올 수 있어요. 링크 끝에 ?from=kakao 처럼 붙이면 그 이름으로 세요. 90일이 지난 기록은 지워져요.</p><div class="rqa-row"><button class="rqa-btn g bk" type="button">내 글</button></div>');
+  var B = o.querySelector('.vb'), D = o.querySelector('.dy'), DS = [[1, '오늘'], [7, '7일'], [30, '30일'], [90, '90일']], T = '\'Cormorant Garamond\',serif';
+  var NM = { '/': '첫 화면', '/category': '글 목록', '/notice': '공지', '/guestbook': '고해실', '/aftermess-3.html': '3 채팅', '/aftermess-12.html': '12 채팅' };
+  o.querySelector('.bk').onclick = function () { o.remove(); x.list(); };
+  D.innerHTML = DS.map(function (d) { return '<button type="button" class="rqa-btn g" data-d="' + d[0] + '">' + d[1] + '</button>'; }).join('');
+  function rows(t, L, empty) { var m = Math.max.apply(0, [1].concat(L.map(function (r) { return r.n; }))); return '<h3 style="margin:24px 0 6px;font:13px ' + FONT + ';color:#8a7f78">' + t + '</h3>' + (L.length ? L.map(function (r) { return '<div style="position:relative;display:flex;justify-content:space-between;gap:12px;padding:9px 2px;font:14.5px/1.4 ' + FONT + ';color:#ece4d6;border-bottom:1px solid rgba(236,228,214,.08)"><i style="position:absolute;left:0;bottom:-1px;height:1px;width:' + (r.n / m * 100) + '%;background:#b02a2a"></i><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.k) + '</span><span style="flex:none;color:#b9aea1">' + r.n + '</span></div>'; }).join('') : '<p style="margin:6px 0;color:#8a7f78;font-size:13.5px">' + empty + '</p>'); }
+  function draw(d) {
+    D.querySelectorAll('button').forEach(function (b) { b.classList.toggle('g', +b.getAttribute('data-d') !== d); });
+    return x.rpc('rq_visit_stats', { p_days: d }).then(function (r) {
+      if (!o.isConnected || +D.querySelector('button:not(.g)').getAttribute('data-d') !== d) return;
+      var v = r.visits || 0, big = Math.max.apply(0, [1].concat(r.days.map(function (q) { return q.n; })));
+      B.innerHTML = '<div style="display:flex;align-items:baseline;gap:12px"><b style="font:500 46px/1 ' + T + ';color:#ece4d6">' + v + '</b><span style="font:13px ' + FONT + ';color:#8a7f78">번 방문 · 화면 ' + (r.views || 0) + '번 봄' + (v ? ' · 폰·태블릿 ' + Math.round((r.phone || 0) / v * 100) + '%' : '') + '</span></div>'
+        + (d > 1 ? '<div style="display:flex;align-items:flex-end;gap:' + (d > 30 ? 1 : 3) + 'px;height:64px;margin-top:18px;border-bottom:1px solid rgba(236,228,214,.18)">' + r.days.map(function (q) { return '<i title="' + q.d + ' · ' + q.n + '" style="flex:1;height:' + (q.n ? Math.max(3, q.n / big * 64) : 0) + 'px;background:#8a1520"></i>'; }).join('') + '</div><div style="display:flex;justify-content:space-between;margin-top:4px;font:12px ' + T + ';color:#8a7f78"><span>' + r.days[0].d + '</span><span>' + r.days[r.days.length - 1].d + '</span></div>' : '')
+        + rows('어디서 왔는지', r.src.map(function (q) { return { k: q.k || '직접 들어옴', n: q.n }; }), '아직 없어요')
+        + rows('많이 본 화면', r.pages.map(function (q) { return { k: q.t || NM[q.k] || q.k, n: q.n }; }), '아직 없어요');
+    }).catch(function (e) { B.innerHTML = '<p style="color:#d0534a">' + esc(says(e)) + '</p>'; });
+  }
+  D.onclick = function (e) { var b = e.target.closest('button'); if (b) draw(+b.getAttribute('data-d')); };
+  draw(7);
+}
+window.RQ_KEEP = { start: start, drafts: drafts, trash: trash, backup: backup, visits: visits };
 })();

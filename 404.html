@@ -6,6 +6,7 @@
 <script>
 /* ✠ RELIQUARY 개인홈 — 주소를 보고 알맞은 화면을 골라 Supabase 글로 채워요 (티스토리가 하던 일) */
 (function () {
+if (window.RQ_REF == null) { window.RQ_REF = document.referrer; window.RQ_Q = location.search; }   /* 방문 기록(rq-hit.js)용 */
 var SB = 'https://mqjkgnstfjcbtcjhuthh.supabase.co', KEY = 'sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2', BLOG = 'reliquary';
 var TITLE = 'Que le sang du Christ lave vos p&eacute;ch&eacute;s!';
 /* 카테고리 차례 (새 카테고리를 만들면 여기에 더해요) */
