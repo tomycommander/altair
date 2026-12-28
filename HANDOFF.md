@@ -234,3 +234,4 @@
 - 2026-12-27 글 "What's in my bag"(Notes en marge): 글 본문은 HTML 창 하나, 내용은 /bag.js (글자는 D 안 t·s·d) + img/bag-3.webp·bag-12.webp. 물건 글은 사용자가 준 그대로.
 - 2026-12-27 방문 기록: 남기는 쪽 rq-hit.js, 보는 쪽 내 글 → 방문 기록(rq-keep.js ④). Supabase rq_visits · rq_hit · rq_visit_stats (병원 블로그 visits · log_visit · visit_stats 와는 별개). IP·방문자 번호는 안 남김, 관리자로 로그인한 적 있는 기기(rq-me)는 안 셈, 90일 뒤 지움. 링크 끝 ?from=이름 으로 구분.
 - 2026-12-28 시리즈: 글쓰기 창에 시리즈 칸, 글 위 편 목록·글 끝 이전/다음 편, 묵주 목록 편 번호 (rq-series.js, index/404 의 serOf·serBoot → RQ_SER). 저장은 posts.tags 의 'series:이름|번호' (표·함수 추가 없음, tags 를 고칠 땐 이 값을 지우지 말 것). 새 글을 올린 뒤 보던 글이 다시 뜨던 것 고침(?rqp= 글을 먼저 띄움).
+- 2026-12-28 사용자 요청: 새 첫 화면 임시 사이트 `/new/` (기존 첫 화면·템플릿은 안 건드림, 어디에도 링크 안 됨, noindex, rq-gate.js 로 사이트 잠금은 따름). 십자가/총 누르면 도끼로 변하고 총이 조립돼 별+연기, 다시 누르면 되돌아감. 한 화면 고정(430×836을 화면에 맞춰 확대/축소). 맨 아래 플리: 원래 7곡, 성가대·곡 제목 누르면 목록이 아래에서 올라옴. 마음에 들면 이걸로 t-home 교체 예정.
