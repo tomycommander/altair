@@ -103,6 +103,8 @@ function fit(){const w=innerWidth,h=innerHeight,W=w/h>1.12,a=W?WW:430,b=W?WH:836
  const im=(b,i)=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>{F[i]=m;(m.decode?m.decode().catch(()=>{}):Promise.resolve()).then(()=>{if(i==last||Math.round(P*44)==i)last=-1;show(P);ok()})};m.onerror=no;m.src=b});
  const d0=draw;draw=p=>{d0(p);show(p)};show(P);
  im('a.webp',0).then(()=>im('z.webp',44)).catch(()=>{}).then(()=>fetch('m.bin')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(async b=>{const u=new DataView(b);let o=172;for(let i=0;i<43;i++){const l=u.getUint32(i*4,true),h=URL.createObjectURL(new Blob([b.slice(o,o+l)],{type:'image/webp'}));o+=l;await im(h,i+1);URL.revokeObjectURL(h)}window.R3=1}).catch(()=>{})}
+/* five paces 누르면 */
+document.querySelectorAll('.a').forEach(e=>{if(e.textContent.trim()==='five paces'&&!e.children.length){e.style.pointerEvents='auto';e.style.cursor='pointer';e.setAttribute('role','button');e.classList.add('fvb');e.addEventListener('click',()=>{if(window.RQFP)return RQFP.next();const s=document.createElement('script');s.src='fp.js?v=1';s.onload=()=>RQFP.next();document.body.appendChild(s)})}});
 /* 글: 누르면 고해·여백이 밑에 */
 {const W=document.querySelectorAll('.wb');[...PG.children].forEach(e=>{const l=parseFloat(e.style.left),t=parseFloat(e.style.top);if(e===art||e.closest('.wi,.pn,.ac')||!(l>=0&&l<112&&t>=140&&t<=580)||e.tagName=='CANVAS')return;e.classList.add('dn');if(t>=465)e.classList.add('d2')});
 W.forEach(e=>e.onclick=()=>{const o=document.body.classList.toggle('wo');W.forEach(x=>x.setAttribute('aria-expanded',o))})}
