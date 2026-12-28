@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_parent"><meta name=robots content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Les Amantes · 베일과 자수</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,500;1,400&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo&display=swap">
+<style>
+
+:root{color-scheme:dark;--ink:#1b1614;--paper:#ece4d6;--rose:#d9c6c1;--blood:#6e1414;--ivory:#efe8dc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d0b0b;color:var(--ivory);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{font:16px/1.5 "Nanum Myeongjo",serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.lv-load{padding:80px 0;text-align:center;font:italic 16px "Cormorant Garamond",serif;color:#8d817a}
+html.lv-only body>*:not(#liber):not(.lv-x):not(script):not(style){display:none!important}
+html body.emb-on #mEmb{pointer-events:none!important}
+html body.emb-on #mEmb .st{pointer-events:auto}
+html.lv-only #liber{visibility:visible!important;opacity:1!important;transition:none!important}
+</style>
+<style>
+.qbar,.qcap,.qframe,.qlink,#mEmb .st.qs{display:none!important}
+.bookLbl span{display:none!important}
+.bookLbl{position:fixed;left:0;top:0;z-index:5;padding:0;border:0;background:none;opacity:0;transition:opacity .6s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bookLbl span{position:absolute;right:30px;top:0;transform:translateY(-50%);display:flex;gap:6px;min-height:40px;align-items:center;white-space:nowrap;font:italic 500 15px "Cormorant Garamond",serif;color:rgba(236,228,214,.78);letter-spacing:.03em;text-shadow:0 0 8px #000,0 0 2px #000}
+.bookLbl span::after{content:"";width:18px;height:1px;background:rgba(176,42,42,.8)}
+#bookLbl.wide span{right:auto;left:30px;flex-direction:row-reverse}
+.bookLbl i{font:500 16px "EB Garamond",serif;color:#b02a2a;font-style:normal}
+body.lv-busy .bookLbl{opacity:0!important;pointer-events:none}
+
+#lvBook{position:fixed;inset:0;z-index:38;pointer-events:none;perspective:1500px;display:none}
+#lvBook.on{display:block}
+#lvBook .bk{position:absolute;left:50%;top:50%;width:min(62vw,300px);aspect-ratio:200/280;margin:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+#lvBook .pg{position:absolute;inset:2% 1% 2% 3%;background:repeating-linear-gradient(90deg,#efe9df 0 2px,#e2dacd 2px 3px);transform:translateZ(-6px);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#lvBook .pg::after{content:"";position:absolute;inset:0;background:#fff;transition:opacity .4s}
+#lvBook .bkb{position:absolute;inset:0;background:#2a0b0c;transform:translateZ(-12px);border-radius:2px 5px 5px 2px}
+#lvBook .cv{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.5,.05,.25,1)}
+#lvBook .cv>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px 5px 5px 2px}
+#lvBook .fr{background:radial-gradient(ellipse at 40% 30%,#4a1515,#1f0708 75%);box-shadow:inset 0 0 0 1px rgba(166,122,56,.5),inset 0 0 0 7px #2a0a0b,inset 0 0 0 8px rgba(166,122,56,.6),inset 6px 0 10px rgba(0,0,0,.6)}
+#lvBook .fr::before{content:"";position:absolute;left:50%;top:22%;width:5%;height:52%;margin-left:-2.5%;background:linear-gradient(90deg,#7a5a2a,#d8b46a,#7a5a2a)}
+#lvBook .fr::after{content:"";position:absolute;left:30%;top:36%;width:40%;height:3.6%;background:linear-gradient(#d8b46a,#7a5a2a)}
+#lvBook .fr i{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:italic 500 clamp(13px,3.6vw,17px) "Cormorant Garamond",serif;color:#c9a560;letter-spacing:.12em}
+#lvBook .ins{position:absolute;inset:0;transform:rotateY(180deg);background:#e9e1d4;box-shadow:inset -10px 0 20px rgba(0,0,0,.25)}
+#lvBook.open .cv{transform:rotateY(-168deg)}
+
+#liber{position:fixed;inset:0;z-index:40;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 0,#211a18,#0a0908 70%) fixed;padding:calc(56px + env(safe-area-inset-top)) 14px calc(60px + env(safe-area-inset-bottom));visibility:hidden;opacity:0;clip-path:inset(30% 30% 30% 30%);transition:clip-path .7s cubic-bezier(.6,.05,.3,1),opacity .5s,visibility 0s .7s}
+#liber.on{visibility:visible;opacity:1;clip-path:inset(0 0 0 0);transition:clip-path .7s cubic-bezier(.6,.05,.3,1),opacity .4s}
+.lv-x{position:fixed;z-index:41;top:calc(8px + env(safe-area-inset-top));right:8px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(10,9,8,.55);color:#e7ddd0;font:18px serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#liber.on~.lv-x,html.lv-open .lv-x{opacity:1;pointer-events:auto}
+/* 아이패드에서 닫기(✕)가 책 화면 밑에 깔려 안 보이던 것 — 맨 위 층으로 올리고, 책 안쪽 위에도 닫기를 하나 더 둬요 */
+.lv-x{z-index:2147483000!important;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.lv-x2{position:-webkit-sticky;position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;height:0;margin:0 -6px 0 0;overflow:visible}
+.lv-x2 button{margin-top:-46px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(10,9,8,.55);color:#e7ddd0;font:18px serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#lvBook .bk,#lvBook .cv,#liber{transition-duration:.01s!important}}
+</style>
+<style>#liber,.lv-x{transition:none!important}</style></head><body><div id="lvBook" style="display:none!important"><div class="bk"><canvas id="lvPx"></canvas></div></div>
+<script>window.RQ_MODE="liber"</script>
+<div id="liber" role="dialog" aria-modal="true" aria-label="Q's sekai">
+<div class="lv-x2"><button type="button" onclick="document.querySelector('.lv-x').click()" aria-label="닫기">✕</button></div>
+<div id="lvBody"><p class="lv-load">liber vitae …</p></div>
+</div>
+<button type="button" class="lv-x" onclick="closeLiber()" aria-label="닫기">✕</button>
+<script>
+(function(){const L=document.getElementById('liber'),B=document.getElementById('lvBook'),K=B.querySelector('.bk'),lbl=document.getElementById('bookLbl');let busy=false;
+/* 픽셀 책 — 낮은 해상도로 그려서 크게 키워요 (도트 느낌) */
+window.PixelBook=function(cv){
+const W=52,H=72,PAD=6,CW=W*2+PAD*2,CH=H+PAD*2+6;cv.width=CW;cv.height=CH;let x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+const C={ink:'#0c0607',lea0:'#2a0608',lea1:'#4a0b0f',lea2:'#6e1418',lea3:'#8e1f22',gold0:'#6b4a1c',gold1:'#b48a3c',gold2:'#e8c870',pg0:'#bfb29a',pg1:'#dcd2bd',pg2:'#f1eadb',line:'#9c8f7c',red:'#8e1b1b',end0:'#3a0a0d',end1:'#5a1418'};
+const px=(a,b,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,1,1)};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w|0,h|0)};
+const SX=PAD+W,SY=PAD+2;/* 책등 위치 */
+/* 가죽 무늬 (점묘) */
+function leather(x0,y0,w,h){rect(x0,y0,w,h,C.lea1);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=((i*7+j*13)^(i*j))%11;if(n===0)px(x0+i,y0+j,C.lea2);else if(n===5)px(x0+i,y0+j,C.lea0)}}
+/* 앞표지: 가죽, 금테, 십자가, 모서리 장식 */
+function frontCover(x0,y0,w,h){leather(x0,y0,w,h);
+rect(x0,y0,w,1,C.lea3);rect(x0,y0+h-1,w,1,C.ink);rect(x0+w-1,y0,1,h,C.ink);
+for(let i=3;i<w-3;i++){px(x0+i,y0+3,C.gold1);px(x0+i,y0+h-4,C.gold0)}for(let j=3;j<h-3;j++){px(x0+3,y0+j,C.gold1);px(x0+w-4,y0+j,C.gold0)}
+const cx=x0+(w>>1),cy=y0+(h*0.42|0);
+rect(cx-1,cy-14,3,30,C.gold1);rect(cx-9,cy-6,19,3,C.gold1);rect(cx,cy-14,1,30,C.gold2);rect(cx-9,cy-6,19,1,C.gold2);rect(cx+1,cy-13,1,29,C.gold0);
+[[x0+5,y0+5],[x0+w-8,y0+5],[x0+5,y0+h-8],[x0+w-8,y0+h-8]].forEach(([a,b])=>{rect(a,b,3,3,C.gold1);px(a+1,b+1,C.gold2)});
+/* 글씨 자리: liber vitae 를 도트 점선으로 */
+for(let i=0;i<w-16;i+=2)px(x0+8+i,y0+h-11,C.gold1);for(let i=0;i<w-24;i+=3)px(x0+12+i,y0+h-9,C.gold0);
+/* 걸쇠 */
+rect(x0+w-2,y0+(h>>1)-4,3,8,C.gold1);px(x0+w-1,y0+(h>>1)-2,C.gold2)}
+/* 속지 */
+function inner(x0,y0,w,h){rect(x0,y0,w,h,C.end0);for(let j=1;j<h-1;j+=3)for(let i=1;i<w-1;i+=3)px(x0+i+((j/3|0)%2),y0+j,C.end1);rect(x0,y0,w,1,C.ink)}
+/* 종이 한 장(글줄 있음) */
+function page(x0,y0,w,h,side,seed){rect(x0,y0,w,h,C.pg2);rect(x0,y0+h-1,w,1,C.pg0);if(side<0)rect(x0+w-2,y0,2,h,C.pg1);else rect(x0,y0,2,h,C.pg1);
+if(w<14)return;const m=6;px(x0+m,y0+6,C.red);rect(x0+m,y0+5,3,3,C.red);
+for(let j=11,k=seed;j<h-8;j+=3,k++){const len=w-2*m-((k*5)%9);if((k%7)===3)continue;for(let i=0;i<len;i++)if(((i+k)%9)!==0)px(x0+m+i,y0+j,C.line)}}
+/* 기울어진 판(책장·표지)을 세로줄로 그려요: 책등에서 a(0=오른쪽에 덮임, π=왼쪽으로 넘어감) */
+function leaf(a,draw,lift){const c=Math.cos(a),s=Math.sin(a),w=Math.round(Math.abs(c)*W);if(w<1)return;
+const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tx=tmp.getContext('2d');const save=x;x=tx;draw(c>=0);x=save;
+for(let i=0;i<w;i++){const u=c>=0?i/w:1-i/w,srcX=Math.min(W-1,Math.floor(u*W)),dx=c>=0?SX+i:SX-w+i,rise=Math.round(s*lift*(c>=0?u:1-u));
+x.drawImage(tmp,srcX,0,1,H,dx,SY-rise,1,H+rise*2);
+if(Math.abs(c)<.5){x.fillStyle='rgba(0,0,0,'+(0.35*(1-Math.abs(c)*2))+')';x.fillRect(dx,SY-rise,1,H+rise*2)}}}
+let P=0;
+function draw(p){P=p;x.clearRect(0,0,CW,CH);
+/* 그림자 */
+x.fillStyle='rgba(0,0,0,.45)';const sw=p>.02?W*2:W;rect(SX-(p>.02?W:0)+2,SY+H+2,sw,3,'rgba(0,0,0,.45)');
+/* 뒤표지 + 종이 뭉치 (오른쪽) */
+leather(SX,SY,W,H);rect(SX+W-1,SY,1,H,C.ink);
+const op=Math.min(1,p*1.6);
+if(p>0){/* 왼쪽 뒤판 (넘어간 표지 자리 아래) */
+rect(SX+1,SY+2,W-4,H-4,C.pg0);for(let j=0;j<3;j++)rect(SX+1,SY+2+j,W-4-j,1,C.pg1);
+page(SX+1,SY+2,W-5,H-5,1,3);
+}
+/* 표지 */
+const ca=Math.min(1,p/.55)*Math.PI;
+/* 넘어가는 종이 두 장 */
+leaf(ca,front=>{front?frontCover(0,0,W,H):inner(0,0,W,H)},7);
+if(p>.45){const qq=k=>Math.max(0,Math.min(1,(p-.45-k*.12)/.38));[0,1].forEach(k=>{const q=qq(k);if(q<=0)return;
+if(q>=1){if(k===0&&qq(1)>=1)return;rect(SX-W+3,SY+2,W-4,H-4,C.pg0);page(SX-W+4,SY+2,W-5,H-5,-1,11+k*3);return}
+leaf(q*Math.PI,f=>{f?page(0,2,W-4,H-5,1,7+k*5):page(4,2,W-4,H-5,-1,11+k*3)},5)})}
+/* 책등 */
+rect(SX-1,SY,2,H,C.ink);if(p<.05){rect(SX-3,SY,3,H,C.lea0);for(let j=6;j<H;j+=12)rect(SX-3,SY+j,3,2,C.gold0)}}
+draw(0);
+let raf=0;
+return {set:draw,anim(a,b,ms,done){cancelAnimationFrame(raf);const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;draw(a+(b-a)*e);if(k<1)raf=requestAnimationFrame(f);else done&&done()};raf=requestAnimationFrame(f)},get p(){return P}}};
+
+const PB=PixelBook(document.getElementById('lvPx'));
+const at=(x,y,s)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;
+function from(){const m=(lbl.style.transform||'').match(/[-\d.]+/g)||[innerWidth/2,innerHeight/2];return [m[0]-innerWidth/2,m[1]-innerHeight/2]}
+const OX=()=>K.getBoundingClientRect().width*.25;
+try{new MutationObserver(()=>{if(!L.classList.contains('on'))document.documentElement.classList.remove('lv-open')}).observe(L,{attributes:true,attributeFilter:['class']})}catch(e){}
+window.openLiber=function(){if(busy||L.classList.contains('on'))return;busy=true;window.__lvLoad&&window.__lvLoad();document.body.classList.add('lv-busy');
+const [x,y]=from();PB.set(0);K.style.transition='none';K.style.transform=at(x,y,.16);B.classList.add('on');window.__bookOut=true;K.offsetWidth;const ox=OX()/.16;
+K.style.transition='';requestAnimationFrame(()=>{K.style.transform=at(-OX(),0,1)});
+setTimeout(()=>{B.classList.add('open');K.style.transform=at(0,0,1);PB.anim(0,1,1000)},780);
+setTimeout(()=>{L.scrollTop=0;L.classList.add('on');document.documentElement.classList.add('lv-open');document.documentElement.style.overflow='hidden'},1900);
+setTimeout(()=>{B.classList.remove('on','open');busy=false},2550)};
+window.closeLiber=function(){if(busy||!L.classList.contains('on'))return;busy=true;
+B.classList.add('on','open');PB.set(1);K.style.transition='none';K.style.transform=at(0,0,1);K.offsetWidth;K.style.transition='';
+L.classList.remove('on');document.documentElement.style.overflow='';
+setTimeout(()=>{B.classList.remove('open');PB.anim(1,0,800);K.style.transform=at(-OX(),0,1)},450);
+setTimeout(()=>{const [x,y]=from();K.style.transform=at(x,y,.16)},1300);
+setTimeout(()=>{B.classList.remove('on');window.__bookOut=false;document.body.classList.remove('lv-busy');busy=false;if(location.hash){location.hash='';history.replaceState(null,'',location.pathname+location.search)}},2100)};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLiber()});
+/* 닫기(✕)가 안 먹는 일 막기: 뒤로 가기로 돌아왔을 때 멈춘 상태를 풀고, 그래도 안 닫히면 바로 닫아요 */
+addEventListener('pageshow',e=>{if(e.persisted){busy=false;document.body.classList.remove('lv-busy');try{sessionStorage.removeItem('rq-back-liber')}catch(_){}}});
+{const xb=document.querySelector('.lv-x');if(xb)xb.addEventListener('click',()=>{setTimeout(()=>{if(L.classList.contains('on')){busy=false;closeLiber();setTimeout(()=>{if(L.classList.contains('on')){L.classList.remove('on');B.classList.remove('on','open');document.body.classList.remove('lv-busy');document.documentElement.style.overflow='';busy=false}},400)}},350)})}
+/* /16 글을 그대로 불러와 책 안에 넣어요 (티스토리 글 제목은 안 보여요) */
+const LB=document.getElementById('lvBody');let lvDone=false;
+function rqWrapQs(root){if(!root||root.querySelector('.qsw'))return;const s=root.querySelector('.qs-site');if(!s)return;const d=s.ownerDocument,w=d.createElement('div');w.className='qsw';s.parentNode.insertBefore(w,s);let n=s;while(n){const nx=n.nextSibling;w.appendChild(n);if(n.nodeType===1&&n.classList.contains('qs-stack'))break;n=nx}}
+function qsLinks(r){if(!r)return;r.querySelectorAll('a[href*="teapotchat.com/character/HUX5NZLN0HZf5Gu8tFaC"]').forEach(a=>{a.setAttribute('href','/aftermess-3.html?v=3');a.target='_top';a.removeAttribute('rel')});
+const s12=r.querySelector('#qs-12');if(s12&&!s12.querySelector('.qs-chat')){const ls=s12.querySelectorAll('.qs-link');const box=ls.length?ls[ls.length-1].parentNode:s12;const h=document.createElement('div');h.className='qs-link-h';h.textContent='채팅';const a=document.createElement('a');a.className='qs-link qs-chat';a.href='/aftermess-12.html?v=3';a.target='_top';a.innerHTML='<span class="qs-lav"><span class="qs-im qs-12-profile"></span></span><span class="qs-lt"><small>CHANNEL 12 · 무전 연결</small><b>채팅 시작하기</b><em>“아, 알테어… 들리시나요.”</em></span><span class="qs-arr">→</span>';box.appendChild(h);box.appendChild(a)}
+r.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)==='/'){a.target='_top';a.removeAttribute('rel');if(/^\/(aftermess|intercept)/.test(h)&&!a.__rqb){a.__rqb=1;a.addEventListener('click',()=>{try{sessionStorage.setItem('rq-back-liber',String(Date.now()))}catch(e){}})}if(!a.__rqg){a.__rqg=1;a.addEventListener('click',e=>{const G=(function(){let w=window;try{while(w.parent&&w.parent!==w){w=w.parent;if(w.__rqGo)return w.__rqGo}}catch(_){}return null})();if(G&&!e.defaultPrevented){e.preventDefault();G(a.href)}})}}})}
+function qsWrap(d){if(d.querySelector('.qsw'))return;const s=d.querySelector('.qs-site');if(!s)return;const w=d.createElement('div');w.className='qsw';s.parentNode.insertBefore(w,s);let n=s;while(n){const nx=n.nextSibling;w.appendChild(n);if(n.nodeType===1&&n.classList.contains('qs-stack'))break;n=nx}}
+function fillPost(html){const doc=new DOMParser().parseFromString(html,'text/html');qsWrap(doc);rqWrapQs(doc.querySelector('.article-content')||doc.body);const q=doc.querySelector('.article-content .qsw')||doc.querySelector('.qsw');if(!q)return false;const ac=q.closest('.article-content')||q.parentNode||doc.body;
+const box=document.createElement('div');{const l=document.createElement('link');l.rel='stylesheet';l.href='/qs.css';box.appendChild(l)}ac.querySelectorAll('style').forEach(st=>box.appendChild(st.cloneNode(true)));box.appendChild(q.cloneNode(true));
+LB.innerHTML='';LB.appendChild(box);LB.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'){a.target='_blank';a.rel='noopener'}});qsLinks(LB);lvDone=true;return true}
+/* 버전 81: 책이 빈 채로 멈추지 않게 — 못 불러오면 이유와 '글 바로 열기'를 보여 주고, 책을 다시 열면 다시 불러와요 */
+let lvBusy=false;
+window.__lvLoad=function(){if(lvDone||lvBusy)return;let pre='';try{pre=parent.__RQ_POST||''}catch(e){}if(pre&&fillPost(pre))return;
+lvBusy=true;LB.innerHTML='<p class="lv-load">liber vitae …</p>';
+const fail=why=>{if(lvDone)return;lvBusy=false;LB.innerHTML='<p class="lv-load">'+why+'<br><a href="/16" target="_top" style="display:inline-block;margin-top:18px;padding:10px 18px;border:1px solid rgba(236,228,214,.45);color:#ece4d6;font-style:italic;text-decoration:none">글 바로 열기 →</a></p>'};
+const tm=setTimeout(()=>fail('글을 불러오는 데 너무 오래 걸려요'),12000);
+((()=>{try{return parent.RQ_LIBER}catch(e){return null}})()?parent.RQ_LIBER():fetch('/16?rq='+Date.now(),{credentials:'same-origin',cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}))
+.then(h=>{clearTimeout(tm);lvBusy=false;if(!fillPost(h))fail('프로필 글(/16)에서 내용을 찾지 못했어요<br>글이 비공개·보호글로 바뀌었는지 확인해 주세요')})
+.catch(e=>{clearTimeout(tm);fail('글을 불러오지 못했어요 ('+(e&&e.message||e)+')')})};
+if(window.RQ_MODE==='liber'){document.documentElement.classList.add('lv-only');__lvLoad();L.scrollTop=0;L.classList.add('on');
+window.closeLiber=function(){try{if(parent.RQ_BOOK){parent.RQ_BOOK(0);return}}catch(e){}location.href='/'}}
+else{setTimeout(()=>window.__lvLoad(),2500);function rqBackFresh(){try{const v=+sessionStorage.getItem('rq-back-liber')||0;return v&&Date.now()-v<1800000}catch(e){return false}}if(rqBackFresh()){try{sessionStorage.removeItem('rq-back-liber')}catch(e){}setTimeout(()=>{try{openLiber()}catch(e){}},700)}}
+/* 글 안 메뉴(3 × 12 / 3 / 12)는 원래대로 작동하고, 누르면 사이트 맨 위로 */
+L.addEventListener('click',e=>{const a=e.target.closest('a[href^="#qs-"]');if(!a)return;e.preventDefault();location.hash=a.getAttribute('href');L.scrollTop=0});
+})();
+</script>
+</body></html>
