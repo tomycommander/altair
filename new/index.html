@@ -76,8 +76,8 @@ addEventListener('click',e=>{if(document.querySelector('.pn.on')&&!e.target.clos
 ui();
 /* 가로 화면(패드 가로·컴퓨터) 배치: 같은 글과 그림을 덩어리째 옮겨요 */
 const WW=1300,WH=880,GR=[ // 이름, 원래 자리 상자[x0,y0,x1,y1], 새 자리[x,y], 크기
- ['title',[0,0,226,82],[34,14],1.75],['name',[240,0,430,74],[968,24],1.62],['left',[0,84,212,446],[34,176],1.36],['five',[0,448,170,530],[26,690],1.75],
- ['quote',[226,74,430,304],[905,152],1.55],['hand',[196,566,290,606],[520,672],1.35],['menu',[226,598,430,714],[905,532],1.55],['agap',[0,630,234,712],[905,728],1.5]];
+ ['title',[0,0,226,82],[26,2],2.35],['name',[240,0,430,74],[852,4],2.2],['conf',[0,84,212,142],[30,196],1.5],['mid',[0,143,212,260],[30,296],1.42],['marg',[0,261,212,312],[286,196],1.5],['grec',[0,313,212,446],[286,286],1.42],
+ ['five',[0,448,170,530],[-64,468],[5.75,3.6]],['quote',[226,74,430,304],[966,172],1.5],['hand',[196,566,290,606],[628,770],1.55],['menu',[226,598,430,714],[966,534],1.4],['agap',[0,630,234,712],[26,752],1.52]];
 const art=$('X').closest('svg').parentNode,WR={};
 (function(){const pg=$('PG'),sv=pg.querySelector('svg.a'),ps=[...sv.querySelectorAll('path')];
  ps.forEach(p=>{const s=sv.cloneNode(false);const b=p.getBBox();s.dataset.c=(b.x+b.width/2)+','+(b.y+b.height/2);s.appendChild(p);pg.insertBefore(s,sv)});sv.remove();
@@ -89,10 +89,10 @@ const art=$('X').closest('svg').parentNode,WR={};
  pg.appendChild($('SM'))})();
 function fit(){const w=innerWidth,h=innerHeight,W=w/h>1.12,a=W?WW:430,b=W?WH:836,s=Math.min(w/a,h/b),pg=$('PG'),t=(d,x,y,k)=>d.style.transform=W?`translate(${x}px,${y}px) scale(${k})`:'';
  pg.style.width=a+'px';pg.style.height=b+'px';pg.style.transform=`translate(${(w-a*s)/2}px,${(h-b*s)/2}px) scale(${s})`;document.body.classList.toggle('wide',W);
- for(const g of GR)t(WR[g[0]],g[2][0]-g[1][0]*g[3],g[2][1]-g[1][1]*g[3],g[3]);
- const K=1.1,X=350,Y=-122;art.style.transform=W?`translate(${X}px,${Y}px) scale(${K})`:'translate(62px,13px) scale(.8)';
+ for(const g of GR){const k=[].concat(g[3]),u=k[0],v=k[1]||u;t(WR[g[0]],g[2][0]-g[1][0]*u,g[2][1]-g[1][1]*v,u+','+v)};
+ const K=1.25,X=408,Y=-138;art.style.transform=W?`translate(${X}px,${Y}px) scale(${K})`:'translate(62px,13px) scale(.8)';
  const q=K/.8,ox=X-62*q,oy=Y-13*q;for(const e of[$('i_ring'),$('SM')]){e.style.transformOrigin=`${-e.offsetLeft}px ${-e.offsetTop}px`;t(e,ox,oy,q)}
- for(const n of['pl','bar','homer'])t(WR[n],418,-138,1.2)}
+ for(const n of['pl','bar','homer'])t(WR[n],756,-132,1.2)}
 fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 
 </script></body></html>
