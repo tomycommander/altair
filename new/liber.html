@@ -60,10 +60,10 @@ body.lv-busy .bookLbl{opacity:0!important;pointer-events:none}
 <style>#liber,.lv-x{transition:none!important}html.lv-only #liber{clip-path:none!important}html.lv-only .lv-x{opacity:1!important;pointer-events:auto!important}</style></head><body><div id="lvBook" style="display:none!important"><div class="bk"><canvas id="lvPx"></canvas></div></div>
 <script>window.RQ_MODE="liber"</script>
 <div id="liber" role="dialog" aria-modal="true" aria-label="Q's sekai">
-<div class="lv-x2"><button type="button" onclick="document.querySelector('.lv-x').click()" aria-label="닫기">✕</button></div>
+<div class="lv-x2"><button type="button" onclick="document.querySelector('.lv-x').click()" aria-label="닫기"><svg viewBox="0 0 16 24" width="14" height="21" fill="currentColor" aria-hidden="true" style="display:block;margin:auto;pointer-events:none"><path d="M6.300 0h3.400L8.800 6.300 16 5.500v3.400L8.800 8.100 9.900 24H6.100L7.200 8.100 0 8.900V5.500L7.200 6.300z"/></svg></button></div>
 <div id="lvBody"><p class="lv-load">liber vitae …</p></div>
 </div>
-<button type="button" class="lv-x" onclick="closeLiber()" aria-label="닫기">✕</button>
+<button type="button" class="lv-x" onclick="closeLiber()" aria-label="닫기"><svg viewBox="0 0 16 24" width="14" height="21" fill="currentColor" aria-hidden="true" style="display:block;margin:auto;pointer-events:none"><path d="M6.300 0h3.400L8.800 6.300 16 5.500v3.400L8.800 8.100 9.900 24H6.100L7.200 8.100 0 8.900V5.500L7.200 6.300z"/></svg></button>
 <script>
 (function(){const L=document.getElementById('liber'),B=document.getElementById('lvBook'),K=B.querySelector('.bk'),lbl=document.getElementById('bookLbl');let busy=false;
 /* 픽셀 책 — 낮은 해상도로 그려서 크게 키워요 (도트 느낌) */
