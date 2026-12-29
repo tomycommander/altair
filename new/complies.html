@@ -555,7 +555,7 @@ if(MLP){MLP.frequency.cancelScheduledValues(t);MLP.frequency.setTargetAtTime(420
 function thump(t,a){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(38,t+.18);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(BUS);o.start(t);o.stop(t+.35)}
 function gasp(t,a,d){const src=AC.createBufferSource();src.buffer=NB;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(3200,t);bp.frequency.linearRampToValueAtTime(5600,t+d);bp.Q.value=1.6;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+d*.25);g.gain.linearRampToValueAtTime(0,t+d);src.connect(bp);bp.connect(g);g.connect(BUS);src.start(t,Math.random());src.stop(t+d+.05)}
 function ring(t,d){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=3520;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.4);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.1)}
-function finale(){if(ended)return;ended=true;FXT=0;const E2=document.getElementById('end');document.getElementById('near').classList.remove('on');
+function finale(){if(ended)return;ended=true;if(parent!==window)parent.postMessage({rq:'maus-fin'},location.origin);FXT=0;const E2=document.getElementById('end');document.getElementById('near').classList.remove('on');
 ['joy','hint','cap','mark'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'});
 if(AC){const t=AC.currentTime;gasp(t,.06,.5);
 let tt=t+.5,gap=.62;for(let k=0;k<16;k++){thump(tt,.9);thump(tt+.14,.55);tt+=gap;gap=Math.max(.19,gap*.86)}
