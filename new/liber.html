@@ -57,7 +57,7 @@ body.lv-busy .bookLbl{opacity:0!important;pointer-events:none}
 .lv-x2 button{margin-top:-46px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(10,9,8,.55);color:#e7ddd0;font:18px serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#lvBook .bk,#lvBook .cv,#liber{transition-duration:.01s!important}}
 </style>
-<style>#liber,.lv-x{transition:none!important}</style></head><body><div id="lvBook" style="display:none!important"><div class="bk"><canvas id="lvPx"></canvas></div></div>
+<style>#liber,.lv-x{transition:none!important}html.lv-only #liber{clip-path:none!important}html.lv-only .lv-x{opacity:1!important;pointer-events:auto!important}</style></head><body><div id="lvBook" style="display:none!important"><div class="bk"><canvas id="lvPx"></canvas></div></div>
 <script>window.RQ_MODE="liber"</script>
 <div id="liber" role="dialog" aria-modal="true" aria-label="Q's sekai">
 <div class="lv-x2"><button type="button" onclick="document.querySelector('.lv-x').click()" aria-label="닫기">✕</button></div>
