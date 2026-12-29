@@ -6,7 +6,7 @@ var F = { '312': "<div class=\"k3-panel\"><\/div><div class=\"k3-grain\"><\/div>
 function light(c) { var m = String(c).match(/[\d.]+/g); return !m || (m[0] * .299 + m[1] * .587 + m[2] * .114) > 170; }
 function go() {
   var m = document.querySelector('.article .article-content [data-rq-skin]'), c = m && m.closest('.article-content'), k = m && m.getAttribute('data-rq-skin'); if (!m || !F[k] || c.querySelector('.sk' + k)) return;
-  ['/rq-skin' + k + '.css?v=1', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+  ['/rq-skin' + k + '.css?v=2', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
   var w = document.createElement('div'), f = document.createElement('div'), b = document.createElement('div'); w.className = 'sk' + k; f.className = 'w' + k; f.setAttribute('aria-hidden', 'true'); f.innerHTML = F[k]; b.className = 'sk' + k + '-b';
   while (c.firstChild) b.appendChild(c.firstChild); w.appendChild(f); w.appendChild(b); c.appendChild(w);
   /* 책장에서 쓰던 "구절 …." "시 …." 줄도 그대로 */
