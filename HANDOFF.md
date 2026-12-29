@@ -253,3 +253,4 @@
 - 2026-12-29: /new/ 첫 화면 3·12 → 인물 파일 f3.html·f12.html (cf.py 가 aftermess-3·12 에서 캐릭터 탭 + 맨 아래 Secret 만 남겨 만듦, 그림은 new/cf/). WORLD·W.W·코멘트·테스트 모델·대화시작은 숨김. aftermess-*.html 을 고치면 build.py 다시 돌리기. 책(liber.html)은 罪→무전→'3 × 12 페이지로'.
 - 2026-12-29: /new/ f3·f12 Personnel 밑 바코드 뺌(사용자 요청), Secret 간격 맞춤 (cf.py).
 - 2026-12-29: /new/ f3 Personnel 의 12번 실루엣을 원본 그림에서 다시 땀 (cf/s12-*.webp). aftermess-3.html 원본 채팅 화면은 예전 그림 그대로.
+- 2026-12-29: /new/ f12 Personnel 의 12번 칸을 f3 의 03번 칸과 같은 톤·형식으로 (grade.py → k12_on/off.png). 안 눌렀을 때 = 3 페이지에 있는 12 증사(얼굴은 그림자), 눌렀을 때 = V 사진 회색톤, 글자는 Female / 163cm · FRA / Pointman.
