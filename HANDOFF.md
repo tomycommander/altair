@@ -252,3 +252,4 @@
 - 2026-12-29: /new/ 첫 화면 3·12 → 채팅 대신 책(liber.html)의 #qs-3·#qs-12 페이지가 먹물 번지듯 열림(채팅은 책 페이지 안 '채팅 시작하기'로). 罪 → 둘의 무전(intercept.html)이 획 속에서 열림, '3 × 12 페이지로'는 책의 둘 페이지. 책을 닫았다 다시 열면 깨지던 것 고침(lib.py).
 - 2026-12-29: /new/ 첫 화면 3·12 → 인물 파일 f3.html·f12.html (cf.py 가 aftermess-3·12 에서 캐릭터 탭 + 맨 아래 Secret 만 남겨 만듦, 그림은 new/cf/). WORLD·W.W·코멘트·테스트 모델·대화시작은 숨김. aftermess-*.html 을 고치면 build.py 다시 돌리기. 책(liber.html)은 罪→무전→'3 × 12 페이지로'.
 - 2026-12-29: /new/ f3·f12 Personnel 밑 바코드 뺌(사용자 요청), Secret 간격 맞춤 (cf.py).
+- 2026-12-29: /new/ f3 Personnel 의 12번 실루엣을 원본 그림에서 다시 땀 (cf/s12-*.webp). aftermess-3.html 원본 채팅 화면은 예전 그림 그대로.
