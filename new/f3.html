@@ -2159,8 +2159,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 all();new MutationObserver(function(){all()}).observe(document.getElementById('site'),{childList:true,subtree:true});
 })();
 </script>
-<style>#site>.ph,.guide>.g-title,#gtabs,#chatBtn,#p-world,#p-ww,#ctabs,.chtools,#p-other>.card>*:not(.os-s1):not(.foot){display:none!important}
-#p-char,#p-other{display:block!important;animation:none!important;margin:0 auto!important}#p-char .char{margin-bottom:0!important}#p-other>.card{margin-top:0!important}
+<style>#p-char .foot,#site>.ph,.guide>.g-title,#gtabs,#chatBtn,#p-world,#p-ww,#ctabs,.chtools,#p-other>.card>*:not(.os-s1):not(.foot){display:none!important}
+#p-char,#p-other{display:block!important;animation:none!important;margin:0 auto!important}#p-char .char{margin-bottom:0!important;padding-bottom:136px!important}@media(max-width:760px){#p-char .char{padding-bottom:84px!important}}#p-other>.card>.os-s1{margin-top:0!important;padding-top:0!important}#p-other>.card>.os-s1>.xs-h{margin-top:0!important;padding-top:0!important}#p-other>.card{margin-top:0!important}
 .guide{margin-top:calc(54px + env(safe-area-inset-top))!important}body{padding-bottom:calc(40px + env(safe-area-inset-bottom))!important}
 #cfX{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,10,11,.6);color:#e8e6e3;font:300 19px/44px sans-serif;padding:0;z-index:2147483000;cursor:pointer;-webkit-appearance:none}</style><button type="button" id="cfX" aria-label="닫기" onclick="if(parent!==window&&parent.RQ_BOOK)parent.RQ_BOOK(0);else location.href='./'">✕</button>
 <script>/*처음 열면 WORLD 먼저, Secret 닫힘*/(function(){function go(){var gs=document.querySelectorAll('#gtabs .gt');if(!gs.length)return;
