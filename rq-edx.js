@@ -78,6 +78,14 @@ var CSS = [
 '.rqx-gs{margin:0 0 4px}.rqx-g{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(236,228,214,.08)}.rqx-g:last-child{border-bottom:0}.rqx-g .gl{flex:none;width:26px;line-height:32px;font:12px/32px "Nanum Myeongjo",serif;color:#b8483f}.rqx-g .rqx-tb{flex:1;min-width:0;margin:0!important}',
 '@media (max-width:700px){.rqx-dock{padding-left:14px;padding-right:14px;margin-left:-18px;margin-right:-18px}.rqx-dock .rqa-tb,.rqx-dock .rqx-tb{gap:4px}.rqx-dock .rqa-tb button,.rqx-dock .rqx-tb button{min-width:0;height:32px;padding:0 8px;font-size:12.5px}}',   /* 폰: 단추가 다 보이게 여러 줄로 (옆으로 밀지 않아도 돼요) */
 '@media (pointer:coarse){.rqa-ed{font-size:16px!important}.rqa-hbb textarea{font-size:16px!important}}',
+/* 스킨 고르기 창 */
+'.rqx-skv{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));box-sizing:border-box}',
+'.rqx-skv .bx{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:440px;max-height:100%;background:var(--pap,#f7f7f5);color:var(--ink,#111);font-family:var(--kr,"Nanum Myeongjo",serif)}',
+'.rqx-skv button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}.rqx-skv .skh{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 18px}.rqx-skv .skh b{font-size:18px}.rqx-skv .skh .no{padding:10px;font-size:14px}',
+'.rqx-skv .gd{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:6px 18px 14px}',
+'.rqx-skv .it{display:block;text-align:center}.rqx-skv .it img{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:540/657;border:1px solid color-mix(in srgb,var(--ink,#111) 30%,transparent)}.rqx-skv .it span{display:block;margin-top:7px;font-size:14px;line-height:1.35}.rqx-skv .it.on img{border-color:var(--ink,#111);outline:2.5px solid var(--ink,#111)}.rqx-skv .it.on span{font-weight:700}.rqx-skv button:focus-visible{outline:2px solid var(--ink,#111);outline-offset:-2px}',
+'.rqx-skv .ok{flex:none;display:block;margin:0 18px 18px;height:48px;line-height:48px;text-align:center;font-size:16px;font-weight:700;background:var(--ink,#111);color:var(--pap,#f7f7f5)}',
+'@media (min-width:760px){.rqx-skv .bx{max-width:820px}.rqx-skv .gd{grid-template-columns:repeat(4,1fr)}}',
 /* HTML 칸 자리 옮기기 */
 '.rqa-ed .rq-html.rqx-moving{outline:2px solid #d0303a;outline-offset:3px}',
 '.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid #8a1520;background:#140406;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif}',
@@ -125,7 +133,7 @@ window.RQ_EDX = function (o, ed) {
   /* ---------- 도구줄 묶어서 화면 위에 붙이기 + 올리기·임시저장·꾸미기 접기 ---------- */
   var dock = D.createElement('div'); dock.className = 'rqx-dock'; $('.rqa-tb').before(dock);
   var act = D.createElement('div'); act.className = 'rqx-act';
-  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="글 스킨 고르기: 책장 · 3 ✠ 12 · 3 ✠ 12 레이스 · 없음">스킨: 📖 책장</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
+  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="글 스킨 고르기">스킨: 📖 책장</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
   dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act);
   /* ---------- 떠 있는 작은 단추: 누르면 도구줄을 지금 보이는 화면 맨 위로 불러와요 (원래 자리 도구줄은 그대로) ---------- */
   (function () {
@@ -155,11 +163,26 @@ window.RQ_EDX = function (o, ed) {
   act.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 도구 펼치기' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
     if (b.classList.contains('cl')) { if ((ed.textContent.trim() || (ttl && ttl.value.trim())) && !confirm('쓰던 글 창을 닫을까요?\n쓰던 글은 이 기기에 남아서 다시 열면 이어 쓸 수 있어요.')) return; var xb = o.querySelector('.rqa-x'); xb && xb.click(); return; }
-    if (b.classList.contains('sk')) {   /* 책장 → 3 ✠ 12 → 없음 → 책장 */
-      var mkk = ed.querySelector('[data-rq-noskin]'); if (mkk && !mkk.hasAttribute('data-rq-skin')) mkk.remove(); else if (mkk && mkk.getAttribute('data-rq-skin') === '312') mkk.setAttribute('data-rq-skin', '312l'); else if (mkk) mkk.removeAttribute('data-rq-skin'); else { var z = D.createElement('span'); z.setAttribute('data-rq-noskin', '1'); z.setAttribute('data-rq-skin', '312'); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); } skLab(); return; }
+    if (b.classList.contains('sk')) { skOpen(); return; }
     if (b.classList.contains('dr2')) { var d0 = $('.rqa-btn.dr'); d0 && d0.click(); return; }
     if (b.classList.contains('up')) { var g = $('.rqa-btn.go'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); } } });
   /* 글 스킨(성경 책장) 켜고 끄기 — 끄면 글 맨 앞에 보이지 않는 표시를 넣어 두고, 글 화면이 그걸 보고 꾸밈을 안 씌워요 */
+  /* 스킨 고르기 창: 그림(sk/이름.webp = 실제 글 화면을 찍은 것)을 보고 고름. 새 스킨은 SKS 에 한 줄 + 그림 한 장 */
+  var SKS = [['livre', '책장'], ['312', '3 ✠ 12'], ['312l', '3 ✠ 12 레이스'], ['none', '없음']];
+  function skNow() { var m = ed.querySelector('[data-rq-noskin]'); return !m ? 'livre' : m.getAttribute('data-rq-skin') || 'none'; }
+  function skSet(v) {
+    [].slice.call(ed.querySelectorAll('[data-rq-noskin]')).forEach(function (m) { m.remove(); });
+    if (v !== 'livre') { var z = D.createElement('span'); z.setAttribute('data-rq-noskin', '1'); if (v !== 'none') z.setAttribute('data-rq-skin', v); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); }
+    skLab(); ed.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function skOpen() {
+    closePop(); if (D.activeElement && D.activeElement.blur) D.activeElement.blur();
+    var v = skNow(), w = D.createElement('div'); w.className = 'rqx-skv'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '스킨 고르기');
+    w.innerHTML = '<div class="bx"><div class="skh"><b>스킨</b><button type="button" class="no">취소</button></div><div class="gd">' + SKS.map(function (k) { return '<button type="button" class="it" data-k="' + k[0] + '"><img src="/sk/' + k[0] + '.webp?v=1" alt="" width="540" height="657"><span>' + k[1] + '</span></button>'; }).join('') + '</div><button type="button" class="ok">이걸로 하기</button></div>';
+    function mark() { [].forEach.call(w.querySelectorAll('.it'), function (b) { var y = b.dataset.k === v; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); }); }
+    w.addEventListener('click', function (e) { var b = e.target.closest('.it'); if (b) { v = b.dataset.k; mark(); return; } if (e.target.closest('.ok')) { if (v !== skNow()) skSet(v); w.remove(); return; } if (e.target === w || e.target.closest('.no')) w.remove(); });
+    mark(); o.appendChild(w);
+  }
   function skLab() { var m = ed.querySelector('[data-rq-noskin]'), k = act.querySelector('.sk'), t = m && m.hasAttribute('data-rq-skin'); if (k) { k.textContent = t ? (m.getAttribute('data-rq-skin') === '312l' ? '스킨: 3 ✠ 12 레이스' : '스킨: 3 ✠ 12') : m ? '스킨: 없음' : '스킨: 📖 책장'; k.style.opacity = m && !t ? '.55' : '1'; } }
   skLab(); try { new MutationObserver(skLab).observe(ed, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-rq-skin', 'data-rq-noskin'] }); } catch (e) {}
   /* 원래 단추(B·I·빨강…)도 폰에서 누를 때 고른 글자가 풀리지 않게 */
