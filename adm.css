@@ -1,5 +1,5 @@
 /* 관리자 창 */
-.rqa-ov.pa{background:#f3f3f1 url(/new/paper.webp) 0 0/150px!important;color:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:15px/1.6 var(--kr)!important}html.night .rqa-ov.pa{background:#0b0b0d!important}
+.rqa-ov.pa{background:#f3f3f1 url(/paper.webp) 0 0/150px!important;color:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:15px/1.6 var(--kr)!important}html.night .rqa-ov.pa{background:#0b0b0d!important}
 .pa *{letter-spacing:inherit}.pa .rqa-box{max-width:640px;padding:calc(34px + env(safe-area-inset-top)) 24px calc(70px + env(safe-area-inset-bottom))}
 .pa .ah{margin:0 0 26px}.pa .rqa-t1{display:table;margin:0;font:min(47px,10.6vw)/1.12 IS,GD;letter-spacing:-.045em;white-space:nowrap;border-bottom:2.4px solid;padding-bottom:7px}.pa .rqa-t1 i{font:italic .9em/1 BI}.pa .rqa-c{display:inline-block;background:var(--ink);color:var(--pap);font:600 11px/1 "Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;padding:5.5px 6px 3.5px;letter-spacing:.02em}
 .pa .rqa-x{position:absolute!important;border:0!important;background:none!important;color:var(--ink)!important;width:46px!important;height:46px!important;padding:12px 15px!important;right:calc(9px + env(safe-area-inset-right))!important;top:calc(12px + env(safe-area-inset-top))!important}.pa .rqa-x svg{display:block;width:16px;height:24px}
@@ -47,3 +47,6 @@ html #rqaDoor{display:none!important}
 .pa.aw .at input.t:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]){height:52px!important;font:700 22px var(--kr)!important;letter-spacing:-.045em!important;border-bottom:1.6px solid var(--ink)!important}
 @media (min-aspect-ratio:112/100) and (min-width:760px){.pa.aw .at input.t:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]){height:62px!important;font-size:30px!important}}
 .aw .as>.pw:not([style*=none]){display:contents!important}.aw .rqa-msg{margin:0 0 8px!important;min-height:0!important;font-weight:700!important}.aw .rqa-msg:empty{display:none}
+
+/* 발췌와 주고받는 창 */
+#rqRecv.rqa-ov p,#rqRecv.rqa-ov p b,#rqPick.rqa-ov p{color:var(--ink)!important}#rqRecv.rqa-ov p{border-color:color-mix(in srgb,var(--ink) 30%,transparent)!important}

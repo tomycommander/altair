@@ -102,6 +102,6 @@ function go() {
 window.RQ_SEND = { start: start, link: link, convert: convert };
 if (window.top !== window) return;
 if (/^#rqpick$/.test(location.hash)) { try { sessionStorage.setItem(FK, '1'); history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
-else if (want() && !/^\/category/.test(location.pathname)) done();
+else if (want() && !/^\/(category|p\.html)/.test(location.pathname)) done();
 if (want()) { if (document.readyState === 'complete') setTimeout(go, 200); else window.addEventListener('load', function () { setTimeout(go, 200); }); }
 })();

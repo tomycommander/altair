@@ -22,6 +22,7 @@ try {
   var W = window, S = sessionStorage; try { while (W.parent !== W && W.parent.document) W = W.parent; } catch (e) {}
   var p = location.pathname.replace(/\/+$/, '') || '/', first = !S.getItem('rq-in'), seen = {}, now = Date.now();
   p = /^\/\d+$/.test(p) ? p : p.indexOf('/category') === 0 ? '/category' : p.slice(0, 60);
+  if (window.RQ_PATH) p = String(window.RQ_PATH).slice(0, 60);   /* 안쪽 화면(p.html)이 알려 준 이름 */
   try { seen = JSON.parse(S.getItem('rq-seen') || '{}'); } catch (e) {}
   if (now - (seen[p] || 0) < 18e5) return; seen[p] = now; S.setItem('rq-seen', JSON.stringify(seen)); S.setItem('rq-in', '1');   /* 같은 화면은 30분에 한 번만 */
   var ref = W.RQ_REF != null ? W.RQ_REF : W.document.referrer;

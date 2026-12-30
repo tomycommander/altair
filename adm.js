@@ -468,6 +468,6 @@ function dress(o){var B=o.querySelector('.rqa-box');if(!B||o.__d)return;o.__d=1;
  if(wr){var T=el('div','at'),S=el('div','as'),D=el('div','ab'),n=hd.nextSibling,m='t';while(n){var z=n.nextSibling;if(n.nodeType===1){if(m==='t'&&n.tagName==='DIV')m='s';if(m==='s'&&n.tagName==='LABEL'&&n.textContent.trim()==='본문')m='b';(m==='t'?T:m==='s'?S:D).appendChild(n)}n=z}
   T.querySelector('input').placeholder='제목';B.append(T,S,D);var mg=D.querySelector('.rqa-msg');if(mg)D.prepend(mg);var pa=S.querySelector('.pa');if(pa)pa.parentNode.classList.add('dt_');S.querySelectorAll(':scope>label').forEach(function(l){if(/^예약/.test(l.textContent))l.firstChild.nodeValue='예약'});var g=B.querySelector('.go');if(g)g.textContent='올리기';dock(o,D)}
  else if(!li){B.querySelectorAll('.rqa-mail label').forEach(function(l){l.textContent=l.textContent==='email'?'이메일':'비밀번호'});var q=B.querySelector('.rqa-mail .go');if(q)q.textContent='들어가기'}
- else if(li){var r=B.querySelector('.rqa-row'),nw=r.querySelector('.nw,.nn');hd.after(r);if(nw)nw.textContent=nw.textContent.replace(/^✎\s*/,'')}}
+ else if(li){var r=B.querySelector('.rqa-row');if(!r)return;var nw=r.querySelector('.nw,.nn');hd.after(r);if(nw)nw.textContent=nw.textContent.replace(/^✎\s*/,'')}}
 new MutationObserver(function(l){l.forEach(function(m){m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains('rqa-ov'))dress(n)})})}).observe(document.documentElement,{childList:true});
 })();

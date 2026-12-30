@@ -18,6 +18,13 @@
 - 실제 상표 글씨·로고 넣지 않기.
 - 결과는 직접 띄워서 확인한 뒤 보여 주기(폰 390x844 기준).
 
+## ★ 2026-12-30 부터: 하얀 종이 디자인이 진짜 주소 (이 칸이 아래 옛 설명보다 먼저예요)
+- 임시 주소 `/new/` 는 없앴고, 그 파일들이 저장소 맨 위로 왔어요. 아래 기록의 `/new/○○` 는 이제 `/○○`.
+- `index.html` 첫 화면 · `p.html`+`p.js`+`p.css` 안쪽 화면(?c 목록 · ?n 글 · ?g 방명록 · ?o 공지 · ?r 프롬프트 · ?adm 관리자 · ?x 발췌와 주고받기) · `lock.html` 사이트 비밀번호 화면 · `404.html` 옛 주소(/90, /category/…, /guestbook, /notice)를 `/#n=90` 식으로 이어 주는 길잡이.
+- `rq-gate.js` 가 모든 화면에서 잠금을 확인하고 lock.html 로 보냄(열면 보던 곳으로). 방문 기록용 첫 유입 주소도 여기서 적음. 안쪽 화면 이름은 p.js 의 RQ_PATH.
+- 관리자: 로고 Άσυλο 를 1초 꾹 (잠금 화면 로고도 됨).
+- 예전 디자인(검은 성당: t-*.html, nox, cover, shoot, confess, gb.js, xmas.js, rq-bar.js, rq-calm.js, lyrics)은 뺐어요. 사용자가 zip(altairwith-검은성당-디자인)으로 갖고 있고, 안의 install.sh 로 다시 끼워요. 전체는 `old-design` 가지에도 있음 — 이 가지는 지우지 말 것. Supabase photos/site/ 도 지우지 말 것.
+
 ## 사이트 구조
 - GitHub Pages 저장소 tomycommander/altair → 도메인 altairwith.me. 티스토리 흔적은 2026-12-20에 전부 뺌.
 - 백엔드 Supabase: URL `https://mqjkgnstfjcbtcjhuthh.supabase.co`, 공개 키 `sb_publishable_pOaXzRhf4EoUJBsfWonSwg_NNi2AAB2`, blog 'reliquary', 사진은 storage `photos/site/`.
@@ -273,3 +280,4 @@
 - 2026-12-30: /new/ 공지(p.html?o)·프롬프트(?r)·관리자(?adm) 이어 붙임. 관리자 = 첫 화면이나 안쪽 화면의 Άσυλο 로고를 1초 꾹(보이는 표시 없음). 창은 adm.js(t-post.html 의 관리자 코드를 떼어 온 것 — 그쪽을 고치면 다시 떼기, 원본은 주소만 new 로 바꿈)+dress.js(자리)+adm.css. dress.js 에서 .t .c .p .h .k 같은 짧은 이름을 새로 쓰지 말 것(원래 코드가 그 이름으로 칸을 찾음 — .h 때문에 올리기가 멈춘 적 있음). 로그인돼 있으면 글·공지에 고치기/지우기. 글은 ?i=글번호(id)로도 열림. 비밀글 화면은 제목도 뺌. 발췌 사이트에서 글 보내오기(rq-recv.js)는 아직 옛 화면으로 감 — 바꿀 때 옮길 것.
 - 2026-12-30 new: 폰에서 five paces 글씨 전체가 눌리게 (그림 svg 빈 곳이 덮던 것, .aq)
 - 2026-12-30: 관리자 화면 '저장공간' 버튼(옛 템플릿 5개 + new/adm.js) → rq-size.js RQ_SIZE(KX). storage photos 를 끝까지 세서 크기 합(무료 1GB 기준)+글 본문 크기. 읽기만 함. DB 전체 크기는 못 봐서 Supabase 링크.
+- 2026-12-30: 새 디자인을 진짜 주소로 옮김. 잠긴 공지 열기, 방문 기록, 발췌 받기(rq-recv)도 새 화면에 이음.
