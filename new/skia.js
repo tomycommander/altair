@@ -9,13 +9,13 @@ let INK,PAP,RED;const ink=()=>{const n=document.documentElement.classList.contai
 /* 풀잎: [뿌리x, 끝dx, 끝높이, 앞(1)/뒤(0)] — 화면 비율 */
 const S=W/480,V=H/372,B=[[0.2,-0.13,0.17,0],[0.21,-0.155,0.37,0],[0.215,-0.085,0.58,0],[0.222,-0.02,0.79,0],[0.23,0.07,0.66,0],[0.235,0.14,0.43,1],[0.24,0.17,0.2,0],[0.545,-0.2,0.24,0],[0.55,-0.235,0.46,1],[0.555,-0.125,0.7,0],[0.56,-0.075,0.93,0],[0.565,-0.03,0.5,0],[0.57,0.035,0.84,0],[0.575,0.105,0.73,0],[0.58,0.155,0.555,1],[0.585,0.235,0.34,0],[0.59,0.17,0.15,0],[0.86,-0.1,0.21,0],[0.865,-0.075,0.4,1],[0.87,0.012,0.55,0],[0.875,0.055,0.38,0],[0.88,0.085,0.18,0]].map((b,i)=>({x:b[0]*W,dx:b[1]*W,h:b[2]*(G-26),f:b[3],n:i+1,b:0,v:0,e:0,t0:.15+i*.055,k:R(.85,1.2)}));
 const m={x:-70,h:0,to:0,z:0,vz:0,ph:0,st:'go',t:0,v:0,bl:2,tx:W*.36,n:0,run:0,w:3};const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let T=o.grown?4:0,cans=[],hold=null;const CW=14.5*U,CH=9*U,RE=47*U;
-/* 참치캔: 한 번에 하나만. 다 먹으면 다음 캔이 저절로 떨어짐. 먹는 중에 누른 자리는 차례를 기다렸다 떨어짐(다섯 개까지). 빈 캔은 마지막 하나만 남음 */
-let wait=[],nx=3.6;const full=()=>cans.some(c=>c.full>0),drop=(X,Y)=>{if(full()){if(wait.length<5)wait.push([X,Y])}else fall(X,Y)};
-const fall=(X,Y)=>{nx=2.4;X=cl(X,40*U,W-40*U);cans.push({x:X,y:cl(Y==null?999:G-Y,70,sm?170:215),v:0,full:1,a:1,b:0,t:0,l:X<RE+72*U?-1:X>W-RE-72*U?1:m.x<X?1:-1});if(m.st==='sit'&&!m.can)m.w=0};
+/* 참치캔: 한 번에 하나만. 저절로는 안 떨어짐. 다 먹은 뒤 누른 자리에 떨어지고, 먹는 중에 누른 건 무시. 새 글(keep)만 차례를 기다림. 빈 캔은 마지막 하나만 남음 */
+let wait=[],nx=.8;const full=()=>cans.some(c=>c.full>0),drop=(X,Y,keep)=>{if(!full())fall(X,Y);else if(keep&&wait.length<5)wait.push([X,Y])};
+const fall=(X,Y)=>{nx=.8;X=cl(X,40*U,W-40*U);cans.push({x:X,y:cl(Y==null?999:G-Y,70,sm?170:215),v:0,full:1,a:1,b:0,t:0,l:X<RE+72*U?-1:X>W-RE-72*U?1:m.x<X?1:-1});if(m.st==='sit'&&!m.can)m.w=0};
 const SP=[.36,.72,.21,.50,.79,.30];const next=()=>{m.n++;m.tx=SP[m.n%SP.length]*W;m.st='go';m.t=0},meal=()=>cans.find(c=>c.full>0&&c.b>0);
 function step(dt){T+=dt;if(!A){for(const b of B)b.e=0;return}m.t+=dt;const k=sm?.84:1;let want=0;
  for(const q of cans){q.t+=dt;if(q.b<3){q.v-=1050*dt;q.y+=q.v*dt;if(q.y<=0){q.y=0;q.b++;q.v=q.b<3?-q.v*.30:0;if(q.b===1){q.lt=T;for(const b of B){const d=(b.x-q.x)/(70*k),p=Math.exp(-d*d);b.v+=Math.sign(b.x-q.x||1)*p*150*(b.h/G*.6+.4);if(p>.6&&B.filter(q=>q.e>0).length<2)b.e=1}}}}if(q.dead)q.a=Math.max(0,q.a-dt*1.6)}
- cans=cans.filter(q=>q.a>0);if(!full()&&(wait.length||!still)){if(wait.length)nx=Math.min(nx,.8);if((nx-=dt)<=0){const w=wait.shift();if(w)fall(w[0],w[1]);else fall(m.x<W/2?R(.56,.84)*W:R(.16,.44)*W)}}const f=meal();
+ cans=cans.filter(q=>q.a>0);if(!full()&&wait.length&&(nx-=dt)<=0)fall(...wait.shift());const f=meal();
  if(f&&!m.can&&(m.st==='go'||m.st==='sit')){m.can=f;m.st=m.st==='sit'?'up':'chase';m.t=0;m.sd=0}
  if(m.st==='go'||m.st==='chase'){let tx=m.tx,sp=46;if(m.st==='chase'){if(!m.sd)m.sd=m.can.l;tx=m.can.x-m.sd*RE;sp=265}
   const d=tx-m.x,A0=Math.abs(d);const ok=m.st==='chase'?15:5;if(A0>ok)m.to=d>0?0:PI;else if(m.st==='chase')m.to=m.sd>0?0:PI;const df=m.to-m.h;m.h+=cl(df,-dt*(sp>99?8.5:4.2),dt*(sp>99?8.5:4.2));want=Math.cos(m.h)*sp*k*cl(A0/(sp>99?80:14),.2,1);if(A0<ok)want=0;
@@ -86,4 +86,4 @@ const put=()=>{const w=wide.matches,lw=L.clientWidth,k=[w,lw,w?innerHeight:0,w&&
 put();addEventListener('resize',put);if(window.ResizeObserver)new ResizeObserver(put).observe(RR);
 /* 방명록 빈 곳을 아무 데나 톡 치면 그 자리(가까운 풀밭)에 캔 */
 main.parentNode.addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,label,form.sl,.x_,.rqb'))return;const q=S.c.getBoundingClientRect();if(q.bottom<80||q.top>innerHeight-80)return;const X=e.clientX-q.left,i=X>=0&&X<=q.width;S.drop(i?X:e.clientX/innerWidth*S.W,i&&e.clientY>q.top&&e.clientY<q.bottom?e.clientY-q.top:null)});
-window.SKIA={drop:()=>S.drop(S.W*(.3+Math.random()*.45)),get s(){return S}}})();
+window.SKIA={drop:()=>S.drop(S.W*(.3+Math.random()*.45),null,1),get s(){return S}}})();
