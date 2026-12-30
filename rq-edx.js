@@ -168,8 +168,8 @@ window.RQ_EDX = function (o, ed) {
     if (b.classList.contains('up')) { var g = $('.rqa-btn.go'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); } } });
   /* 글 스킨(성경 책장) 켜고 끄기 — 끄면 글 맨 앞에 보이지 않는 표시를 넣어 두고, 글 화면이 그걸 보고 꾸밈을 안 씌워요 */
   /* 스킨 고르기 창: 그림(sk/이름.webp = 실제 글 화면을 찍은 것)을 보고 고름. 새 스킨은 SKS 에 한 줄 + 그림 한 장 */
-  var SKS = [['livre', '책장'], ['312', '3 ✠ 12'], ['312l', '3 ✠ 12 레이스'], ['hj', '蝕骨之愛'], ['ny', '새해 · 하얀 묵주', Date.UTC(2027, 0, 1, 15)], ['nyb', '새해 · 검정 묵주', Date.UTC(2027, 0, 1, 15)], ['none', '없음']]; /* 세 번째 값 = 이때(한국 시간 1월 2일 0시)부터 고르는 창에서 사라짐. 이미 쓴 글은 그대로 */
-  function skNow() { var m = ed.querySelector('[data-rq-noskin]'); return !m ? 'livre' : m.getAttribute('data-rq-skin') || 'none'; }
+  var SKS = [['livre', '책장'], ['312', '3 ✠ 12'], ['312l', '3 ✠ 12 레이스'], ['hj', '蝕骨之愛'], ['ny', '새해 묵주', Date.UTC(2027, 0, 1, 15)], ['none', '없음']]; /* 세 번째 값 = 이때(한국 시간 1월 2일 0시)부터 고르는 창에서 사라짐. 이미 쓴 글은 그대로 */
+  function skNow() { var m = ed.querySelector('[data-rq-noskin]'); var v = !m ? 'livre' : m.getAttribute('data-rq-skin') || 'none'; return v === 'nyb' ? 'ny' : v; }
   function skSet(v) {
     [].slice.call(ed.querySelectorAll('[data-rq-noskin]')).forEach(function (m) { m.remove(); });
     if (v !== 'livre') { var z = D.createElement('span'); z.setAttribute('data-rq-noskin', '1'); if (v !== 'none') z.setAttribute('data-rq-skin', v); z.setAttribute('contenteditable', 'false'); z.style.display = 'none'; ed.insertBefore(z, ed.firstChild); }
@@ -178,7 +178,7 @@ window.RQ_EDX = function (o, ed) {
   function skOpen() {
     closePop(); if (D.activeElement && D.activeElement.blur) D.activeElement.blur();
     var v = skNow(), w = D.createElement('div'); w.className = 'rqx-skv'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '스킨 고르기');
-    w.innerHTML = '<div class="bx"><div class="skh"><b>스킨</b><button type="button" class="no">취소</button></div><div class="gd">' + SKS.filter(function (k) { return !k[2] || Date.now() < k[2]; }).map(function (k) { return '<button type="button" class="it" data-k="' + k[0] + '"><img src="/sk/' + k[0] + '.webp?v=1" alt="" width="540" height="657"><span>' + k[1] + '</span></button>'; }).join('') + '</div><button type="button" class="ok">이걸로 하기</button></div>';
+    w.innerHTML = '<div class="bx"><div class="skh"><b>스킨</b><button type="button" class="no">취소</button></div><div class="gd">' + SKS.filter(function (k) { return !k[2] || Date.now() < k[2]; }).map(function (k) { return '<button type="button" class="it" data-k="' + k[0] + '"><img src="/sk/' + k[0] + (D.documentElement.classList.contains('night') && /^(hj|ny)$/.test(k[0]) ? '-n' : '') + '.webp?v=2" alt="" width="540" height="657"><span>' + k[1] + '</span></button>'; }).join('') + '</div><button type="button" class="ok">이걸로 하기</button></div>';
     function mark() { [].forEach.call(w.querySelectorAll('.it'), function (b) { var y = b.dataset.k === v; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); }); }
     w.addEventListener('click', function (e) { var b = e.target.closest('.it'); if (b) { v = b.dataset.k; mark(); return; } if (e.target.closest('.ok')) { if (v !== skNow()) skSet(v); w.remove(); return; } if (e.target === w || e.target.closest('.no')) w.remove(); });
     mark(); o.appendChild(w);
