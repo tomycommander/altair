@@ -114,6 +114,7 @@ window.RQ_EDX = function (o, ed) {
   var tb = D.createElement('div'); tb.className = 'rqx-tb';
   tb.innerHTML =
     '<button type="button" data-x="rep" title="글자 찾아 바꾸기">⇄ 바꾸기</button>' +
+    '<button type="button" data-x="pgr" title="돌려 볼 수 있는 삐삐 넣기">삐삐</button>' +
     '<button type="button" data-pop="font" class="fontB">글꼴</button>' +
     '<button type="button" class="szb" data-sz="-1" title="글씨 줄이기" aria-label="글씨 줄이기">글씨 줄이기</button>' +
     '<button type="button" data-pop="size" class="sizeB">크기</button>' +
@@ -193,6 +194,25 @@ window.RQ_EDX = function (o, ed) {
     if (/^(bold|italic|red|ivory|more|hr)$/.test(b.dataset.c || '')) restore();
     if (tbA.onclick) tbA.onclick(e); }
   /* HTML 칸 넣기: 글 쓰던 자리(없으면 맨 아래) 다음 줄에 칸을 넣고, 바로 HTML 넣는 창을 열어요 — 폰에서 글자 칸을 안 눌러 둬도 돼요 */
+  /* 삐삐(3D) 넣기 · 고치기 — 창과 그림은 rq-pager.js */
+  function pgrJs(f) { if (window.RQ_PAGER) return f(); var x = D.createElement('script'); x.src = '/rq-pager.js?v=1'; x.onload = f; x.onerror = function () { toast('삐삐를 불러오지 못했어요. 새로고침해 주세요'); }; D.head.appendChild(x); }
+  function pgr(blk) { pgrJs(function () { RQ_PAGER.edit(o, ed, blk, function (h) {
+    if (h == null) { blk.remove(); after(); return; }
+    if (blk) blk.innerHTML = h; else { var b = D.createElement('div'); b.className = 'rq-html rq-pgr'; b.setAttribute('contenteditable', 'false'); b.innerHTML = h; place1(b); b.scrollIntoView({ block: 'center' }); }
+    after(); }); }); }
+  ed.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.rq-pgr'); if (!b || !ed.contains(b)) return; e.preventDefault(); e.stopPropagation(); lastBlk = b; pgr(b); }, true);
+  if (ed.querySelector('.rq-pgr')) pgrJs(function () { RQ_PAGER.ecss(); }); else { var pmo = new MutationObserver(function () { if (ed.querySelector('.rq-pgr')) { pmo.disconnect(); pgrJs(function () { RQ_PAGER.ecss(); }); } }); pmo.observe(ed, { childList: true, subtree: true }); }
+  /* 글 쓰던 자리 다음 줄(없으면 맨 아래)에 넣기 */
+  function place1(blk) {
+    var tail = D.createElement('p'); tail.innerHTML = '<br>';
+    var s = getSelection(), r = null;
+    if (s.rangeCount && inEd(s.anchorNode)) r = s.getRangeAt(0); else if (saved && saved.startContainer.isConnected && inEd(saved.startContainer)) r = saved;
+    if (r) { var n = r.endContainer;
+      if (n === ed) { var ch = ed.childNodes[r.endOffset - 1]; if (ch) ch.after(blk); else ed.prepend(blk); }
+      else { while (n.parentNode && n.parentNode !== ed) n = n.parentNode; n.after(blk); } }
+    else ed.appendChild(blk);
+    if (!blk.nextElementSibling) blk.after(tail);
+  }
   function addBlock() {
     var blk = D.createElement('div'); blk.className = 'rq-html'; blk.setAttribute('contenteditable', 'false'); blk.innerHTML = '<p>여기를 눌러 HTML을 넣으세요</p>';
     var tail = D.createElement('p'); tail.innerHTML = '<br>';
@@ -307,6 +327,7 @@ window.RQ_EDX = function (o, ed) {
     var sb = e.target.closest('[data-sz]'); if (sb) { stepSz(+sb.dataset.sz); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.x == 'rep') { closePop(); openRep(); return; }
+    if (b.dataset.x == 'pgr') { closePop(); pgr(null); return; }
     if (b.dataset.pop) return openPop(b.dataset.pop, b);
     var c = b.dataset.c; if (!c) return; closePop();
     if (c == 'quote') { restore(); var an = getSelection().anchorNode, inQ = an && (an.nodeType == 3 ? an.parentElement : an).closest('blockquote'); cmd('formatBlock', inQ ? 'p' : 'blockquote'); return; }
@@ -317,7 +338,7 @@ window.RQ_EDX = function (o, ed) {
     ['글자', '[data-sz="-1"] [data-sz="1"] [data-pop=size] [data-c=bold] [data-c=italic] [data-c=underline] [data-c=strikeThrough] [data-pop=wt] [data-pop=font] [data-pop=color] [data-pop=hl] [data-c=red] [data-c=ivory] [data-c=removeFormat]'],
     ['문단', '[data-pop=align] [data-c=quote] [data-c=more] [data-c=hr]'],
     ['대사', '[data-c=d3] [data-c=d12] [data-c=fn] [data-c=spo] [data-pop=cz]'],
-    ['넣기', '[data-c=img] [data-c=asc] [data-c=vid] [data-c=yt] [data-c=song] [data-c=hfile] [data-c=hblk]'],
+    ['넣기', '[data-c=img] [data-c=asc] [data-c=vid] [data-c=yt] [data-c=song] [data-x=pgr] [data-c=hfile] [data-c=hblk]'],
     ['편집', '[data-c=undo] [data-c=redo] [data-x=rep] [data-c=exc] [data-c=html] [data-c=copy]']
   ], gs = D.createElement('div'); gs.className = 'rqx-gs';
   secs.forEach(function (g) {
