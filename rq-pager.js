@@ -303,12 +303,12 @@ function make(box) {
     draw(now, !go); if (go) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-  function tilt(a) { return Math.max(-.10, Math.min(.42, a)); }   /* 위아래는 조금만 */
+  function tilt(a) { return Math.max(-.30, Math.min(.62, a)); }   /* 위아래는 조금만 */
   function next(d) { i = (i + (d || 1) + ms.length) % ms.length; tx = lcd(ms[i], who); cap(); buzz = calm ? 0 : 1; var k = Math.round(ry / 6.2832) * 6.2832; aim = [k + .2, .14]; vx = vy = 0; kick(); }
   var nav = v.querySelector('.ct'); if (nav) nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); next(+b.dataset.d); } });
   var drag = null, calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   cv.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, mv: 0 }; aim = null; vx = vy = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-  cv.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.t); if (!drag.mv && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; drag.mv = 1; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; ry += dx * .0085; rx = tilt(rx + dy * .004); vy = Math.max(-.09, Math.min(.09, vy * .4 + dx * .0085 / dt * 16.7 * .6)); vx = 0; kick(); });
+  cv.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.t); if (!drag.mv && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; drag.mv = 1; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; ry += dx * .0085; rx = tilt(rx + dy * .0065); vy = Math.max(-.09, Math.min(.09, vy * .4 + dx * .0085 / dt * 16.7 * .6)); vx = 0; kick(); });
   function up(e) { if (!drag || e.pointerId !== drag.id) return; var d = drag; drag = null; if (e.type === 'pointerup' && !d.mv) return next(); if (e.timeStamp - d.t > 90 || calm) vx = vy = 0; kick(); }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('keydown', function (e) { var k = e.key, s = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[k]; if (s) { aim = [(aim || [ry])[0] + s[0], tilt((aim || [0, rx])[1] + s[1] * .4)]; e.preventDefault(); kick(); } else if (k === 'Enter' || k === ' ') { e.preventDefault(); next(); } });

@@ -232,7 +232,7 @@ window.RQ_EDX = function (o, ed) {
     if (tbA.onclick) tbA.onclick(e); }
   /* HTML 칸 넣기: 글 쓰던 자리(없으면 맨 아래) 다음 줄에 칸을 넣고, 바로 HTML 넣는 창을 열어요 — 폰에서 글자 칸을 안 눌러 둬도 돼요 */
   /* 삐삐(3D) 넣기 · 고치기 — 창과 그림은 rq-pager.js */
-  function pgrJs(f) { if (window.RQ_PAGER) return f(); var x = D.createElement('script'); x.src = '/rq-pager.js?v=5'; x.onload = f; x.onerror = function () { toast('삐삐를 불러오지 못했어요. 새로고침해 주세요'); }; D.head.appendChild(x); }
+  function pgrJs(f) { if (window.RQ_PAGER) return f(); var x = D.createElement('script'); x.src = '/rq-pager.js?v=6'; x.onload = f; x.onerror = function () { toast('삐삐를 불러오지 못했어요. 새로고침해 주세요'); }; D.head.appendChild(x); }
   function pgr(blk) { pgrJs(function () { RQ_PAGER.edit(o, ed, blk, function (h, mvn, who) {
     if (h == null) { if (moving === blk) stopMove(); blk.remove(); after(); return; }
     if (blk) { blk.innerHTML = h; blk.classList.toggle('p12', who === 12); } else { var b = D.createElement('div'); b.className = 'rq-html rq-pgr' + (who === 12 ? ' p12' : ''); b.setAttribute('contenteditable', 'false'); b.innerHTML = h; place1(b); b.scrollIntoView({ block: 'center' }); }
