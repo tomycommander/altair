@@ -135,7 +135,8 @@ window.RQ_EDX = function (o, ed) {
   var dock = D.createElement('div'); dock.className = 'rqx-dock'; $('.rqa-tb').before(dock);
   var act = D.createElement('div'); act.className = 'rqx-act';
   act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="글 스킨 고르기">스킨: 📖 책장</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
-  dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act);
+  dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act); if (o.__sch) o.__sch();   /* 예약이면 단추 이름이 '예약하기' */
+  var pop = D.createElement('div'); pop.className = 'rqx-pop'; D.documentElement.appendChild(pop);
   /* ---------- 떠 있는 작은 단추: 누르면 도구줄을 지금 보이는 화면 맨 위로 불러와요 (원래 자리 도구줄은 그대로) ---------- */
   (function () {
     var ph = D.createElement('div'), fb = D.createElement('button'), on = false, was = false, V = window.visualViewport;
@@ -168,7 +169,21 @@ window.RQ_EDX = function (o, ed) {
     fb.addEventListener('mousedown', function (e) { e.preventDefault(); });
     fb.addEventListener('click', function () { set(!on); });
     if (V) { V.addEventListener('resize', function () { place(); seeCaret(); }); V.addEventListener('scroll', place); }
-    window.addEventListener('resize', place); o.addEventListener('scroll', function () { if (on) place(); });
+    window.addEventListener('resize', place); o.addEventListener('scroll', place);
+    /* 글 칸을 누르면(자판이 올라오면) 저절로 자판 위에 붙고, 자판을 내리면 저절로 들어가요. ✕ 로 닫으면 다음에 글 칸을 다시 누를 때까지 쉬어요 */
+    var auto = false, inAt = 0, tm = 0, lastB = 0, touch = window.matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+    function mine() { var a = D.activeElement; return a && (ed.contains(a) || pop.contains(a) || dock.contains(a)); }
+    /* 아이폰은 자판이 다 올라온 뒤의 자리를 안 알려 줄 때가 있어서, 쓰는 동안은 계속 다시 재요 */
+    function watch() {
+      if (!o.isConnected) { clearInterval(tm); return; }
+      var b = V ? V.offsetTop + V.height : window.innerHeight; if (Math.abs(b - lastB) > 1) { lastB = b; place(); seeCaret(); }
+      if (auto && on && !mine() && Date.now() - inAt > 700) { auto = false; set(false); }
+    }
+    tm = setInterval(watch, 200);
+    [dock, pop].forEach(function (x) { ['pointerdown', 'touchstart'].forEach(function (n) { x.addEventListener(n, function () { inAt = Date.now(); }, { passive: true, capture: true }); }); });
+    function wake() { if (!touch || on || dock.classList.contains('mov')) return; auto = true; inAt = Date.now(); set(true); }
+    ed.addEventListener('focus', wake);
+    ed.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('[contenteditable=false]')) && D.activeElement === ed) wake(); });
     place();
   })();
   try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 도구 펼치기'; } } catch (e) {}
@@ -266,7 +281,6 @@ window.RQ_EDX = function (o, ed) {
     var bt = D.createElement('button'); bt.type = 'button'; bt.className = 'rqa-btn g rqx-mvb'; bt.textContent = '↕ 자리 옮기기';
     bt.onclick = function () { var ok = w.querySelector('.ok'); ok && ok.onclick(); if (blk.isConnected) startMove(blk); };
     row.appendChild(bt); }); }); }).observe(o, { childList: true, subtree: true });
-  var pop = D.createElement('div'); pop.className = 'rqx-pop'; D.documentElement.appendChild(pop);
   var toastEl = D.createElement('div'); toastEl.className = 'rqx-toast'; D.documentElement.appendChild(toastEl);
   var tT = 0; function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { toastEl.classList.remove('on'); }, 1800); }
   /* 쓰기 창을 닫으면 같이 정리 */

@@ -206,7 +206,7 @@ var o = overlay('<div class="rqa-k">SCRIPTORIUM</div><h2 class="rqa-h">' + (ntc 
 (ntc ? '<div style="display:none">' : '<div>') + '<label>카테고리</label><select class="c">' + catOpt('', '없음') + cl.map(function (n) { return catOpt(n); }).join('') + '</select></div>' +
 '<div class="rqa-thw" style="display:none"><label>썸네일 <small style="opacity:.6">사진 백업 칸 목록에 보이는 사진</small></label><div style="display:flex;align-items:center;gap:8px;margin:4px 0 8px"><img class="rqa-thi" alt="" style="display:none;width:96px;height:48px;object-fit:cover;object-position:center 30%;border:1px solid #333"><button type="button" class="rqa-btn g thp" style="flex:none">썸네일 고르기</button><button type="button" class="rqa-btn g thx" style="flex:none;display:none">빼기</button></div><input type="file" accept="image/*" class="tf" style="display:none"></div>' +
 '<label>공개 범위</label><div class="rqa-vis"><button type="button" data-v="public" class="on">공개</button><button type="button" data-v="protected">보호</button><button type="button" data-v="private">비공개</button></div>' +
-'<label>예약 발행 <small style="opacity:.6">비우면 바로 발행 · 한국 시간</small></label><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="datetime-local" class="pa" style="flex:1;min-width:0"><button type="button" class="rqa-btn g pax" style="flex:none">비우기</button></div>' +
+'<label>예약 발행 <small style="opacity:.6">비우면 바로 발행 · 한국 시간</small></label><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="schw"><input type="datetime-local" class="pa" aria-label="예약 발행 날짜와 시간"><i class="schh" aria-hidden="true">날짜 · 시간 고르기</i></span><button type="button" class="rqa-btn g pax" style="flex:none">비우기</button></div><div class="pan" aria-live="polite" style="display:none"></div>' +
 '<div class="pw" style="display:none"><label>글 비밀번호</label><input type="password" class="p" autocomplete="new-password" placeholder="' + (id ? '바꿀 때만 입력' : '') + '"><label>힌트</label><input type="text" class="h" placeholder="계정 생일"></div>' +
 '<label>본문</label><div class="rqa-tb"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="red" style="color:#e05a4a">빨강</button><button type="button" data-c="ivory">기본색</button><button type="button" data-c="d3" title="3 대사">3 |</button><button type="button" data-c="d12" title="12 대사">12 |</button><button type="button" data-c="img">사진</button><button type="button" data-c="asc">아스키</button><button type="button" data-c="vid">영상</button><button type="button" data-c="yt">유튜브</button><button type="button" data-c="song">노래</button><button type="button" data-c="more">접은글</button><button type="button" data-c="spo">가리기</button><button type="button" data-c="fn">각주</button><button type="button" data-c="hr">✠ 구분선</button><button type="button" data-c="hblk">HTML 칸</button><button type="button" data-c="hfile" title="HTML 파일을 통째로 넣기">HTML 파일</button><button type="button" data-c="exc" title="쓰던 글을 발췌 사이트에 열기">❞ 발췌로</button><button type="button" data-c="html">HTML</button><button type="button" data-c="copy" style="display:none">전체 복사</button></div><textarea class="rqa-src" spellcheck="false" autocapitalize="off" autocorrect="off" style="display:none;width:100%;min-height:46vh;background:#0d0b0b;color:#ece4d6;border:1px solid #3a2a26;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px"></textarea>' +
 '<div class="rqa-ed" contenteditable="true" data-ph="여기에 쓰세요. 한 줄에 「구절.」 「구절 사랑.」 「시.」를 쓰면 성경 책장 구절이 들어가요."></div><input type="file" accept="image/*" multiple style="display:none" class="f"><input type="file" accept="video/*" style="display:none" class="vf">' +
@@ -249,7 +249,7 @@ else if (c === 'html') { var sr = o.querySelector('.rqa-src'), cb = o.querySelec
 else if (c === 'copy') { var sr2 = o.querySelector('.rqa-src'); sr2.focus(); sr2.select(); sr2.setSelectionRange(0, sr2.value.length); var okc = false; try { okc = document.execCommand('copy'); } catch (er) {} if (navigator.clipboard) navigator.clipboard.writeText(sr2.value).then(function () { b.textContent = '복사됨 ✓'; }, function () { b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; }); else b.textContent = okc ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function () { b.textContent = '전체 복사'; }, 2500); }
 };
 /* 발췌 사이트에서 가져온 글쓰기 기능 (글꼴·크기·색·형광펜·가리기·정렬·인용·되돌리기·바꾸기) */
-(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=27'; sx.onload = go; document.head.appendChild(sx); } })();
+(function () { function go() { window.RQ_EDX(o, ed); } if (window.RQ_EDX) go(); else { var sx = document.createElement('script'); sx.src = '/rq-edx.js?v=28'; sx.onload = go; document.head.appendChild(sx); } })();
 /* 썸네일 칸: 카테고리가 Le Reliquaire(사진 백업, 하위 포함)일 때만 보여요. 본문 맨 앞 <img class="rq-thumb"> 로 저장 (글에서는 안 보임) */
 var thU = '', thW = o.querySelector('.rqa-thw'), thI = o.querySelector('.rqa-thi'), thX = o.querySelector('.thx');
 function thSet(u) { thU = u || ''; thI.src = thU || ''; thI.style.display = thU ? '' : 'none'; thX.style.display = thU ? '' : 'none'; }
@@ -288,7 +288,8 @@ var bad = RQ_PAGE.ready(o, ed); if (bad && !draft) { msg.textContent = bad; msg.
 if (vis === 'protected' && !pw && !hasPw) { msg.textContent = '보호글은 비밀번호가 필요해요'; return; }
 var paV = o.querySelector('.pa').value, paD = paV ? new Date(paV) : null;
 if (paD && isNaN(paD)) { msg.textContent = '예약 시간을 다시 골라 주세요'; return; }
-if (paD && paD <= new Date()) paD = null;   /* 지난 시간이면 바로 발행 */
+if (paD && paD <= new Date() && !wasSch && !draft) { msg.style.color = ''; msg.textContent = '예약 시간이 이미 지났어요. 다시 고르거나 비우기를 눌러 주세요'; msg.scrollIntoView({ block: 'center' }); return; }   /* 실수로 바로 올라가지 않게 */
+if (paD && paD <= new Date()) paD = null;
 var pubAt = paD ? paD.toISOString() : (wasSch && !draft ? new Date().toISOString() : null);
 var bt = o.querySelectorAll('.rqa-btn'); bt.forEach(function (b) { b.disabled = true; });
 var SV = { p_publish_at: pubAt, p_id: id, p_blog: BLOG, p_title: t, p_category: fixCat(o.querySelector('.c').value), p_body: ((thU && /^Le Reliquaire/i.test(fixCat(o.querySelector('.c').value)) ? '<p><img class="rq-thumb" src="' + thU + '" alt=""></p>' : '') + clean()).replace(/<div[^>]*data-ke-type="moreLess"[^>]*>/g, function (t) { return t.replace(/\sclass="([^"]*)"/, function (_, c) { c = c.replace(/\bopen\b/, '').trim(); return c ? ' class="' + c + '"' : ''; }); }), p_visibility: vis, p_hint: o.querySelector('.h').value.trim() || null, p_is_draft: !!draft, p_pw: pw || null };
@@ -312,16 +313,24 @@ location.href = 'p.html?i=' + nid + '&t=' + Date.now();
 var au = null;
 function auto() { if (!window.RQ_KEEP) return; au = RQ_KEEP.start({ o: o, ed: ed, id: id, ntc: ntc, key: auk, quiet: !!add,
 get: function () { return { t: o.querySelector('.t').value, c: o.querySelector('.c').value, h: o.querySelector('.h').value, pa: o.querySelector('.pa').value, v: vis, th: thU, b: clean(), sr: SR ? SR.get() : null }; },
-set: function (d) { o.querySelector('.t').value = d.t || ''; setCat(o.querySelector('.c'), d.c); o.querySelector('.h').value = d.h || ''; o.querySelector('.pa').value = d.pa || ''; if (SR) SR.set(d.sr); setVis(d.v || 'public'); ed.innerHTML = d.b || ''; thSet(''); thLoad(); if (d.th) thSet(d.th); var sr = o.querySelector('.rqa-src'); if (sr.style.display !== 'none') sr.value = RQ_PAGE.source(ed); } }); }
+set: function (d) { o.querySelector('.t').value = d.t || ''; setCat(o.querySelector('.c'), d.c); o.querySelector('.h').value = d.h || ''; o.querySelector('.pa').value = d.pa || ''; sch(); if (SR) SR.set(d.sr); setVis(d.v || 'public'); ed.innerHTML = d.b || ''; thSet(''); thLoad(); if (d.th) thSet(d.th); var sr = o.querySelector('.rqa-src'); if (sr.style.display !== 'none') sr.value = RQ_PAGE.source(ed); } }); }
 /* 예약 발행 칸 */
-var wasSch = false; o.querySelector('.pax').onclick = function () { o.querySelector('.pa').value = ''; };
+var wasSch = false, paI = o.querySelector('.pa'); o.querySelector('.pax').onclick = function () { paI.value = ''; sch(); };
+/* 고른 시간 보여 주기 + 올리기 단추를 '예약하기'로 */
+function sch() {
+var d = paI.value ? new Date(paI.value) : null, ok = d && !isNaN(d), fu = ok && d > new Date(), n = o.querySelector('.pan'), H = ok ? d.getHours() : 0;
+paI.parentNode.classList.toggle('sch0', !ok); o.querySelector('.pax').style.display = ok ? '' : 'none'; n.style.display = ok || wasSch ? '' : 'none'; if (/예약/.test(msg.textContent)) msg.textContent = '';
+n.textContent = !ok ? (wasSch ? '올리기를 누르면 바로 올라가요' : '') : fu ? (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일 ' + (H < 12 ? '오전 ' : '오후 ') + (H % 12 || 12) + ':' + ('0' + d.getMinutes()).slice(-2) + '에 올라가요' : '이미 지난 시간이에요';
+[].forEach.call(o.querySelectorAll('.rqa-btn.go,.rqx-act .up'), function (b) { b.textContent = fu ? '예약하기' : '올리기'; });
+}
+o.__sch = sch; paI.addEventListener('input', sch); paI.addEventListener('change', sch); sch();
 function locDT(d) { d = new Date(d); var z = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); }
 o.querySelector('.go').onclick = function () { save(false); };
 o.querySelector('.dr').onclick = function () { save(true); };
 if (id) rpc('admin_get_post', { p_id: id }).then(function (r) {
 r = r && r[0]; if (!r) { msg.textContent = '글을 찾지 못했어요'; return; }
 o.querySelector('.t').value = r.title || ''; setCat(o.querySelector('.c'), r.category); o.querySelector('.h').value = r.hint || '';
-if (r.created_at && new Date(r.created_at) > new Date() && !r.is_draft) { o.querySelector('.pa').value = locDT(r.created_at); wasSch = true; }
+if (r.created_at && new Date(r.created_at) > new Date()) { o.querySelector('.pa').value = locDT(r.created_at); wasSch = !r.is_draft; } sch();
 ed.innerHTML = r.body || ''; thLoad(); hasPw = !!r.has_pw; wasDraft = r.is_draft; setVis(r.visibility || 'public'); auto(); if (add) add(o, ed);
 }).catch(function (e) { msg.textContent = e.message; });
 else { auto(); if (add) add(o, ed); }
@@ -466,7 +475,7 @@ function dress(o){var B=o.querySelector('.rqa-box');if(!B||o.__d)return;o.__d=1;
  var hd=el('div','ah','<span class="rqa-c"></span><h1 class="rqa-t1">'+(W[kt]||kt.charAt(0)+kt.slice(1).toLowerCase())+'</h1>');hd.firstChild.textContent=ht;k.replaceWith(hd);h.remove();o.classList.add('pa',wr?'aw':li?'al':'ax');
  var x=o.querySelector('.rqa-x');x.innerHTML='<svg viewBox="0 0 16 24" fill="currentColor"><path d="M6.300 0h3.400L8.800 6.300 16 5.500v3.400L8.800 8.100 9.900 24H6.100L7.200 8.100 0 8.900V5.500L7.200 6.300z"/></svg>';
  if(wr){var T=el('div','at'),S=el('div','as'),D=el('div','ab'),n=hd.nextSibling,m='t';while(n){var z=n.nextSibling;if(n.nodeType===1){if(m==='t'&&n.tagName==='DIV')m='s';if(m==='s'&&n.tagName==='LABEL'&&n.textContent.trim()==='본문')m='b';(m==='t'?T:m==='s'?S:D).appendChild(n)}n=z}
-  T.querySelector('input').placeholder='제목';B.append(T,S,D);var mg=D.querySelector('.rqa-msg');if(mg)D.prepend(mg);var pa=S.querySelector('.pa');if(pa)pa.parentNode.classList.add('dt_');S.querySelectorAll(':scope>label').forEach(function(l){if(/^예약/.test(l.textContent))l.firstChild.nodeValue='예약'});var g=B.querySelector('.go');if(g)g.textContent='올리기';dock(o,D)}
+  T.querySelector('input').placeholder='제목';B.append(T,S,D);var mg=D.querySelector('.rqa-msg');if(mg)D.prepend(mg);var pa=S.querySelector('.pa');if(pa)pa.closest('div').classList.add('dt_');S.querySelectorAll(':scope>label').forEach(function(l){if(/^예약/.test(l.textContent))l.firstChild.nodeValue='예약 발행'});var g=B.querySelector('.go');if(g&&g.textContent!=='예약하기')g.textContent='올리기';dock(o,D)}
  else if(!li){B.querySelectorAll('.rqa-mail label').forEach(function(l){l.textContent=l.textContent==='email'?'이메일':'비밀번호'});var q=B.querySelector('.rqa-mail .go');if(q)q.textContent='들어가기'}
  else if(li){var r=B.querySelector('.rqa-row');if(!r)return;var nw=r.querySelector('.nw,.nn');hd.after(r);if(nw)nw.textContent=nw.textContent.replace(/^✎\s*/,'')}}
 new MutationObserver(function(l){l.forEach(function(m){m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains('rqa-ov'))dress(n)})})}).observe(document.documentElement,{childList:true});
