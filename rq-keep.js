@@ -22,7 +22,7 @@ function name(s) { return s.d.t || plain(s.d.b).slice(0, 24) || '(제목 없음)
 function start(c) {
   prune();
   var key = PRE + (c.id || 'n') + ':' + Date.now().toString(36), id = c.id || null, stop = false, dirty = false, base = JSON.stringify(c.get()), marked = null;
-  var line = document.createElement('p'); line.className = 'rqk-au'; line.style.cssText = 'margin:-10px 0 14px;min-height:16px;font:12px/1.4 ' + FONT + ';color:#8a7f78'; c.o.querySelector('.rqa-h').after(line);
+  var line = document.createElement('p'); line.className = 'rqk-au'; line.style.cssText = 'margin:-10px 0 14px;min-height:16px;font:12px/1.4 ' + FONT + ';color:#8a7f78'; var hh = c.o.querySelector('.rqa-h'), at = c.o.querySelector('.at'); if (hh) hh.after(line); else if (at) at.prepend(line); else c.ed.before(line);   /* 글 고치기는 새 디자인이 제목(.rqa-h)을 먼저 바꿔 놓아서 자리를 못 찾고 멈췄어요 */
   function empty(d) { return !d.t.trim() && !plain(d.b) && !d.th && !/<(img|video|iframe|hr)|rq-(html|song|yt|page)/.test(d.b); }
   function put(d) {
     var s = JSON.stringify({ at: Date.now(), id: id, ntc: !!c.ntc, d: d });

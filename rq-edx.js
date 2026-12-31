@@ -92,7 +92,7 @@ var CSS = [
 '.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:inherit}',
 /* 흐림 효과(backdrop-filter)가 있으면 그 안의 fixed 가 화면이 아니라 창에 붙어서 글과 함께 밀려 올라가요 → 글쓰기에선 꺼요. ✕(닫기)는 예전처럼 맨 위에만 */
 'html.rqx-on .rqa-ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(5,4,4,.96)}html.rqx-on .rqa-x{position:absolute}',
-'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:10px;right:10px;margin:0!important;z-index:2147483646;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 24px rgba(0,0,0,.75);padding:8px 10px!important;border:1px solid rgba(176,42,42,.55);border-radius:12px;transform-origin:calc(100% - 22px) 100%;animation:rqxPop .22s ease-out}.rqx-dock.rqx-fly .rqx-act .fd{display:none!important}@keyframes rqxPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}',
+'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-tabs{display:none}.rqx-dock.rqx-fly{position:fixed!important;left:0;right:0;margin:0!important;z-index:2147483645;padding:0 10px 4px!important;border:0;border-top:1px solid rgba(176,42,42,.55)}.rqx-dock.rqx-fly:not(.mov) .rqx-tabs{display:flex;align-items:center}.rqx-tabs button{flex:none;height:36px;padding:0 9px;border:0;background:none;color:#ece4d6;font:13.5px "Nanum Myeongjo",serif;opacity:.5;cursor:pointer;-webkit-tap-highlight-color:transparent}.rqx-tabs button.on{opacity:1;font-weight:700;box-shadow:inset 0 -2px 0 currentColor}.rqx-tabs .x{margin-left:auto;width:44px;opacity:1;font-size:17px}.rqx-dock.rqx-fly .rqx-act .fd,.rqx-dock.rqx-fly .rqx-g:not(.cur),.rqx-dock.rqx-fly .rqx-g .gl,.rqx-dock.rqx-fly:not(.sv) .rqx-act,.rqx-dock.rqx-fly.sv .rqx-gs{display:none!important}.rqx-dock.rqx-fly .rqx-gs{margin:0}.rqx-dock.rqx-fly .rqx-g{border:0!important;padding:3px 0 0!important}.rqx-dock.rqx-fly .rqx-tb{gap:0 2px!important}',
 '.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid currentColor;background:none;color:inherit;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:var(--ink,#111);background:var(--ink,#111);color:var(--pap,#f7f7f5)}'
 ].join('\n');
 
@@ -141,24 +141,33 @@ window.RQ_EDX = function (o, ed) {
     var ph = D.createElement('div'), fb = D.createElement('button'), on = false, was = false, V = window.visualViewport;
     fb.type = 'button'; fb.className = 'rqx-fab'; fb.setAttribute('aria-label', '글쓰기 도구'); fb.textContent = '✎';
     o.appendChild(fb);
-    /* 자판이 올라오면 visualViewport 가 줄어서, 도구는 늘 자판 바로 위에 붙어요. ✕ 는 도구 오른쪽 위 */
+    /* 자판이 올라오면 visualViewport 가 줄어서, 도구는 늘 자판 바로 위에 얇게 붙어요: 종류 이름 한 줄 + 고른 종류의 단추만. 글은 그 위로 다 보여요 */
     function place() {
-      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight, bot = top + h, kb = window.innerHeight - h > 140 || D.documentElement.clientHeight - h > 140;
-      if (!on) { fb.style.top = bot - 58 + 'px'; return; }
-      dock.style.maxHeight = Math.max(120, Math.min(h - 70, kb ? h * .5 : h * .62)) + 'px';
-      var t = Math.max(top + 56, bot - 8 - dock.offsetHeight); dock.style.top = t + 'px'; fb.style.top = t - 50 + 'px';
+      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight, bot = top + h;
+      fb.style.display = on ? 'none' : ''; if (!on) { fb.style.top = bot - 58 + 'px'; return; }
+      dock.style.top = Math.max(top, bot - dock.offsetHeight) + 'px';
+      o.style.paddingBottom = Math.max(0, window.innerHeight - bot) + dock.offsetHeight + 'px';   /* 글 맨 끝도 도구 위로 올라오게 */
     }
-    if (window.ResizeObserver) new ResizeObserver(function () { if (on) place(); }).observe(dock);
+    /* 쓰던 줄이 도구 밑에 숨으면 그만큼만 올려요 */
+    function seeCaret() {
+      if (!on) return; var s = getSelection(); if (!s.rangeCount || !ed.contains(s.focusNode)) return;
+      var r = D.createRange(), q; try { r.setStart(s.focusNode, s.focusOffset); } catch (e) { return; } r.collapse(true);
+      q = r.getClientRects()[0] || (s.focusNode.nodeType === 1 ? (s.focusNode.childNodes[s.focusOffset] || s.focusNode) : s.focusNode.parentNode); if (q && q.getBoundingClientRect) q = q.getBoundingClientRect();
+      if (!q) return; var lim = dock.getBoundingClientRect().top - 14, b = Math.min(q.bottom, q.top + 40); if (b > lim) o.scrollTop += b - lim;
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (on) { place(); seeCaret(); } }).observe(dock);
+    ed.addEventListener('input', function () { if (on) requestAnimationFrame(seeCaret); });
     function set(v) {
-      on = v; if (on) { was = dock.classList.contains('fold'); dock.classList.remove('fold'); } else if (was) dock.classList.add('fold'); fb.classList.toggle('on', on); fb.textContent = on ? '✕' : '✎';
-      if (on) { ph.style.height = dock.offsetHeight + 'px'; dock.before(ph); dock.classList.add('rqx-fly'); }
-      else { dock.classList.remove('rqx-fly'); dock.style.top = ''; if (ph.parentNode) ph.remove(); }
-      place();
+      if (v === on) return; on = v; closePop();
+      if (on) { ph.style.height = dock.offsetHeight + 'px'; ph.style.marginBottom = getComputedStyle(dock).marginBottom; was = dock.classList.contains('fold'); dock.classList.remove('fold'); dock.before(ph); dock.classList.add('rqx-fly'); }
+      else { if (was) dock.classList.add('fold'); dock.classList.remove('rqx-fly'); dock.style.top = ''; o.style.paddingBottom = ''; if (ph.parentNode) ph.remove(); }
+      place(); if (on) seeCaret();
     }
+    dock.__set = set;
     fb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     fb.addEventListener('mousedown', function (e) { e.preventDefault(); });
     fb.addEventListener('click', function () { set(!on); });
-    if (V) { V.addEventListener('resize', place); V.addEventListener('scroll', place); }
+    if (V) { V.addEventListener('resize', function () { place(); seeCaret(); }); V.addEventListener('scroll', place); }
     window.addEventListener('resize', place); o.addEventListener('scroll', function () { if (on) place(); });
     place();
   })();
@@ -373,6 +382,14 @@ window.RQ_EDX = function (o, ed) {
   /* 혹시 목록에 없는 단추가 생기면 편집 줄 끝에 */
   [tbA, tb].forEach(function (t) { t.querySelectorAll('button').forEach(function (b) { b.__a = t === tbA; gs.lastChild.lastChild.appendChild(b); }); t.style.display = 'none'; });
   tbA.before(gs);
+  /* 떠 있을 때 쓰는 종류 이름 줄 */
+  var tabs = D.createElement('div'); tabs.className = 'rqx-tabs';
+  tabs.innerHTML = secs.map(function (g, i) { return '<button type="button" data-t="' + i + '">' + g[0] + '</button>'; }).join('') + '<button type="button" data-t="s">저장</button><button type="button" class="x" aria-label="도구 닫기">✕</button>';
+  gs.before(tabs);
+  function tab(k) { closePop(); [].forEach.call(tabs.querySelectorAll('[data-t]'), function (b) { var y = b.dataset.t === k; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); }); [].forEach.call(gs.children, function (r, i) { r.classList.toggle('cur', String(i) === k); }); dock.classList.toggle('sv', k === 's'); }
+  tab('0');
+  tabs.addEventListener('pointerdown', function (e) { e.preventDefault(); }); tabs.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.t) tab(b.dataset.t); else dock.__set(false); });
   ['pointerdown', 'mousedown'].forEach(function (n) { gs.addEventListener(n, function (e) { if (e.target.closest('button')) e.preventDefault(); }); });
   gs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) (b.__a ? clickA : clickB)(e); });
   function openPop(k, b) {
@@ -390,9 +407,10 @@ window.RQ_EDX = function (o, ed) {
     if (k == 'cz') h = '<div class="czl"><div class="gh">고른 글자를 가려요 · 글자를 먼저 골라 주세요</div>' + CZS.map(function (c) { return '<button type="button" data-czk="' + c[1] + '"><span class="cz" data-cz="' + c[1] + '">비밀 문장</span><em>' + c[0] + '</em></button>'; }).join('') + '<button type="button" data-czk="off" class="czoff">↺ 가리기 풀기</button></div>';
     pop.innerHTML = h; pop.dataset.k = k; pop.classList.add('on'); popAt = Date.now();
     var r = b.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight, top = r.bottom + 6;
-    var VV = window.visualViewport, v0 = VV ? VV.offsetTop : 0, v1 = v0 + (VV ? VV.height : innerHeight);   /* 자판 위로 보이는 만큼만 */
+    var VV = window.visualViewport, v0 = VV ? VV.offsetTop : 0, v1 = v0 + (VV ? VV.height : innerHeight); if (dock.classList.contains('rqx-fly')) v1 = Math.max(v0 + 150, dock.getBoundingClientRect().top + 2);   /* 자판 위로 보이는 만큼만 */
     pop.style.maxHeight = v1 - v0 - 16 + 'px'; pop.style.overflow = 'auto'; ph = pop.offsetHeight;
     if (top + ph > v1 - 8) top = Math.max(v0 + 8, r.top - ph - 6 > v0 + 8 ? r.top - ph - 6 : v1 - ph - 8);
+    if (dock.classList.contains('rqx-fly')) top = Math.max(v0 + 6, v1 - ph - 8);   /* 떠 있는 도구 줄은 안 덮어요 */
     pop.style.top = top + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
     var cc = pop.querySelector('.cusC'), ch = pop.querySelector('.cusH');
     if (cc) cc.addEventListener('change', function () { setColor(cc.value); closePop(); });

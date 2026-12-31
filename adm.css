@@ -17,7 +17,7 @@
 .aw .rqa-vis{gap:0!important;margin:7px 0 6px!important}.aw .rqa-vis button{height:40px!important;border:1px solid var(--ink)!important;margin-left:-1px;background:none!important;color:var(--ink)!important;font:14px var(--kr)!important}.aw .rqa-vis button.on{background:var(--ink)!important;color:var(--pap)!important;font-weight:700!important}
 .aw .as .rqa-btn.g{height:36px!important;padding:0 12px!important;font-size:13px!important;font-weight:400!important}
 .aw .ab{margin-top:22px}
-.aw .rqx-dock,.aw .rqa-tb,.aw .rqx-tb{background:transparent!important;border-color:color-mix(in srgb,var(--ink) 22%,transparent)!important}.aw .rqx-dock{margin:0 0 6px!important;padding:0 0 6px!important}.aw .rqx-dock.rqx-fly{background:var(--pap)!important;border:1.2px solid var(--ink)!important;padding:8px!important}
+.aw .rqx-dock,.aw .rqa-tb,.aw .rqx-tb{background:transparent!important;border-color:color-mix(in srgb,var(--ink) 22%,transparent)!important}.aw .rqx-dock{margin:0 0 6px!important;padding:0 0 6px!important}.aw .rqx-dock.rqx-fly{background:var(--pap)!important;border:0!important;border-top:1.2px solid var(--ink)!important;padding:0 12px 4px!important;margin:0!important}.aw .rqx-tabs button{color:var(--ink);font-family:var(--kr)}
 .aw .rqx-g{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)!important;padding:4px 0!important}.aw .rqx-g .gl{color:var(--ink)!important;font:700 12px/34px var(--kr)!important;width:30px!important}
 .aw .rqa-tb button,.aw .rqx-tb button{border:0!important;color:var(--ink)!important;font-family:var(--kr)!important;height:34px!important;padding:0 7px!important;min-width:32px!important;letter-spacing:-.03em}.aw .rqx-tb button:active{background:var(--ink)!important;color:var(--pap)!important}
 .aw .rqx-act button{color:var(--ink)!important;border:0!important;background:none!important;font:13.5px var(--kr)!important;height:38px!important;padding:0 8px!important}.aw .rqx-act .up{background:var(--ink)!important;color:var(--pap)!important;font-weight:700!important;padding:0 16px!important}
@@ -50,3 +50,6 @@ html #rqaDoor{display:none!important}
 
 /* 발췌와 주고받는 창 */
 #rqRecv.rqa-ov p,#rqRecv.rqa-ov p b,#rqPick.rqa-ov p{color:var(--ink)!important}#rqRecv.rqa-ov p{border-color:color-mix(in srgb,var(--ink) 30%,transparent)!important}
+/* 이어쓰기 물음 · 색/크기/글꼴 작은 창도 종이색으로 */
+.aw .rqk-ask{color:var(--ink)!important;border:1.2px solid var(--ink)!important}.aw .rqk-ask>div:not(.rqa-row){color:var(--ink)!important;opacity:.6}
+.rqx-pop{background:var(--pap)!important;color:var(--ink)!important;border:1.2px solid var(--ink)!important;font-family:var(--kr)!important}.rqx-pop .gh,.rqx-pop .row{color:var(--ink)!important}.rqx-pop .gh{opacity:.6}.rqx-pop .ls button+button{border-top-color:color-mix(in srgb,var(--ink) 14%,transparent)!important}.rqx-pop .szrow button,.rqx-pop .szq button,.rqx-pop .wtl button,.rqx-pop .czl button,.rqx-pop .sw,.rqx-pop .row input{border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}.rqx-pop .szrow input{accent-color:var(--ink)}.rqx-pop .sw.none{background:linear-gradient(135deg,var(--pap) 46%,#c33 46% 54%,var(--pap) 54%)!important}
