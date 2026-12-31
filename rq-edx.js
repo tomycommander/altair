@@ -134,17 +134,25 @@ window.RQ_EDX = function (o, ed) {
   /* ---------- 도구줄 묶어서 화면 위에 붙이기 + 올리기·임시저장·꾸미기 접기 ---------- */
   var dock = D.createElement('div'); dock.className = 'rqx-dock'; $('.rqa-tb').before(dock);
   var act = D.createElement('div'); act.className = 'rqx-act';
-  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="글 스킨 고르기">스킨: 📖 책장</button><span class="sp"></span><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
+  act.innerHTML = '<button type="button" class="fd">▾ 접기</button><button type="button" class="sk" title="글 스킨 고르기">스킨: 📖 책장</button><span class="sp"></span><button type="button" class="pv">미리보기</button><button type="button" class="dr2">임시저장</button><button type="button" class="up">✠ 올리기</button><button type="button" class="cl" aria-label="쓰기 창 닫기">✕</button>';
   dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act); if (o.__sch) o.__sch();   /* 예약이면 단추 이름이 '예약하기' */
   var pop = D.createElement('div'); pop.className = 'rqx-pop'; D.documentElement.appendChild(pop);
+  /* 지금 눈에 보이는 위·아래 자리(이 창 기준). 글쓰기 창은 index.html 안의 iframe(#SB)에 떠서, 아이폰 자판은 맨 바깥 창의 visualViewport 에만 나타나요 → 바깥 것을 읽어서 이 창 자리로 바꿔요 */
+  var TW = window, FR = []; try { while (TW.parent !== TW && TW.frameElement) { FR.push(TW.frameElement); TW = TW.parent; } } catch (e) {}
+  var TV = TW.visualViewport;
+  function vis() {
+    var a = TV ? TV.offsetTop : 0, b = a + (TV ? TV.height : TW.innerHeight), i, r, k;
+    for (i = FR.length - 1; i >= 0; i--) { r = FR[i].getBoundingClientRect(); k = r.height && FR[i].clientHeight ? r.height / FR[i].clientHeight : 1; a = (a - r.top) / k; b = (b - r.top) / k; }
+    b = Math.min(b, window.innerHeight); a = Math.max(0, a); if (!(b > a + 80)) { a = 0; b = window.innerHeight; } return { top: a, bot: b };
+  }
   /* ---------- 떠 있는 작은 단추: 누르면 도구줄을 지금 보이는 화면 맨 위로 불러와요 (원래 자리 도구줄은 그대로) ---------- */
   (function () {
-    var ph = D.createElement('div'), fb = D.createElement('button'), on = false, was = false, V = window.visualViewport;
+    var ph = D.createElement('div'), fb = D.createElement('button'), on = false, was = false, V = TV;
     fb.type = 'button'; fb.className = 'rqx-fab'; fb.setAttribute('aria-label', '글쓰기 도구'); fb.textContent = '✎';
     o.appendChild(fb);
     /* 자판이 올라오면 visualViewport 가 줄어서, 도구는 늘 자판 바로 위에 얇게 붙어요: 종류 이름 한 줄 + 고른 종류의 단추만. 글은 그 위로 다 보여요 */
     function place() {
-      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight, bot = top + h;
+      var q = vis(), top = q.top, bot = q.bot;
       fb.style.display = on ? 'none' : ''; if (!on) { fb.style.top = bot - 58 + 'px'; return; }
       dock.style.top = Math.max(top, bot - dock.offsetHeight) + 'px';
       o.style.paddingBottom = Math.max(0, window.innerHeight - bot) + dock.offsetHeight + 'px';   /* 글 맨 끝도 도구 위로 올라오게 */
@@ -164,34 +172,36 @@ window.RQ_EDX = function (o, ed) {
       else { if (was) dock.classList.add('fold'); dock.classList.remove('rqx-fly'); dock.style.top = ''; o.style.paddingBottom = ''; if (ph.parentNode) ph.remove(); }
       place(); if (on) seeCaret();
     }
+    function mvd() { place(); seeCaret(); }
     dock.__set = set;
     fb.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     fb.addEventListener('mousedown', function (e) { e.preventDefault(); });
     fb.addEventListener('click', function () { set(!on); });
-    if (V) { V.addEventListener('resize', function () { place(); seeCaret(); }); V.addEventListener('scroll', place); }
+    if (V) { V.addEventListener('resize', mvd); V.addEventListener('scroll', place); }
     window.addEventListener('resize', place); o.addEventListener('scroll', place);
     /* 글 칸을 누르면(자판이 올라오면) 저절로 자판 위에 붙고, 자판을 내리면 저절로 들어가요. ✕ 로 닫으면 다음에 글 칸을 다시 누를 때까지 쉬어요 */
     var auto = false, inAt = 0, tm = 0, lastB = 0, touch = window.matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
     function mine() { var a = D.activeElement; return a && (ed.contains(a) || pop.contains(a) || dock.contains(a)); }
     /* 아이폰은 자판이 다 올라온 뒤의 자리를 안 알려 줄 때가 있어서, 쓰는 동안은 계속 다시 재요 */
     function watch() {
-      if (!o.isConnected) { clearInterval(tm); return; }
-      var b = V ? V.offsetTop + V.height : window.innerHeight; if (Math.abs(b - lastB) > 1) { lastB = b; place(); seeCaret(); }
+      if (!o.isConnected) { clearInterval(tm); if (V) { V.removeEventListener('resize', mvd); V.removeEventListener('scroll', place); } return; }
+      var b = vis().bot; if (Math.abs(b - lastB) > 1) { lastB = b; place(); seeCaret(); }
       if (auto && on && !mine() && Date.now() - inAt > 700) { auto = false; set(false); }
     }
-    tm = setInterval(watch, 200);
+    tm = setInterval(watch, 120);
     [dock, pop].forEach(function (x) { ['pointerdown', 'touchstart'].forEach(function (n) { x.addEventListener(n, function () { inAt = Date.now(); }, { passive: true, capture: true }); }); });
     function wake() { if (!touch || on || dock.classList.contains('mov')) return; auto = true; inAt = Date.now(); set(true); }
     ed.addEventListener('focus', wake);
     ed.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('[contenteditable=false]')) && D.activeElement === ed) wake(); });
     place();
   })();
-  try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 도구 펼치기'; } } catch (e) {}
+  try { if (localStorage.getItem('rq-edfold') === '1') { dock.classList.add('fold'); act.querySelector('.fd').textContent = '▸ 도구'; } } catch (e) {}
   act.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   act.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 도구 펼치기' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
+    if (b.classList.contains('fd')) { var f = dock.classList.toggle('fold'); b.textContent = f ? '▸ 도구' : '▾ 접기'; try { localStorage.setItem('rq-edfold', f ? '1' : '0'); } catch (x) {} closePop(); return; }
     if (b.classList.contains('cl')) { if ((ed.textContent.trim() || (ttl && ttl.value.trim())) && !confirm('쓰던 글 창을 닫을까요?\n쓰던 글은 이 기기에 남아서 다시 열면 이어 쓸 수 있어요.')) return; var xb = o.querySelector('.rqa-x'); xb && xb.click(); return; }
     if (b.classList.contains('sk')) { skOpen(); return; }
+    if (b.classList.contains('pv')) { closePop(); if (o.__pv) o.__pv(); return; }
     if (b.classList.contains('dr2')) { var d0 = $('.rqa-btn.dr'); d0 && d0.click(); return; }
     if (b.classList.contains('up')) { var g = $('.rqa-btn.go'); if (g) { g.scrollIntoView({ block: 'center' }); g.click(); } } });
   /* 글 스킨(성경 책장) 켜고 끄기 — 끄면 글 맨 앞에 보이지 않는 표시를 넣어 두고, 글 화면이 그걸 보고 꾸밈을 안 씌워요 */
@@ -421,7 +431,7 @@ window.RQ_EDX = function (o, ed) {
     if (k == 'cz') h = '<div class="czl"><div class="gh">고른 글자를 가려요 · 글자를 먼저 골라 주세요</div>' + CZS.map(function (c) { return '<button type="button" data-czk="' + c[1] + '"><span class="cz" data-cz="' + c[1] + '">비밀 문장</span><em>' + c[0] + '</em></button>'; }).join('') + '<button type="button" data-czk="off" class="czoff">↺ 가리기 풀기</button></div>';
     pop.innerHTML = h; pop.dataset.k = k; pop.classList.add('on'); popAt = Date.now();
     var r = b.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight, top = r.bottom + 6;
-    var VV = window.visualViewport, v0 = VV ? VV.offsetTop : 0, v1 = v0 + (VV ? VV.height : innerHeight); if (dock.classList.contains('rqx-fly')) v1 = Math.max(v0 + 150, dock.getBoundingClientRect().top + 2);   /* 자판 위로 보이는 만큼만 */
+    var vq = vis(), v0 = vq.top, v1 = vq.bot; if (dock.classList.contains('rqx-fly')) v1 = Math.max(v0 + 150, dock.getBoundingClientRect().top + 2);   /* 자판 위로 보이는 만큼만 */
     pop.style.maxHeight = v1 - v0 - 16 + 'px'; pop.style.overflow = 'auto'; ph = pop.offsetHeight;
     if (top + ph > v1 - 8) top = Math.max(v0 + 8, r.top - ph - 6 > v0 + 8 ? r.top - ph - 6 : v1 - ph - 8);
     if (dock.classList.contains('rqx-fly')) top = Math.max(v0 + 6, v1 - ph - 8);   /* 떠 있는 도구 줄은 안 덮어요 */
