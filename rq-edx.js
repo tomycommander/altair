@@ -87,13 +87,13 @@ var CSS = [
 '.rqx-skv .ok{flex:none;display:block;margin:0 18px 18px;height:48px;line-height:48px;text-align:center;font-size:16px;font-weight:700;background:var(--ink,#111);color:var(--pap,#f7f7f5)}',
 '@media (min-width:760px){.rqx-skv .bx{max-width:820px}.rqx-skv .gd{grid-template-columns:repeat(4,1fr)}}',
 /* HTML 칸 자리 옮기기 */
-'.rqa-ed .rq-html.rqx-moving{outline:2px solid #d0303a;outline-offset:3px}',
-'.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid #8a1520;background:#140406;color:#ece4d6;font:12.5px "Nanum Myeongjo",serif}',
-'.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:#c8a15a}',
+'.rqa-ed .rq-html.rqx-moving{outline:2px solid var(--ink,#111);outline-offset:3px}',
+'.rqx-mv{display:none;align-items:center;gap:6px;margin:6px 0 2px;padding:8px;border:1px solid var(--ink,#111);background:var(--pap,#f7f7f5);color:var(--ink,#111);font:12.5px "Nanum Myeongjo",serif}',
+'.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:inherit}',
 /* 흐림 효과(backdrop-filter)가 있으면 그 안의 fixed 가 화면이 아니라 창에 붙어서 글과 함께 밀려 올라가요 → 글쓰기에선 꺼요. ✕(닫기)는 예전처럼 맨 위에만 */
 'html.rqx-on .rqa-ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(5,4,4,.96)}html.rqx-on .rqa-x{position:absolute}',
 '.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:10px;right:10px;margin:0!important;z-index:2147483646;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 24px rgba(0,0,0,.75);padding:8px 10px!important;border:1px solid rgba(176,42,42,.55);border-radius:12px;transform-origin:calc(100% - 22px) 100%;animation:rqxPop .22s ease-out}@keyframes rqxPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}',
-'.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid rgba(236,228,214,.3);background:none;color:#ece4d6;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:#8a1520;background:#2a0609}'
+'.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid currentColor;background:none;color:inherit;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:var(--ink,#111);background:var(--ink,#111);color:var(--pap,#f7f7f5)}'
 ].join('\n');
 
 /* 모자이크·하트 무늬 (발췌 사이트와 똑같이 만들어요) */
@@ -195,11 +195,11 @@ window.RQ_EDX = function (o, ed) {
     if (tbA.onclick) tbA.onclick(e); }
   /* HTML 칸 넣기: 글 쓰던 자리(없으면 맨 아래) 다음 줄에 칸을 넣고, 바로 HTML 넣는 창을 열어요 — 폰에서 글자 칸을 안 눌러 둬도 돼요 */
   /* 삐삐(3D) 넣기 · 고치기 — 창과 그림은 rq-pager.js */
-  function pgrJs(f) { if (window.RQ_PAGER) return f(); var x = D.createElement('script'); x.src = '/rq-pager.js?v=2'; x.onload = f; x.onerror = function () { toast('삐삐를 불러오지 못했어요. 새로고침해 주세요'); }; D.head.appendChild(x); }
-  function pgr(blk) { pgrJs(function () { RQ_PAGER.edit(o, ed, blk, function (h) {
-    if (h == null) { blk.remove(); after(); return; }
+  function pgrJs(f) { if (window.RQ_PAGER) return f(); var x = D.createElement('script'); x.src = '/rq-pager.js?v=3'; x.onload = f; x.onerror = function () { toast('삐삐를 불러오지 못했어요. 새로고침해 주세요'); }; D.head.appendChild(x); }
+  function pgr(blk) { pgrJs(function () { RQ_PAGER.edit(o, ed, blk, function (h, mvn) {
+    if (h == null) { if (moving === blk) stopMove(); blk.remove(); after(); return; }
     if (blk) blk.innerHTML = h; else { var b = D.createElement('div'); b.className = 'rq-html rq-pgr'; b.setAttribute('contenteditable', 'false'); b.innerHTML = h; place1(b); b.scrollIntoView({ block: 'center' }); }
-    after(); }); }); }
+    after(); if (mvn) startMove(blk); }); }); }
   ed.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.rq-pgr'); if (!b || !ed.contains(b)) return; e.preventDefault(); e.stopPropagation(); lastBlk = b; pgr(b); }, true);
   if (ed.querySelector('.rq-pgr')) pgrJs(function () { RQ_PAGER.ecss(); }); else { var pmo = new MutationObserver(function () { if (ed.querySelector('.rq-pgr')) { pmo.disconnect(); pgrJs(function () { RQ_PAGER.ecss(); }); } }); pmo.observe(ed, { childList: true, subtree: true }); }
   /* 글 쓰던 자리 다음 줄(없으면 맨 아래)에 넣기 */
@@ -237,7 +237,7 @@ window.RQ_EDX = function (o, ed) {
   function lift(b) { if (b.parentNode === ed) return; var t = top(b); t.after(b); }
   function sib(b, dir) { var x = dir < 0 ? b.previousSibling : b.nextSibling; while (x && x.nodeType === 3 && !x.data.trim()) x = dir < 0 ? x.previousSibling : x.nextSibling; return x; }
   function show(b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-  function startMove(b) { if (moving) moving.classList.remove('rqx-moving'); moving = b; lift(b); b.classList.add('rqx-moving'); mv.classList.add('on'); dock.classList.add('mov'); show(b); }
+  function startMove(b) { if (moving) moving.classList.remove('rqx-moving'); moving = b; mv.firstChild.textContent = b.classList.contains('rq-pgr') ? '삐삐' : 'HTML 칸'; lift(b); b.classList.add('rqx-moving'); mv.classList.add('on'); dock.classList.add('mov'); show(b); }
   function stopMove() { if (moving) moving.classList.remove('rqx-moving'); moving = null; mv.classList.remove('on'); dock.classList.remove('mov'); after(); }
   mv.addEventListener('pointerdown', function (e) { e.preventDefault(); });
   mv.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !moving) return;
