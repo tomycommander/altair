@@ -92,7 +92,7 @@ var CSS = [
 '.rqx-mv.on{display:flex}.rqx-mv span{flex:none;font-size:12px;color:inherit}',
 /* 흐림 효과(backdrop-filter)가 있으면 그 안의 fixed 가 화면이 아니라 창에 붙어서 글과 함께 밀려 올라가요 → 글쓰기에선 꺼요. ✕(닫기)는 예전처럼 맨 위에만 */
 'html.rqx-on .rqa-ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(5,4,4,.96)}html.rqx-on .rqa-x{position:absolute}',
-'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:10px;right:10px;margin:0!important;z-index:2147483646;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 24px rgba(0,0,0,.75);padding:8px 10px!important;border:1px solid rgba(176,42,42,.55);border-radius:12px;transform-origin:calc(100% - 22px) 100%;animation:rqxPop .22s ease-out}@keyframes rqxPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}',
+'.rqx-dock.mov .rqx-act{display:none}\n.rqx-fab{position:fixed;right:14px;z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid rgba(176,42,42,.7);background:rgba(11,9,8,.92);color:#ece4d6;font:18px/1 serif;box-shadow:0 4px 14px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent;padding:0}.rqx-fab.on{background:#7a1a17;border-color:#b02a2a}\n.rqx-dock.rqx-fly{position:fixed!important;left:10px;right:10px;margin:0!important;z-index:2147483646;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 24px rgba(0,0,0,.75);padding:8px 10px!important;border:1px solid rgba(176,42,42,.55);border-radius:12px;transform-origin:calc(100% - 22px) 100%;animation:rqxPop .22s ease-out}.rqx-dock.rqx-fly .rqx-act .fd{display:none!important}@keyframes rqxPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}',
 '.rqx-mv button{flex:1;height:40px;min-width:0;padding:0 6px;border:1px solid currentColor;background:none;color:inherit;font:14px "Nanum Myeongjo",serif;cursor:pointer;border-radius:0;white-space:nowrap;-webkit-tap-highlight-color:transparent}.rqx-mv .ok{border-color:var(--ink,#111);background:var(--ink,#111);color:var(--pap,#f7f7f5)}'
 ].join('\n');
 
@@ -138,16 +138,19 @@ window.RQ_EDX = function (o, ed) {
   dock.appendChild($('.rqa-tb')); dock.appendChild(tb); dock.appendChild(act);
   /* ---------- 떠 있는 작은 단추: 누르면 도구줄을 지금 보이는 화면 맨 위로 불러와요 (원래 자리 도구줄은 그대로) ---------- */
   (function () {
-    var ph = D.createElement('div'), fb = D.createElement('button'), on = false, V = window.visualViewport;
+    var ph = D.createElement('div'), fb = D.createElement('button'), on = false, was = false, V = window.visualViewport;
     fb.type = 'button'; fb.className = 'rqx-fab'; fb.setAttribute('aria-label', '글쓰기 도구'); fb.textContent = '✎';
     o.appendChild(fb);
+    /* 자판이 올라오면 visualViewport 가 줄어서, 도구는 늘 자판 바로 위에 붙어요. ✕ 는 도구 오른쪽 위 */
     function place() {
-      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight;
-      var ft = top + h - 58; fb.style.top = ft + 'px';
-      if (on) { dock.style.maxHeight = Math.max(120, ft - top - 16) + 'px'; dock.style.top = Math.max(top + 8, ft - 10 - dock.offsetHeight) + 'px'; }
+      var top = V ? V.offsetTop : 0, h = V ? V.height : window.innerHeight, bot = top + h, kb = window.innerHeight - h > 140 || D.documentElement.clientHeight - h > 140;
+      if (!on) { fb.style.top = bot - 58 + 'px'; return; }
+      dock.style.maxHeight = Math.max(120, Math.min(h - 70, kb ? h * .5 : h * .62)) + 'px';
+      var t = Math.max(top + 56, bot - 8 - dock.offsetHeight); dock.style.top = t + 'px'; fb.style.top = t - 50 + 'px';
     }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (on) place(); }).observe(dock);
     function set(v) {
-      on = v; fb.classList.toggle('on', on); fb.textContent = on ? '✕' : '✎';
+      on = v; if (on) { was = dock.classList.contains('fold'); dock.classList.remove('fold'); } else if (was) dock.classList.add('fold'); fb.classList.toggle('on', on); fb.textContent = on ? '✕' : '✎';
       if (on) { ph.style.height = dock.offsetHeight + 'px'; dock.before(ph); dock.classList.add('rqx-fly'); }
       else { dock.classList.remove('rqx-fly'); dock.style.top = ''; if (ph.parentNode) ph.remove(); }
       place();
@@ -264,6 +267,27 @@ window.RQ_EDX = function (o, ed) {
   if (vpm) vpm.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
   var mo = new MutationObserver(function () { if (!o.isConnected) { pop.remove(); toastEl.remove(); ov.remove(); mo.disconnect(); D.documentElement.classList.remove('rqx-on'); if (vpm && vp0 != null && !D.querySelector('article.rqps')) vpm.setAttribute('content', vp0); } }); mo.observe(D.documentElement, { childList: true, subtree: true });
 
+  /* ---------- 복사해 온 글에 딸려 온 색 지우기 ----------
+     어두운 화면(티팟·메모 등)에서 복사하면 그 화면의 배경색까지 글자에 붙어서 검정 형광펜처럼 보여요.
+     붙여넣을 때: 검정·흰색·회색 배경과 글자색은 지우고, 알록달록한 형광펜·글자색은 둬요.
+     이미 들어와 있던 것: 글자가 안 보일 만큼 어두운 배경만 지워요. 가리기·HTML 칸은 안 건드려요 */
+  var hlAt = 0, pasteAt = 0;
+  function rgb(c) { var m = String(c || '').match(/[\d.]+/g); return m && m.length > 2 ? [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1] : null; }
+  function plain(c) { return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) < 26; }
+  function tidyBg(root, pasted) {
+    var L = [].slice.call(root.querySelectorAll('[style*="background"],[bgcolor]' + (pasted ? ',[style*="color"],font[color]' : ''))); if (root !== ed && root.matches && root.matches('[style],[bgcolor]')) L.unshift(root);
+    var n = 0; L.forEach(function (x) {
+      if (x.closest('.rq-html,.rq-page,.rq-song,.cz,[class*="cz-"],[data-cz],.rq-spo')) return;
+      var c = rgb(getComputedStyle(x).backgroundColor), own = x.style.background || x.style.backgroundColor || x.getAttribute('bgcolor');
+      if (own && c && c[3] > .05 && x.style.backgroundImage.indexOf('url') < 0) { var dark = Math.max(c[0], c[1], c[2]) < 70; var tc = rgb(getComputedStyle(x).color), hid = dark && tc && Math.max(tc[0], tc[1], tc[2]) < 120; if (hid || pasted && plain(c)) { x.style.removeProperty('background'); x.style.removeProperty('background-color'); x.removeAttribute('bgcolor'); n++; } }
+      if (pasted && !x.hasAttribute('data-rqc')) { var f = x.style.color || x.getAttribute('color'), t = f && rgb(getComputedStyle(x).color); if (t && plain(t)) { x.style.removeProperty('color'); x.removeAttribute('color'); n++; } }
+      if (x.getAttribute('style') === '') x.removeAttribute('style');
+    }); return n; }
+  ed.addEventListener('paste', function () { pasteAt = Date.now(); }, true);
+  new MutationObserver(function (ms) { if (Date.now() - hlAt < 500) return; var p = Date.now() - pasteAt < 900, any = 0;
+    ms.forEach(function (m) { if (m.type === 'attributes') { if (p) any += tidyBg(m.target, p); return; } [].forEach.call(m.addedNodes, function (x) { if (x.nodeType === 1 && ed.contains(x)) any += tidyBg(x, p); }); }); if (any) after(); }).observe(ed, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  setTimeout(function () { if (tidyBg(ed, false)) after(); }, 0);
+
   /* ---------- 고른 곳 기억 ---------- */
   var saved = null, lastSpans = null, lastMade = [];
   var inEd = function (n) { return n && ed.contains(n); };
@@ -366,7 +390,9 @@ window.RQ_EDX = function (o, ed) {
     if (k == 'cz') h = '<div class="czl"><div class="gh">고른 글자를 가려요 · 글자를 먼저 골라 주세요</div>' + CZS.map(function (c) { return '<button type="button" data-czk="' + c[1] + '"><span class="cz" data-cz="' + c[1] + '">비밀 문장</span><em>' + c[0] + '</em></button>'; }).join('') + '<button type="button" data-czk="off" class="czoff">↺ 가리기 풀기</button></div>';
     pop.innerHTML = h; pop.dataset.k = k; pop.classList.add('on'); popAt = Date.now();
     var r = b.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight, top = r.bottom + 6;
-    if (top + ph > innerHeight - 8 && r.top - ph - 6 > 8) top = r.top - ph - 6;
+    var VV = window.visualViewport, v0 = VV ? VV.offsetTop : 0, v1 = v0 + (VV ? VV.height : innerHeight);   /* 자판 위로 보이는 만큼만 */
+    pop.style.maxHeight = v1 - v0 - 16 + 'px'; pop.style.overflow = 'auto'; ph = pop.offsetHeight;
+    if (top + ph > v1 - 8) top = Math.max(v0 + 8, r.top - ph - 6 > v0 + 8 ? r.top - ph - 6 : v1 - ph - 8);
     pop.style.top = top + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
     var cc = pop.querySelector('.cusC'), ch = pop.querySelector('.cusH');
     if (cc) cc.addEventListener('change', function () { setColor(cc.value); closePop(); });
@@ -377,7 +403,7 @@ window.RQ_EDX = function (o, ed) {
     /* 이 단추로 고른 색이라는 표시 → 책장(양피지) 글에서도 이 색이 보여요 */
     var s = getSelection(); if (!s.rangeCount) return; var r = s.getRangeAt(0);
     ed.querySelectorAll('[style*="color"]').forEach(function (x) { if (x.style.color && r.intersectsNode(x)) x.setAttribute('data-rqc', '1'); }); after(); }
-  function setHL(c) { if (c == 'none') return cmd('hiliteColor', 'transparent'); cmd('hiliteColor', c); $('.cvH').style.background = c; }
+  function setHL(c) { hlAt = Date.now(); if (c == 'none') return cmd('hiliteColor', 'transparent'); cmd('hiliteColor', c); $('.cvH').style.background = c; }
   pop.addEventListener('input', function (e) { if (e.target.id == 'rqxSzR') setSz(+e.target.value); });
   pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
     if (d.ff) { wrap({ fontFamily: stack(d.ff) }); $('.fontB').textContent = b.textContent.split(' (')[0]; }
