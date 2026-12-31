@@ -1,5 +1,5 @@
 /* ✠ 글 안의 3D 삐삐 — <div class="rq-html rq-pgr"><p>22:14|486|사랑해</p>…</div> 를 손으로 돌리는 삐삐로 그려요.
-   - 라이브러리 없이 WebGL 로 직접 그림(판화 줄무늬). 색은 --ink/--pap 라 검은 화면(html.night)이면 같이 바뀜
+   - 라이브러리 없이 WebGL 로 직접 그림(검은 무광 플라스틱·유리 액정). 검은 화면(html.night)이면 테두리 빛이 조금 밝아짐. 멈추면 한 번 더 곱게 그림
    - 옆으로 끌면 돌아가고(위아래로 밀면 글이 스크롤), 톡 누르면 다음 숫자. 움직일 때만 그려서 배터리 안 먹음
    - 글쓰기 창: rq-edx.js 의 [삐삐] 단추 → RQ_PAGER.edit() */
 (function () {
@@ -8,69 +8,122 @@ var D = document, H = D.documentElement;
 var CSS = '.article-content .rq-pgr{display:block;margin:26px auto;padding:0;border:0;background:none;text-align:center;overflow:visible}.rq-pgr>.pgl{display:none}.pgv{position:relative;width:min(320px,100%);margin:0 auto;outline-offset:2px}.pgv canvas{display:block;width:100%;aspect-ratio:290/208;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:0}.pgv canvas:active{cursor:grabbing}.pgv canvas:focus-visible{outline:1.5px dashed var(--ink,#121212)}.article .pgv .cp.cp{margin:0!important;padding:0!important;text-align:center!important;text-indent:0!important;color:var(--ink,#121212);font:14px/1.6 "Nanum Myeongjo","Noto Serif KR",serif;opacity:.78;min-height:1.6em}.article .pgv .ct.ct{margin:2px 0 0!important;padding:0!important;text-align:center!important;text-indent:0!important;color:var(--ink,#121212);font:11px/1.6 "Nanum Myeongjo",serif;opacity:.5}';
 function css() { if (D.getElementById('rq-pgr-css')) return; var s = D.createElement('style'); s.id = 'rq-pgr-css'; s.textContent = CSS; D.head.appendChild(s); }
 
-/* ---------- 액정 글자 (5×7 점) ---------- */
-var F = { '0': [14, 17, 17, 17, 17, 17, 14], '1': [4, 12, 4, 4, 4, 4, 14], '2': [14, 17, 1, 6, 8, 16, 31], '3': [30, 1, 1, 14, 1, 1, 30], '4': [2, 6, 10, 18, 31, 2, 2], '5': [31, 16, 30, 1, 1, 17, 14], '6': [6, 8, 16, 30, 17, 17, 14], '7': [31, 1, 2, 4, 4, 4, 4], '8': [14, 17, 17, 14, 17, 17, 14], '9': [14, 17, 17, 15, 1, 2, 12], ':': [0, 4, 0, 0, 0, 4, 0], '-': [0, 0, 0, 14, 0, 0, 0], '*': [0, 21, 14, 31, 14, 21, 0], '#': [10, 10, 31, 10, 31, 10, 10], ' ': [0, 0, 0, 0, 0, 0, 0] };
-var BELL = [8, 28, 62, 62, 62, 127, 8];
+/* ---------- 액정: 전자시계 숫자 (빨강=켜진 칸, 초록=꺼진 칸 자국) ---------- */
+var SG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '' };
 function lcd(m) {
-  var W = 100, C = 8, c = D.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 256; x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 256); x.fillStyle = '#fff'; x.setTransform(1024 / (W * C), 0, 0, 256 / (25 * C), 0, 0);
-  function dot(i, j, s) { x.fillRect(i * C + .6, j * C + .6, C * s - 1.2, C * s - 1.2); }
-  function put(t, ox, oy, s, w) { t.split('').forEach(function (h) { (F[h] || F[' ']).forEach(function (r, j) { for (var i = 0; i < 5; i++) if (r >> (4 - i) & 1) for (var a = 0; a < s; a++) for (var b = 0; b < s; b++) dot(ox + i * s + a, oy + j * s + b, 1); }); ox += 6 * s; }); }
-  if (m.t) put(m.t, W - 5 - m.t.length * 6, 2, 1);
-  if (m.t) BELL.forEach(function (r, j) { for (var i = 0; i < 7; i++) if (r >> (6 - i) & 1) dot(W - 16 - m.t.length * 6 + i, 2 + j, 1); });
-  var s = m.n.length > 7 ? 1 : 2; put(m.n.slice(0, 15), 5, s === 2 ? 9 : 14, s); return c;
+  var c = D.createElement('canvas'), x = c.getContext('2d'); c.width = 1800; c.height = 512; x.fillStyle = '#000'; x.fillRect(0, 0, 1800, 512); x.globalCompositeOperation = 'lighter';
+  function poly(a) { x.beginPath(); a.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); x.closePath(); x.fill(); }
+  function digit(ch, X, Y, w, h) {
+    var t = h * .125, g = h * .007, q = h / 2; x.save(); x.transform(1, 0, -.09, 1, X + h * .09, Y);
+    function H_(y) { var a = t / 2 + g, k = t / 2; return [[a, y], [a + k, y - k], [w - a - k, y - k], [w - a, y], [w - a - k, y + k], [a + k, y + k]]; }
+    function V_(u, y) { var a = t / 2 + g, k = t / 2; return [[u, y + a], [u + k, y + a + k], [u + k, y + q - t / 2 - a - k + t / 2], [u, y + q - a], [u - k, y + q - t / 2 - a - k + t / 2], [u - k, y + a + k]]; }
+    var k = t / 2, S = { a: H_(k), g: H_(q), d: H_(h - k), f: V_(k, 0), b: V_(w - k, 0), e: V_(k, q), c: V_(w - k, q) }, on = SG[ch];
+    if (on === undefined) { x.fillStyle = '#f00'; if (ch === ':') { x.fillRect(w / 2 - k, h * .28, t, t); x.fillRect(w / 2 - k, h * .64, t, t); } else for (var i = -1; i < 2; i++) { x.save(); x.translate(w / 2, q); x.rotate(i * 1.05); x.fillRect(-w * .38, -k * .7, w * .76, t * .7); x.restore(); } }
+    else for (var s in S) { x.fillStyle = on.indexOf(s) >= 0 ? '#f00' : '#0f0'; poly(S[s]); }
+    x.restore();
+  }
+  function text(t, X, Y, h, p) { t.split('').forEach(function (ch) { digit(ch, X, Y, h * .54, h); X += (ch === ':' ? .5 : 1) * p; }); }
+  var n = m.n.slice(0, 15), N = Math.max(7, n.length), p = 1690 / N, hh = Math.min(292, p * 1.42); 
+  /* 숫자가 8칸보다 짧으면 남는 칸은 꺼진 채로 */
+  while (n.length < N) n += ' ';
+  x.save(); x.translate(56, (m.t ? 178 : 110) + (292 - hh) / 2); n.split('').forEach(function (ch, i) { digit(ch, i * p, 0, hh * .55, hh); }); x.restore();
+  if (m.t) { var th = 104, tp = 78, W = m.t.split('').reduce(function (a, ch) { return a + (ch === ':' ? .62 : 1) * tp; }, 0), X = 1740 - W; m.t.split('').forEach(function (ch) { digit(ch, X - (ch === ':' ? 5 : 0), 46, 57, th); X += (ch === ':' ? .62 : 1) * tp; });
+    /* 종 그림 */ x.save(); x.translate(108, 92); x.scale(1.5, 1.5); x.fillStyle = '#f00'; x.beginPath(); x.moveTo(-30, 24); x.quadraticCurveTo(-20, 14, -20, -4); x.bezierCurveTo(-20, -34, 20, -34, 20, -4); x.quadraticCurveTo(20, 14, 30, 24); x.closePath(); x.fill(); x.beginPath(); x.arc(0, 30, 7, 0, 7); x.fill(); x.restore(); }
+  return c;
 }
 
-/* ---------- 그리기: 하나의 WebGL 을 여러 삐삐가 같이 씀 ---------- */
+/* ---------- 그리기: 검은 무광 플라스틱 + 유리 액정. 하나의 WebGL 을 여러 삐삐가 같이 씀 ---------- */
 var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-var FS = ['#extension GL_OES_standard_derivatives : enable', 'precision highp float;', 'uniform vec2 R;uniform mat3 M;uniform vec3 I,B;uniform float N;uniform sampler2D T;',
-'float r2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}',
-'float ex(float d,float z,float h,float r){vec2 w=vec2(d,abs(z)-h)+r;return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}',
-'const vec2 SC=vec2(-.2,.26);',
-'float map(vec3 p){',
-' float o=r2(p.xy,vec2(1.5,.98),.34);float d=ex(o,p.z,.31,.13);',
-' if(p.z>.1){float s=r2(p.xy-SC,vec2(1.12,.47),.17);d=max(d,-ex(abs(s)-.012,p.z-.31,.035,.008));',
-'  d=max(d,-ex(r2(p.xy-SC,vec2(.93,.285),.06),p.z-.31,.055,.012));',
-'  float b=r2(p.xy-vec2(-.93,-.365),vec2(.315,.085),.05);b=min(b,r2(p.xy-vec2(-.2,-.365),vec2(.315,.085),.05));b=min(b,r2(p.xy-vec2(.53,-.365),vec2(.315,.085),.05));',
-'  d=min(d,ex(b,p.z-.31,.05,.03));',
-'  vec2 g=p.xy-vec2(1.13,-.42);g.x+=g.y*-.42;g.x-=.105*clamp(floor(g.x/.105+.5),-1.,1.);d=max(d,-ex(r2(g,vec2(.018,.16),.018),p.z-.31,.07,.01));}',
-' d=max(d,-ex(abs(p.z+.02)-.012,o,.028,.006));',
-' if(p.z<-.1){float c=ex(r2(p.xy-vec2(0.,.05),vec2(.56,.72),.12),p.z+.45,.035,.025);c=min(c,ex(r2(p.xy-vec2(0.,.6),vec2(.4,.1),.05),p.z+.36,.1,.02));d=min(d,c);}',
-' return d;}',
-'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}',
-'float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}',
-'void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y;vec3 ro=M*vec3(0.,0.,12.),rd=normalize(M*vec3(q*.268,-1.));',
-' float t=9.7,md=9.,h=0.;vec3 p;for(int i=0;i<80;i++){p=ro+rd*t;float d=map(p);md=min(md,d/t);if(d<.0012){h=1.;break;}t+=d*.92;if(t>14.3)break;}',
-' float px=.268/R.y;float al=h>.5?1.:clamp(1.-md/px/1.6,0.,1.);if(al<=0.){gl_FragColor=vec4(0.);return;}',
-' if(h<.5){gl_FragColor=vec4(I*al,al);return;}',
-' vec2 e=vec2(.0022,0.);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));',
-' vec3 L=normalize(M*vec3(-.45,.75,.8)),L2=normalize(M*vec3(.9,-.1,.5));float nv=max(dot(n,-rd),0.);',
-' float ao=clamp(.35+.65*map(p+n*.09)/.09,0.,1.);vec3 rf=reflect(rd,n);',
-' float s=.12+.56*max(dot(n,L),0.)+.16*max(dot(n,L2),0.);s*=mix(.45,1.,ao);s+=.75*pow(max(dot(rf,L),0.),14.);',
-' s+=(ns(p.xy*2.3+7.)-.5)*.38+(ns(p.xy*vec2(5.,9.)+3.)-.5)*.10;',
-' float b=min(min(r2(p.xy-vec2(-.93,-.365),vec2(.33,.1),.05),r2(p.xy-vec2(-.2,-.365),vec2(.33,.1),.05)),r2(p.xy-vec2(.53,-.365),vec2(.33,.1),.05));',
-' bool bt=b<0.&&p.z>.325;if(bt){s=.62+.5*n.z;}',
-' float u=(p.y+p.z*.62+p.x*.012)*31.;float w=max(fwidth(u),.02);float tr=abs(fract(u)-.5)*2.;',
-' s=clamp(s,0.,1.);float cv=N>.5?.08+.9*s:.95-.93*s;float ink=clamp((cv-tr)/(2.*w)+.5,0.,1.);ink=mix(ink,cv,smoothstep(.45,.9,w));',
-' if(s>.93)ink=N>.5?1.:0.;',
-' if(bt){vec2 a=p.xy-vec2(-.2,-.365);float ar=max(abs(a.x)*.8+a.y-.03,-a.y-.03);vec2 c=p.xy-vec2(.53,-.365);ar=min(ar,max(abs(c.y)*1.6+c.x-.05,-c.x-.06));vec2 m=abs(p.xy-vec2(-.93,-.365))-vec2(.07,.014);ar=min(ar,max(m.x,m.y));if(ar<0.&&n.z>.9)ink=N>.5?0.:1.;}',
-' vec2 v=(p.xy-SC)/vec2(.93,.285)*.5+.5;if(p.z>.2&&p.z<.29&&n.z>.8&&v.x>0.&&v.x<1.&&v.y>0.&&v.y<1.){float g=texture2D(T,vec2(v.x,1.-v.y)).r;float sh=pow(max(dot(rf,L),0.),30.)*.25;ink=N>.5?(1.-g)*(.84+sh):g*(.96-sh);}',
-' float rim=1.-smoothstep(.10,.20,nv);ink=max(ink,rim*(N>.5?.9:1.));',
-' vec3 c=mix(B,I,ink);gl_FragColor=vec4(c*al,al);}'].join('\n');
+var FS = `precision highp float;
+uniform vec2 R;uniform mat3 M;uniform float N,A;uniform sampler2D T;
+float r2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float ex(float d,float z,float h,float r){vec2 w=vec2(d,abs(z)-h)+r;return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}
+float smx(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}
+const float Z=.35;
+const vec2 LC=vec2(.02,.33),LS=vec2(1.16,.43),DS=vec2(.95,.27);
+float body(vec2 p){return r2(p,vec2(1.5,1.),.27);}
+float lens(vec2 p){vec2 q=p-LC;q.y+=q.x*q.x*.035;return r2(q,LS,.2);}
+float btn(vec2 p){vec2 q=p-vec2(.02,-.335);q.y+=q.x*q.x*.035;float x=q.x-.68*clamp(floor(q.x/.68+.5),-1.,1.);return r2(vec2(x,q.y),vec2(.322,.092),.045);}
+float leaf(vec2 p){vec2 q=p-vec2(.22,-.7);float k=mix(.115,.045,smoothstep(-.8,.8,q.x));return r2(q,vec2(.82,k),k);}
+float slot(vec2 p){vec2 g=p-vec2(-1.08,-.66);g.x-=g.y*.3+g.y*g.y*1.2;g.x-=.115*clamp(floor(g.x/.115+.5),-1.,1.);return r2(g,vec2(.02,.13),.02);}
+float map(vec3 p){
+ float o=body(p.xy);
+ float dome=.035*(1.-dot(p.xy*vec2(.55,.8),p.xy*vec2(.55,.8)));
+ float d=ex(o,p.z,Z+(p.z>0.?dome:0.),.17);
+ if(p.z>.1){float f=p.z-Z-dome;
+  float l=lens(p.xy);d=smx(d,-ex(l,f,.03,.015),.03);d=min(d,ex(l+.022,f+.03,.022,.012));
+  float b=btn(p.xy);d=max(d,-ex(b-.02,f,.05,.01));d=min(d,ex(b,f+.03,.058,.028));
+  d=smx(d,-ex(leaf(p.xy),f,.022,.02),.035);
+  d=max(d,-ex(slot(p.xy),f,.07,.012));}
+ d=max(d,-ex(abs(p.z+.06)-.011,o,.022,.006));
+ if(p.z<-.1){
+  float k=r2(p.xy-vec2(.95,-.1),vec2(.3,.62),.06);d=max(d,-ex(abs(k)-.01,p.z+Z,.02,.005));
+  float c=ex(r2(p.xy-vec2(-.25,.02),vec2(.5,.74),.12),p.z+.5+.05*smoothstep(-.7,.7,p.y),.035,.03);c=min(c,ex(r2(p.xy-vec2(-.25,.56),vec2(.36,.12),.05),p.z+.4,.12,.02));d=min(d,c);}
+ return d;}
+float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float gr(vec3 p){return ns(p*78.)*.6+ns(p*150.+9.)*.4;}
+/* 사진관 조명: 위쪽 큰 창 + 오른쪽 긴 창 + 바닥 반사 (보는 쪽에 고정) */
+float env(vec3 r,float b){vec3 v=r*M;float e=.05+.10*smoothstep(-1.,1.,v.y);
+ vec2 q=v.xy/max(.25,v.z+1.);
+ e+=2.6*smoothstep(.10+b,-.02-b,r2(q-vec2(-.34,.62),vec2(.40,.17),.05))*(1.-.55*b);
+ e+=1.3*smoothstep(.06+b,-.02-b,r2(q-vec2(.86,.0),vec2(.07,.5),.05))*(1.-.4*b);
+ e+=.5*smoothstep(.1+b,-.05-b,r2(q-vec2(-.2,-.95),vec2(.7,.1),.05));return e;}
+vec4 shade(vec2 fc){vec2 q=(fc-.5*R)/R.y;vec3 ro=M*vec3(0.,0.,12.),rd=normalize(M*vec3(q*.268,-1.));
+ float t=9.8,md=9.,h=0.;vec3 p;for(int i=0;i<90;i++){p=ro+rd*t;float d=map(p);md=min(md,d/t);if(d<.0008){h=1.;break;}t+=d*.88;if(t>14.2)break;}
+ if(h<.5)return vec4(0.);
+ vec2 e=vec2(.0016,0.);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+ float dome=.035*(1.-dot(p.xy*vec2(.55,.8),p.xy*vec2(.55,.8))),f=p.z-Z-dome;
+ bool fr=p.z>.2&&n.z>.3;bool gl=fr&&lens(p.xy)<-.018&&f>-.06;bool bt=p.z>.2&&btn(p.xy)<.002&&f>-.045;bool in_=p.z>.2&&slot(p.xy)<.0;
+ vec3 L=normalize(M*vec3(-.42,.72,.62)),L2=normalize(M*vec3(.95,.05,.35));
+ float ao=clamp(map(p+n*.05)/.05,0.,1.)*.55+clamp(map(p+n*.16)/.16,0.,1.)*.45;
+ float c;
+ if(gl){
+  /* 유리 아래 한 단 깊은 액정 */
+  vec3 gd=refract(rd,vec3(0.,0.,1.),.68);vec2 u=p.xy+gd.xy/max(.3,-gd.z)*.05-LC-vec2(0.,-.015);
+  float ed=r2(u,DS,.03);c=.006;
+  if(ed<0.){vec2 v=u/DS*.5+.5;v.y=1.-v.y;vec3 g=texture2D(T,v).rgb;float s=texture2D(T,v-vec2(.007,.022)).r;
+   float bs=.40+.10*(1.-v.y)+.05*v.x;bs*=.62+.38*smoothstep(0.,-.05,ed);bs*=mix(.82,1.,smoothstep(.0,.16,v.y));
+   bs*=.985+.03*hs(vec3(floor(p.xy*130.),1.));
+   bs*=1.-.16*s;bs*=1.-.045*g.g;c=mix(bs,.004,g.r*.99);c*=.55+.45*max(-rd.z,0.);}
+  else c+=.05*smoothstep(.018,.0,abs(ed-.012));
+  float F=.045+.955*pow(1.-max(dot(n,-rd),0.),5.);if(ed<0.)F*=.42;vec3 gm=normalize(n+vec3(p.xy-LC,0.)*vec3(.10,.16,0.));vec3 gr_=reflect(rd,gm)*M;float sb=gr_.x+gr_.y*.55;c+=env(reflect(rd,gm),.02)*F*.8+(2.1*smoothstep(.05,.09,sb)*smoothstep(.40,.34,sb)+1.2*smoothstep(.45,.48,sb)*smoothstep(.56,.52,sb))*F*(.35+.65*smoothstep(-.4,.3,p.y-LC.y));
+ }else{
+  /* 오돌토돌한 무광 플라스틱 */
+  float am=bt?.0025:.0085;vec2 k=vec2(.0035,0.);float g0=gr(p);vec3 gn=vec3(gr(p+k.xyy),gr(p+k.yxy),gr(p+k.yyx))-g0;
+  vec3 m=normalize(n-gn/k.x*am);
+  float al=bt?.021:.0135;al*=.7+.6*g0;
+  float df=.16+1.05*max(dot(m,L),0.)+.35*max(dot(m,L2),0.);
+  float nv=max(dot(m,-rd),0.);float F=.04+.55*pow(1.-nv,4.);
+  c=al*df+env(reflect(rd,m),.20)*F*.50+env(reflect(rd,n),.10)*F*.16;
+  vec3 hv=normalize(L-rd);float hb=max(dot(m,hv),0.);c+=.10*pow(hb,18.)+.05*pow(hb,70.);
+  c*=mix(.16,1.,ao);if(in_)c*=.35;
+  if(bt&&n.z>.9){vec2 a=p.xy-vec2(.02,-.335);a.y+=a.x*a.x*.035;
+   float i1=max(abs(a.y)*1.5-(a.x+.68)-.035,(a.x+.68)-.045);
+   float i2=max(abs(a.x)*.9+a.y-.032,-a.y-.026);
+   vec2 z=abs(a-vec2(.68,0.))-vec2(.062,.011);float i3=max(z.x,z.y);
+   c=mix(c,.42*(.4+.6*df),smoothstep(.004,-.004,min(i1,min(i2,i3))));}
+ }
+ if(N>.5)c=c*1.18+.004+.09*pow(1.-max(dot(n,-rd),0.),3.);
+ c=1.-exp(-c*1.55);c=pow(c,1./2.2);
+ return vec4(vec3(c),1.);}
+void main(){vec4 s=shade(gl_FragCoord.xy);
+ if(A>1.5){s=shade(gl_FragCoord.xy+vec2(-.125,-.375))+shade(gl_FragCoord.xy+vec2(.375,-.125))+shade(gl_FragCoord.xy+vec2(.125,.375))+shade(gl_FragCoord.xy+vec2(-.375,.125));s*=.25;}
+ gl_FragColor=s;}`;
 var G = null;
 function gl() {
   if (G) return G; G = { ok: 0 };
   try {
-    var c = D.createElement('canvas'), g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!g || !g.getExtension('OES_standard_derivatives')) return G;
+    var c = D.createElement('canvas'), g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!g) return G;
     var P = g.createProgram(); [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]].forEach(function (s) { var o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); g.attachShader(P, o); });
     g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(P)); g.useProgram(P);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var a = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-    var U = {}; ['R', 'M', 'I', 'B', 'N'].forEach(function (k) { U[k] = g.getUniformLocation(P, k); }); G = { ok: 1, c: c, g: g, U: U, tx: null };
+    g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    var U = {}; ['R', 'M', 'N', 'A'].forEach(function (k) { U[k] = g.getUniformLocation(P, k); }); G = { ok: 1, c: c, g: g, U: U, tx: null };
     c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G = null; });
   } catch (e) { G = { ok: 0, err: String(e) }; window.console && console.warn('rq-pager', e); }
   return G;
 }
-function hex(d) { var m = getComputedStyle(H).getPropertyValue('--pap').trim().match(/^#(..)(..)(..)$/); return m ? [1, 2, 3].map(function (i) { return parseInt(m[i], 16) / 255; }) : d; }
 function rgb(s, d) { var m = String(s).match(/[\d.]+/g); return m && m.length > 2 ? [m[0] / 255, m[1] / 255, m[2] / 255] : d; }
 
 function make(box) {
@@ -79,27 +132,27 @@ function make(box) {
   var hold = D.createElement('div'); hold.className = 'pgl'; while (box.firstChild) hold.appendChild(box.firstChild); box.appendChild(hold);
   var v = D.createElement('div'); v.className = 'pgv'; v.innerHTML = '<canvas tabindex="0" role="button"></canvas><p class="cp" aria-live="polite"></p>' + (ms.length > 1 ? '<p class="ct"></p>' : ''); box.appendChild(v);
   var X = gl(); if (!X.ok) { v.remove(); hold.style.display = 'block'; hold.innerHTML = ms.map(function (m) { return '<p>' + esc(m.n + (m.k ? ' — ' + m.k : '')) + '</p>'; }).join(''); return; }
-  var cv = v.querySelector('canvas'), c2 = cv.getContext('2d'), i = 0, tx = lcd(ms[0]), ry = -.42, rx = .16, vy = 0, vx = 0, buzz = 0, raf = 0, last = 0, aim = null, seen = 0;
+  var cv = v.querySelector('canvas'), c2 = cv.getContext('2d'), i = 0, tx = lcd(ms[0]), ry = -.42, rx = .16, vy = 0, vx = 0, buzz = 0, raf = 0, last = 0, aim = null, seen = 0, mq = 1, slow = 0;
   function cap() { v.querySelector('.cp').textContent = ms[i].k; var t = v.querySelector('.ct'); if (t) t.textContent = (i + 1) + ' / ' + ms.length; cv.setAttribute('aria-label', '삐삐: ' + ms[i].n + (ms[i].k ? ', ' + ms[i].k : '') + (ms.length > 1 ? '. 누르면 다음 숫자' : '')); }
-  function draw(now) {
-    X = gl(); if (!X.ok) return; var g = X.g, dp = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dp), h = Math.round(w * 208 / 290); if (!w) return;
+  function draw(now, fine) {
+    X = gl(); if (!X.ok) return; var g = X.g, dp = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dp * (fine ? 1 : mq)), h = Math.round(w * 208 / 290); if (!w) return;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (X.c.width !== w || X.c.height !== h) { X.c.width = w; X.c.height = h; } g.viewport(0, 0, w, h);
-    if (X.tx !== tx) { g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, g.LUMINANCE, g.UNSIGNED_BYTE, tx); g.generateMipmap(g.TEXTURE_2D); X.tx = tx; }
+    if (X.tx !== tx) { g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, tx); X.tx = tx; }
     var bz = buzz > 0 ? Math.sin(now * .09) * .05 * buzz : 0, a = -ry, b = -rx, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cz = Math.cos(bz), sz = Math.sin(bz);
     /* 화면 → 삐삐 좌표 (Rz·Ry·Rx 의 거꾸로) */
     var m = [[ca, 0, -sa], [sa * sb, cb, ca * sb], [sa * cb, -sb, ca * cb]], r = [[cz * m[0][0] - sz * m[1][0], cz * m[0][1] - sz * m[1][1], cz * m[0][2] - sz * m[1][2]], [sz * m[0][0] + cz * m[1][0], sz * m[0][1] + cz * m[1][1], sz * m[0][2] + cz * m[1][2]], m[2]];
     g.uniformMatrix3fv(X.U.M, false, new Float32Array([r[0][0], r[0][1], r[0][2], r[1][0], r[1][1], r[1][2], r[2][0], r[2][1], r[2][2]]));
-    var ink = rgb(getComputedStyle(v.querySelector('.cp')).color, [.07, .07, .07]), nt = ink[0] > .5; g.uniform3fv(X.U.I, ink); g.uniform3fv(X.U.B, hex(nt ? [.047, .047, .055] : [.965, .965, .957])); g.uniform1f(X.U.N, nt ? 1 : 0); g.uniform2f(X.U.R, w, h);
+    var ink = rgb(getComputedStyle(v.querySelector('.cp')).color, [.07, .07, .07]), nt = ink[0] > .5; g.uniform1f(X.U.A, fine ? 2 : 1); g.uniform1f(X.U.N, nt ? 1 : 0); g.uniform2f(X.U.R, w, h);
     g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3); c2.clearRect(0, 0, w, h); c2.drawImage(X.c, 0, 0);
   }
   function tick(now) {
-    raf = 0; var dt = Math.min(40, now - (last || now)) / 16.7 || 1; last = now; var go = 0;
+    raf = 0; if (last) { /* 느린 기기: 움직이는 동안만 덜 곱게 */ slow = now - last > 32 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && mq > .5) { mq = mq > .8 ? .7 : .5; slow = 0; } } var dt = Math.min(40, now - (last || now)) / 16.7 || 1; last = now; var go = 0;
     if (drag) go = drag.mv; else {
       if (aim) { ry += (aim[0] - ry) * (1 - Math.pow(.86, dt)); rx += (aim[1] - rx) * (1 - Math.pow(.86, dt)); if (Math.abs(aim[0] - ry) + Math.abs(aim[1] - rx) < .004) { ry = aim[0]; rx = aim[1]; aim = null; } go = 1; }
       if (Math.abs(vy) + Math.abs(vx) > .0015) { ry += vy * dt; rx = Math.max(-1.2, Math.min(1.2, rx + vx * dt)); var f = Math.pow(.95, dt); vy *= f; vx *= f; go = 1; }
     }
     if (buzz > 0) { buzz = Math.max(0, buzz - .035 * dt); go = 1; }
-    draw(now); if (go) kick(); else last = 0;
+    draw(now, !go); if (go) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
   function next() { i = (i + 1) % ms.length; tx = lcd(ms[i]); cap(); buzz = calm ? 0 : 1; var k = Math.round(ry / 6.2832) * 6.2832; aim = [k + .2, .12]; vx = vy = 0; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} kick(); }
