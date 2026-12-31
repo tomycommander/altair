@@ -40,15 +40,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 #wv b{display:block;width:3px;border-radius:2px;background:#8b86c9;height:6px;transition:height .12s,background .3s}
 #wv.r3 b{background:#c95b55}#wv.off b{background:#3a3836;height:4px!important}
 #st{font-size:11px;letter-spacing:.35em;color:#7d7873;min-height:14px}
-#bt{display:none;gap:10px;max-width:640px;margin:14px auto 0}
+#bt{display:none;gap:10px;max-width:260px;margin:14px auto 0}
 #bt.on{display:flex}
 #bt button,#bt a{flex:1;padding:16px 10px;border-radius:14px;font:600 15px/1 inherit;cursor:pointer;text-decoration:none;text-align:center;font-family:inherit}
 #again{background:#141414;border:1px solid #2c2b2a;color:#e8e6e3}
-#pg{background:#ecebe9;border:1px solid #ecebe9;color:#111}
 </style></head><body>
 <div id="hd" class="mono"><span class="dot"></span><span class="ch">CH 3×12 · INTERCEPT</span><span class="tm" id="tm">02:14:00</span><button id="skip" type="button">SKIP ›</button></div>
 <div id="log"><div class="wrap" id="w"></div></div>
-<div id="ft"><div id="wv"></div><div id="st" class="mono"></div><div id="bt"><button id="again" type="button">다시 듣기</button><a id="pg" href="#">3 × 12 페이지로</a></div></div>
+<div id="ft"><div id="wv"></div><div id="st" class="mono"></div><div id="bt"><button id="again" type="button">다시 듣기</button></div></div>
 <script>
 /* ===== 대사: 여기만 고치면 돼요 (r: 12 또는 3, t: 시각) ===== */
 const LINES=[
@@ -61,7 +60,7 @@ const NAME={12:'12 · ROSALIE',3:'3 · ALTAIR'};
 /* ===== */
 const Q=new URLSearchParams(location.search),STILL=Q.has('still');
 const $=id=>document.getElementById(id),W=$('w'),LOG=$('log');
-const back=Q.get('back');$('pg').href=back||'/';$('pg').onclick=e=>{let same=false;try{same=!!document.referrer&&new URL(document.referrer).host===location.host}catch(_){}if(same&&history.length>1){e.preventDefault();history.back()}};
+
 const WV=$('wv');for(let i=0;i<34;i++)WV.appendChild(document.createElement('b'));
 let talking=0,run=0,timers=[];
 function wave(){const bs=WV.children;for(let i=0;i<bs.length;i++){const k=Math.sin(i*.5)*.5+.5;bs[i].style.height=talking?(6+Math.random()*30*(.4+k*.6))+'px':'4px'}}
