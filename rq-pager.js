@@ -5,7 +5,7 @@
 (function () {
 if (window.RQ_PAGER) return;
 var D = document, H = D.documentElement;
-var CSS = '.article-content .rq-pgr{display:block;margin:26px auto;padding:0;border:0;background:none;text-align:center;overflow:visible}.rq-pgr>.pgl{display:none}.pgv{position:relative;width:min(320px,100%);margin:0 auto;outline-offset:2px}.pgv canvas{display:block;width:100%;aspect-ratio:290/208;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:0}.pgv.p12 canvas{aspect-ratio:290/286}.pgv canvas:active{cursor:grabbing}.pgv canvas:focus-visible{outline:1.5px dashed var(--ink,#121212)}.article .pgv .cp.cp{margin:0!important;padding:0!important;text-align:center!important;text-indent:0!important;color:var(--ink,#121212);font:14px/1.6 "Nanum Myeongjo","Noto Serif KR",serif;opacity:.78;min-height:1.6em}.article .pgv .ct.ct{margin:2px 0 0!important;padding:0!important;text-align:center!important;text-indent:0!important;color:var(--ink,#121212);font:11px/1.6 "Nanum Myeongjo",serif;opacity:.5}';
+var CSS = '.article-content .rq-pgr{display:block;margin:26px auto;padding:0;border:0;background:none;text-align:center;overflow:visible}.rq-pgr>.pgl{display:none}.pgv{position:relative;width:min(320px,100%);margin:0 auto;outline-offset:2px}.pgv canvas{display:block;width:100%;aspect-ratio:290/208;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:0}.pgv.p12 canvas{aspect-ratio:290/286}.pgv canvas:active{cursor:grabbing}.pgv canvas:focus-visible{outline:1.5px dashed var(--ink,#121212)}.article .pgv .cp.cp{margin:0!important;padding:0!important;text-align:center!important;text-indent:0!important;color:var(--ink,#121212);font:14px/1.6 "Nanum Myeongjo","Noto Serif KR",serif;opacity:.78;min-height:1.6em}.article .pgv .ct.ct{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0 0!important;padding:0!important;color:var(--ink,#121212);font:14px/1 "Nanum Myeongjo",serif}.article .pgv .ct.ct span{min-width:52px;text-align:center;opacity:.65}.article .pgv .ct.ct button{all:unset;box-sizing:border-box;width:52px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.article .pgv .ct.ct button:active{opacity:.45}.article .pgv .ct.ct button:focus-visible{outline:1.5px dashed currentColor;outline-offset:-4px}.article .pgv .ct.ct svg{display:block;width:11px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}';
 function css() { if (D.getElementById('rq-pgr-css')) return; var s = D.createElement('style'); s.id = 'rq-pgr-css'; s.textContent = CSS; D.head.appendChild(s); }
 
 /* ---------- 액정: 전자시계 숫자 (빨강=켜진 칸, 초록=꺼진 칸 자국) ---------- */
@@ -252,7 +252,7 @@ function swing(h, r, yaw, ms) {
   var n = Math.max(1, Math.min(14, Math.round(ms / 4))), dt = 1 / 250, a1 = anchor(r), a0 = h.P[0].slice(), mv = 0, s, i, k, j;
   for (s = 1; s <= n; s++) {
     var A = a1.map(function (v, q) { return a0[q] + (v - a0[q]) * s / n; });
-    for (i = 1; i < 8; i++) { var p = h.P[i], o = h.O[i], v = [p[0] - o[0], p[1] - o[1], p[2] - o[2]]; h.O[i] = p; h.P[i] = [p[0] + v[0] * .994, p[1] + v[1] * .994 - 24 * dt * dt, p[2] + v[2] * .994]; }
+    for (i = 1; i < 8; i++) { var p = h.P[i], o = h.O[i], v = [p[0] - o[0], p[1] - o[1], p[2] - o[2]]; h.O[i] = p; h.P[i] = [p[0] + v[0] * .965, p[1] + v[1] * .965 - 24 * dt * dt, p[2] + v[2] * .965]; }
     for (k = 0; k < 14; k++) { h.P[0] = A; for (i = 0; i < 7; i++) { var u = h.P[i], w = h.P[i + 1], d = [w[0] - u[0], w[1] - u[1], w[2] - u[2]], q = Math.hypot(d[0], d[1], d[2]) || 1e-6, e = (q - CL[i]) / q, m = i === 0 ? 0 : i < 6 ? .5 : .8; h.P[i] = [u[0] + d[0] * e * m, u[1] + d[1] * e * m, u[2] + d[2] * e * m]; h.P[i + 1] = [w[0] - d[0] * e * (1 - m), w[1] - d[1] * e * (1 - m), w[2] - d[2] * e * (1 - m)]; } }
   }
   for (j = 0; j < 3; j++) mv = Math.max(mv, Math.abs(h.P[7][j] - h.O[7][j]), Math.abs(h.P[3][j] - h.O[3][j]));
@@ -281,41 +281,43 @@ function make(box) {
   if (box.querySelector('.pgv')) return; css();
   var ms = parse(box), who = box.classList.contains('p12') ? 12 : 3; if (!ms.length) return;
   var hold = D.createElement('div'); hold.className = 'pgl'; while (box.firstChild) hold.appendChild(box.firstChild); box.appendChild(hold);
-  var v = D.createElement('div'); v.className = 'pgv' + (who === 12 ? ' p12' : ''); v.innerHTML = '<canvas tabindex="0" role="button"></canvas><p class="cp" aria-live="polite"></p>' + (ms.length > 1 ? '<p class="ct"></p>' : ''); box.appendChild(v);
+  var v = D.createElement('div'); v.className = 'pgv' + (who === 12 ? ' p12' : ''); v.innerHTML = '<canvas tabindex="0" role="button"></canvas><p class="cp" aria-live="polite"></p>' + (ms.length > 1 ? '<div class="ct"><button type="button" data-d="-1" aria-label="앞 숫자"><svg viewBox="0 0 11 18" aria-hidden="true"><path d="M9.500 1.500L2 9l7.500 7.500"/></svg></button><span></span><button type="button" data-d="1" aria-label="다음 숫자"><svg viewBox="0 0 11 18" aria-hidden="true"><path d="M1.500 1.500L9 9l-7.500 7.500"/></svg></button></div>' : ''); box.appendChild(v);
   var X = gl(), able = X.ok; if (able) try { prog(X, who); } catch (e) { able = 0; window.console && console.warn('rq-pager', e); } if (!able) { v.remove(); hold.style.display = 'block'; hold.innerHTML = ms.map(function (m) { return '<p>' + esc(m.n + (m.k ? ' — ' + m.k : '')) + '</p>'; }).join(''); return; }
   var cv = v.querySelector('canvas'), c2 = cv.getContext('2d'), i = 0, tx = lcd(ms[0], who), hang = null, ry = -.42, rx = .16, vy = 0, vx = 0, buzz = 0, raf = 0, last = 0, aim = null, seen = 0, mq = 1, slow = 0;
-  function cap() { v.querySelector('.cp').textContent = ms[i].k; var t = v.querySelector('.ct'); if (t) t.textContent = (i + 1) + ' / ' + ms.length; cv.setAttribute('aria-label', '삐삐: ' + ms[i].n + (ms[i].k ? ', ' + ms[i].k : '') + (ms.length > 1 ? '. 누르면 다음 숫자' : '')); }
+  function cap() { v.querySelector('.cp').textContent = ms[i].k; var t = v.querySelector('.ct span'); if (t) t.textContent = (i + 1) + ' / ' + ms.length; cv.setAttribute('aria-label', '삐삐: ' + ms[i].n + (ms[i].k ? ', ' + ms[i].k : '') + (ms.length > 1 ? '. 누르면 다음 숫자' : '')); }
   function draw(now, fine) {
     var dp = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dp * (fine ? 1 : mq)), h = Math.round(w * ratio(who)); if (!w) return;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     var r = mat(ry, rx, shake(now)), ink = rgb(getComputedStyle(v.querySelector('.cp')).color, [.07, .07, .07]); if (who === 12 && !hang) hang = chain(r, ry);
-    var c = paint({ who: who, tx: tx, r: r, night: ink[0] > .5, fine: fine, h: hang, lit: buzz > .3 && Math.sin(now * .028) < 0 ? .12 : 1 }, w); if (!c) return; c2.clearRect(0, 0, w, h); c2.drawImage(c, 0, 0);
+    var c = paint({ who: who, tx: tx, r: r, night: ink[0] > .5, fine: fine, h: hang, lit: 1 - .45 * buzz }, w); if (!c) return; c2.clearRect(0, 0, w, h); c2.drawImage(c, 0, 0);
   }
-  function shake(now) { return buzz > 0 ? Math.sin(now * .09) * .05 * buzz : 0; }
+  function shake(now) { return buzz > 0 ? Math.sin(now * .09) * .010 * buzz : 0; }
   function tick(now) {
-    raf = 0; if (last) { /* 느린 기기: 움직이는 동안만 덜 곱게 */ slow = now - last > 32 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && mq > .5) { mq = mq > .8 ? .7 : .5; slow = 0; } } var dt = Math.min(40, now - (last || now)) / 16.7 || 1; last = now; var go = 0;
+    raf = 0; if (last) { /* 느린 기기: 움직이는 동안만 덜 곱게 */ slow = now - last > 32 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && mq > .65) { mq = mq > .85 ? .8 : .65; slow = 0; } } var dt = Math.min(40, now - (last || now)) / 16.7 || 1; last = now; var go = 0;
     if (drag) go = drag.mv; else {
-      if (aim) { ry += (aim[0] - ry) * (1 - Math.pow(.86, dt)); rx += (aim[1] - rx) * (1 - Math.pow(.86, dt)); if (Math.abs(aim[0] - ry) + Math.abs(aim[1] - rx) < .004) { ry = aim[0]; rx = aim[1]; aim = null; } go = 1; }
-      if (Math.abs(vy) + Math.abs(vx) > .0015) { ry += vy * dt; rx = Math.max(-1.2, Math.min(1.2, rx + vx * dt)); var f = Math.pow(.95, dt); vy *= f; vx *= f; go = 1; }
+      if (aim) { ry += (aim[0] - ry) * (1 - Math.pow(.92, dt)); rx += (aim[1] - rx) * (1 - Math.pow(.92, dt)); if (Math.abs(aim[0] - ry) + Math.abs(aim[1] - rx) < .004) { ry = aim[0]; rx = aim[1]; aim = null; } go = 1; }
+      if (Math.abs(vy) + Math.abs(vx) > .0015) { ry += vy * dt; rx = tilt(rx + vx * dt); var f = Math.pow(.84, dt); vy *= f; vx *= f; go = 1; }
     }
     if (buzz > 0) { buzz = Math.max(0, buzz - .035 * dt); go = 1; }
     if (hang && swing(hang, mat(ry, rx, shake(now)), ry, dt * 16.7)) go = 1;
     draw(now, !go); if (go) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-  function next() { i = (i + 1) % ms.length; tx = lcd(ms[i], who); cap(); buzz = calm ? 0 : 1; var k = Math.round(ry / 6.2832) * 6.2832; aim = [k + .2, .12]; vx = vy = 0; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} kick(); }
+  function tilt(a) { return Math.max(-.10, Math.min(.42, a)); }   /* 위아래는 조금만 */
+  function next(d) { i = (i + (d || 1) + ms.length) % ms.length; tx = lcd(ms[i], who); cap(); buzz = calm ? 0 : 1; var k = Math.round(ry / 6.2832) * 6.2832; aim = [k + .2, .14]; vx = vy = 0; kick(); }
+  var nav = v.querySelector('.ct'); if (nav) nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); next(+b.dataset.d); } });
   var drag = null, calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   cv.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, mv: 0 }; aim = null; vx = vy = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-  cv.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.t); if (!drag.mv && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; drag.mv = 1; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; ry += dx * .0125; rx = Math.max(-1.2, Math.min(1.2, rx + dy * .0125)); vy = vy * .4 + dx * .0125 / dt * 16.7 * .6; vx = vx * .4 + dy * .0125 / dt * 16.7 * .6; kick(); });
+  cv.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.t); if (!drag.mv && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; drag.mv = 1; drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; ry += dx * .0085; rx = tilt(rx + dy * .004); vy = Math.max(-.09, Math.min(.09, vy * .4 + dx * .0085 / dt * 16.7 * .6)); vx = 0; kick(); });
   function up(e) { if (!drag || e.pointerId !== drag.id) return; var d = drag; drag = null; if (e.type === 'pointerup' && !d.mv) return next(); if (e.timeStamp - d.t > 90 || calm) vx = vy = 0; kick(); }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('keydown', function (e) { var k = e.key, s = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[k]; if (s) { aim = [(aim || [ry])[0] + s[0], Math.max(-1.2, Math.min(1.2, (aim || [0, rx])[1] + s[1]))]; e.preventDefault(); kick(); } else if (k === 'Enter' || k === ' ') { e.preventDefault(); next(); } });
+  cv.addEventListener('keydown', function (e) { var k = e.key, s = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[k]; if (s) { aim = [(aim || [ry])[0] + s[0], tilt((aim || [0, rx])[1] + s[1] * .4)]; e.preventDefault(); kick(); } else if (k === 'Enter' || k === ' ') { e.preventDefault(); next(); } });
   cv.addEventListener('dragstart', function (e) { e.preventDefault(); });
   if (window.ResizeObserver) new ResizeObserver(kick).observe(cv);
   new MutationObserver(kick).observe(H, { attributes: true, attributeFilter: ['class'] });
   D.addEventListener('visibilitychange', function () { if (!D.hidden) kick(); });
   /* 처음 화면에 들어올 때 반 바퀴쯤 돌며 앞을 봄 */
-  if (!calm && window.IntersectionObserver) { ry = 2.6; var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = 1; io.disconnect(); aim = [.34, .16]; kick(); } }, { threshold: .4 }); io.observe(cv); } else { ry = .34; rx = .16; }
+  if (!calm && window.IntersectionObserver) { ry = -.35; var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = 1; io.disconnect(); aim = [.34, .16]; kick(); } }, { threshold: .4 }); io.observe(cv); } else { ry = .34; rx = .16; }
   cap(); kick();
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -337,7 +339,7 @@ function edit(o, ed, blk, put) {
   var who = blk ? (blk.classList.contains('p12') ? 12 : 3) : 3; if (!blk) try { if (localStorage.getItem('rq-pgr-who') === '12') who = 12; } catch (e) {}
   var ms = blk ? parse(blk) : fromLog(ed), got = !blk && ms.length; if (!ms.length) ms = [{ t: '', n: '', k: '' }];
   var w = D.createElement('div'); w.className = 'rqpg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '삐삐 넣기');
-  w.innerHTML = '<div class="bx"><b class="h">삐삐</b><p class="s">' + (got ? '글에 있던 삐삐 기록에서 숫자를 가져왔어요. ' : '') + '글에서는 손으로 돌려 볼 수 있고, 누르면 다음 숫자로 넘어가요.</p><div class="wh"><button type="button" data-w="3"><i></i><span>3 알테어</span></button><button type="button" data-w="12"><i></i><span>12 로잘리</span></button></div><div class="ls"></div><button type="button" class="ad">＋ 숫자 더하기</button>' + (blk ? '<button type="button" class="ad mv" style="margin-top:8px;border-style:solid">↕ 자리 옮기기</button>' : '') + '<p class="er" role="alert"></p><div class="f"><button type="button" class="no">취소</button>' + (blk ? '<button type="button" class="dl">빼기</button>' : '') + '<button type="button" class="ok">' + (blk ? '고치기' : '넣기') + '</button></div></div>';
+  w.innerHTML = '<div class="bx"><b class="h">삐삐</b><p class="s">' + (got ? '글에 있던 삐삐 기록에서 숫자를 가져왔어요. ' : '') + '글에서는 옆으로 돌려 볼 수 있고, 삐삐 밑 화살표로 숫자를 넘겨요.</p><div class="wh"><button type="button" data-w="3"><i></i><span>3 알테어</span></button><button type="button" data-w="12"><i></i><span>12 로잘리</span></button></div><div class="ls"></div><button type="button" class="ad">＋ 숫자 더하기</button>' + (blk ? '<button type="button" class="ad mv" style="margin-top:8px;border-style:solid">↕ 자리 옮기기</button>' : '') + '<p class="er" role="alert"></p><div class="f"><button type="button" class="no">취소</button>' + (blk ? '<button type="button" class="dl">빼기</button>' : '') + '<button type="button" class="ok">' + (blk ? '고치기' : '넣기') + '</button></div></div>';
   var ls = w.querySelector('.ls'), er = w.querySelector('.er');
   function row(m) { var d = D.createElement('div'); d.className = 'r'; d.innerHTML = '<input class="t" maxlength="5" placeholder="22:14" aria-label="시간" autocomplete="off"><input class="n" maxlength="15" inputmode="tel" placeholder="8282" aria-label="숫자" autocomplete="off"><input class="k" maxlength="60" placeholder="빨리빨리" aria-label="뜻" autocomplete="off"><button type="button" class="x" aria-label="이 줄 빼기">✕</button>'; d.querySelector('.t').value = m.t; d.querySelector('.n').value = m.n; d.querySelector('.k').value = m.k; ls.appendChild(d); return d; }
   ms.forEach(row);

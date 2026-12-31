@@ -299,3 +299,4 @@
 - 2026-12-31 글쓰기: 글 칸을 누르면 도구 줄이 저절로 자판 위에 붙음(rq-edx v28 wake/watch, 0.2초마다 자리 다시 잼). 예약 발행 칸에 안내 글씨·고른 시간·예약하기 단추(sch, .schw), 지난 시간은 안 올라가게 막음.
 - 2026-12-31 글쓰기: 아이폰 자판은 맨 바깥 창(index.html) visualViewport 에만 나타남 → rq-edx vis() 가 바깥 값을 iframe 자리로 바꿔 씀(v29). 시험은 꼭 iframe 안에서(skpv/fr.py). 미리보기: adm o.__pv → parent.RQ_PV → p.html?pv (저장·방문기록 없음).
 - 2026-12-31 삐삐 고르기: rq-pgr 에 class p12 = 로잘리 삐삐(은색 앞판·연두 액정·십자가 흔들림), 없으면 3 알테어. rq-pager v4(FS2, chain/swing). 발췌는 pager-img.js v4(mkimg.py 로 생성), 저장값 pgm.w=12.
+- 2026-12-31 삐삐 v5: 밑에 ‹ 1/3 › 단추(.ct button), 움직임 줄임(위아래 -0.10~0.42 만, 관성·떨림·사슬 흔들림 작게, 진동 없음).
