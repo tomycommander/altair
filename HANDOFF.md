@@ -309,3 +309,4 @@
 - 2027-01-02 프롬프트(#r): 첫 화면 위 투명 창(#SB.clear, p.html?r&w → p.js tags())에 3D 군번줄(rq-tag.js v1)만. 누르면 목록 종이(#tp). 제목에 3/알테어, 12/로잘리가 있으면 그쪽, 없으면 둘 다에 보임. 잠긴 글이면 비밀번호 칸(ntLock cb). p.html?r 직접 주소도 비밀번호 칸 나오게 고침.
 - 2027-01-02 작은 창 높이는 vh 말고 보이는 높이 px(--cap)로. 아이폰 vh 는 아래 막대 밑까지라 잘림.
 - 2027-01-02 군번줄 v4: 줄이 화면 맨 위까지 이어짐(캔버스가 #tb 위로 offsetTop 만큼 늘어남). tag.webp(3D 안 될 때)도 긴 줄.
+- 2027-01-02 군번줄 v5: 글씨는 tag-t.png(앞3|앞12|뒤3|뒤12, R=볼록 G=긁힘, idea/prm/tag/stamp.py 로 생성). LAGOS·2080009003·M·NO PREFERENCE / BEAUMONT·2080008012·S·ROMAN CATHOLIC(긁어 지움). 성은 LAGOS 가 맞음(LAGOES 아님).
