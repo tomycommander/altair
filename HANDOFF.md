@@ -317,3 +317,4 @@
 - 2027-01-02 kid.html: 과거 글 사진 직접 바꾸는 관리자 쪽(로그인 필요). storage photos/site/kid-3.jpg · kid-12.jpg 에 덮어씀. 홈 창(dlg.js)은 그 사진 먼저, 없으면 k3/k12.webp. 시험 idea/skpv/kidp.py
 - kid.html 은 로잘리 사진 일회용(한 번 올리면 끝, x-upsert false). 다시 열려면 storage photos/site/kid-12.jpg 를 지워야 함. 알테어 쪽(kid-3)은 없앰.
 - 과거 글 창 사진(#DG figure img)은 언제나 흑백(grayscale). kid.html 도 올릴 때 흑백으로 바꿈.
+- 2027-01-02 군번줄 v7: 줄(.ch)을 잡아 옆으로 당기면 휘고 따라 흔들림(rope()), 줄만 만지면 작은 자르르 소리(rattle). 캔버스 좌우 여백 .42. 시험 idea/skpv/rope.py
