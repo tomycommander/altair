@@ -312,4 +312,3 @@
 - 2027-01-02 군번줄 v5: 글씨는 tag-t.png(앞3|앞12|뒤3|뒤12, R=볼록 G=긁힘, idea/prm/tag/stamp.py 로 생성). LAGOS·2080009003·M·NO PREFERENCE / BEAUMONT·2080008012·S·ROMAN CATHOLIC(긁어 지움). 성은 LAGOS 가 맞음(LAGOES 아님).
 - 2027-01-02 군번줄 v6: 둘이 부딪치면 튕기고 짤랑(Web Audio 로 즉석 합성, 파일 없음). 소리 허락은 홈에서 Prompt 누를 때 window.RQ_AC 로 받음, 닫으면 suspend. 시험 idea/skpv/cl.py
 - 2027-01-02 유년 시절: 홈에 한자 둘 추가(四顧無親=알테어 k3.webp, 代罪羔羊=로잘리 k12.webp). 글은 dk/v5/dial.js 의 c,d (i 사진, c 손글씨). dial.py 를 다시 돌리면 c,d 가 지워지니 주의. N-hj.woff 는 쓰는 한자만 들어 있음.
-- 2027-01-02 代罪羔羊 글: 2077년 생루 습격(사용자가 뽑은 글 둘을 합침). 원문 idea/dk/v5/kid12.txt (대사는 12|원문|번역).
