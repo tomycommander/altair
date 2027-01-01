@@ -315,3 +315,4 @@
 - 2027-01-02 代罪羔羊 글은 다시 예시 글로 되돌림(사용자가 아직 넣으라고 안 함). 글 교체는 사용자가 넣으라고 한 뒤에만.
 - 2027-01-02 홈 한자는 蝕骨之愛·相濡以沫 둘만. 과거 글은 총 옆 작은 3(dial.js c 放虎歸山)·도끼 끝 작은 12(d 代罪羔羊)를 눌러 엶(.nb 투명 단추, dk/v5/bake.py). 묵주 옆 12 는 지움(wide2.py). dial.js 항목: n 지문, s/t/k 대사, p/k 회색 기도문, x ✦. 시험 idea/skpv/nb.py
 - 2027-01-02 kid.html: 과거 글 사진 직접 바꾸는 관리자 쪽(로그인 필요). storage photos/site/kid-3.jpg · kid-12.jpg 에 덮어씀. 홈 창(dlg.js)은 그 사진 먼저, 없으면 k3/k12.webp. 시험 idea/skpv/kidp.py
+- kid.html 은 로잘리 사진 일회용(한 번 올리면 끝, x-upsert false). 다시 열려면 storage photos/site/kid-12.jpg 를 지워야 함. 알테어 쪽(kid-3)은 없앰.
