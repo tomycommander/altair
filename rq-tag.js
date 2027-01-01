@@ -51,7 +51,7 @@ function gl(cv){var g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,
  return function(s,n,aa){g.viewport(0,0,cv.width,cv.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(U.R,cv.width,cv.height);g.uniform2f(U.Y,s[0].y,s[1].y);g.uniform2f(U.X,s[0].x,s[1].x);g.uniform2f(U.Z0,s[0].z,s[1].z);g.uniform1f(U.N,n);g.uniform1f(U.A,aa);g.drawArrays(g.TRIANGLES,0,3)}}
 /* box 안에 군번줄 둘을 걸고, 누르면 pick(0|1). 손으로 옆으로 밀면 돌아가요. 멈추면 안 그려요 */
 window.RQ_TAGS=function(box,night,pick){
- var cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');box.appendChild(cv);var dr=null;try{dr=gl(cv)}catch(e){console.warn('rq-tag',e)}
+ var cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');box.appendChild(cv);var dr=null;try{dr=gl(cv)}catch(e){console.warn('rq-tag',e)}if(!dr){cv.remove();cv=new Image();cv.alt='';cv.src='/tag.webp';cv.className='st';box.appendChild(cv)}
  var RY=[.30,-.24],RZ=[.03,-.022],S=[0,1].map(function(i){return{y:RY[i]+(i?-.5:.5),vy:0,z:RZ[i]+(i?-.10:.12),vz:0,x:.02,to:RY[i]}}),raf=0,last=0,mq=1,slow=0,hold=null,nt=night()?1:0,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(calm)S.forEach(function(s,i){s.y=RY[i];s.z=RZ[i]});
  function size(k){var d=Math.min(window.devicePixelRatio||1,2.5)*k,w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}return w}
@@ -61,7 +61,7 @@ window.RQ_TAGS=function(box,night,pick){
   if(go){if(ms>36)slow++;else slow=Math.max(0,slow-.3);if(slow>5&&mq>.55){mq-=.15;slow=0}}
   if(dr&&size(go?Math.min(mq,.8):1))dr(S,nt,go?1:2);if(go)kick()}
  function kick(){if(!raf)raf=requestAnimationFrame(tick)}
- ['3 알테어','12 로잘리'].forEach(function(n,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n+' 프롬프트 보기');if(!dr)b.textContent=n;box.appendChild(b);var mv=0;
+ ['3 알테어','12 로잘리'].forEach(function(n,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n+' 프롬프트 보기');box.appendChild(b);var mv=0;
   b.addEventListener('pointerdown',function(e){mv=0;hold={i:i,x:e.clientX,t:performance.now()};S[i].vy=0;try{b.setPointerCapture(e.pointerId)}catch(z){}kick()});
   b.addEventListener('pointermove',function(e){if(!hold||hold.i!==i)return;var n=performance.now(),d=(e.clientX-hold.x);mv+=Math.abs(d);S[i].y+=d*.012;S[i].vy=S[i].vy*.5+Math.max(-.16,Math.min(.16,d*.012/Math.max(8,n-hold.t)*16.7))*.5;S[i].vz+=d*.00022;hold.x=e.clientX;hold.t=n;kick()});
   function up(){if(hold&&hold.i===i){if(performance.now()-hold.t>90)S[i].vy=0;hold=null;kick()}}b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
