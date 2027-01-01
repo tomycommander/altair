@@ -310,3 +310,4 @@
 - 2027-01-02 작은 창 높이는 vh 말고 보이는 높이 px(--cap)로. 아이폰 vh 는 아래 막대 밑까지라 잘림.
 - 2027-01-02 군번줄 v4: 줄이 화면 맨 위까지 이어짐(캔버스가 #tb 위로 offsetTop 만큼 늘어남). tag.webp(3D 안 될 때)도 긴 줄.
 - 2027-01-02 군번줄 v5: 글씨는 tag-t.png(앞3|앞12|뒤3|뒤12, R=볼록 G=긁힘, idea/prm/tag/stamp.py 로 생성). LAGOS·2080009003·M·NO PREFERENCE / BEAUMONT·2080008012·S·ROMAN CATHOLIC(긁어 지움). 성은 LAGOS 가 맞음(LAGOES 아님).
+- 2027-01-02 군번줄 v6: 둘이 부딪치면 튕기고 짤랑(Web Audio 로 즉석 합성, 파일 없음). 소리 허락은 홈에서 Prompt 누를 때 window.RQ_AC 로 받음, 닫으면 suspend. 시험 idea/skpv/cl.py
