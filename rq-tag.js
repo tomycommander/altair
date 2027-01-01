@@ -56,7 +56,7 @@ window.RQ_TAGS=function(box,night,pick){
  if(calm)S.forEach(function(s,i){s.y=RY[i];s.z=RZ[i]});
  function size(k){var d=Math.min(window.devicePixelRatio||1,2.5)*k,w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}return w}
  function tick(t){raf=0;if(!box.isConnected)return;var ms=Math.min(50,t-last||16),dt=ms/16.7,go=0;last=t;
-  S.forEach(function(s,i){if(hold&&hold.i===i){s.to=null}else{if(s.to==null)s.to=RY[i]+Math.round((s.y+s.vy*9-RY[i])/6.2832)*6.2832;s.vy+=(s.to-s.y)*.0075*dt;s.vy*=Math.pow(.89,dt);s.y+=s.vy*dt}
+  S.forEach(function(s,i){if(hold&&hold.i===i){s.to=null}else{if(s.to==null)s.to=RY[i]+Math.round((s.y+s.vy*9-RY[i])/6.2832)*6.2832;s.vy+=(s.to-s.y)*.0036*dt;s.vy*=Math.pow(.89,dt);s.y+=s.vy*dt}
    s.vz+=(RZ[i]-s.z)*.012*dt;s.vz*=Math.pow(.962,dt);s.z+=s.vz*dt;if(hold&&hold.i===i||Math.abs(s.vy)>.0006||Math.abs(s.to-s.y)>.003||Math.abs(s.vz)>.00012||Math.abs(RZ[i]-s.z)>.0012)go=1});
   if(go){if(ms>36)slow++;else slow=Math.max(0,slow-.3);if(slow>5&&mq>.55){mq-=.15;slow=0}}
   if(dr&&size(go?Math.min(mq,.8):1))dr(S,nt,go?1:2);if(go)kick()}
