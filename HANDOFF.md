@@ -303,3 +303,4 @@
 - 2026-12-31 삐삐 v6: 위아래 기울기 -0.30~0.62 로 늘림.
 - 2027-01-01 주소 별명: /#Καλή χρονιά. = Les Confessions 목록(index.html HAL/HAQ, 원본 dk/wide2.py). 옛 주소도 열리고 새 주소로 보임.
 - 2027-01-01 /#kali-chronia 도 Les Confessions 로 (X 는 그리스어 링크를 끊음).
+- 2027-01-02 공지(#o)는 첫 화면 위 작은 창(#SB.mini, p.html?o&w, RQ_HOMELINK.mini). 고치기를 누르거나 다른 글로 가면 큰 화면. 시험할 땐 sessionStorage rq-intro=1 로 첫 총 화면을 넘길 것.
